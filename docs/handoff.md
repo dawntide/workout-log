@@ -1,5 +1,5 @@
 # 인계 문서 (덮어쓰기)
-- 갱신: 2026-11-23 10:32 / 브랜치: main / HEAD: 22192c14 / 작성 도구: Codex
+- 갱신: 2026-12-11 / 브랜치: fix/guard-function-search-path / 기준 HEAD: 814fab43 / 작성 도구: Claude Code
 
 작업을 마치거나 중단할 때 이 문서를 **덮어써서** 갱신한다. 이력은 `docs/decisions.md`와 git에 있다. "현재 상태"는 2026-11-12에 운영 DB(Dev 계정, 읽기 전용)로 다시 확인했다(마지막 세션 11/08, rev 50, 이후 세션 없음). "다음 할 일 / 열린 항목"은 2026-11-03 메모리 이전분이라 검증하지 않은 항목이 섞여 있다.
 
@@ -12,6 +12,7 @@
 
 ## 진행 중
 
+- **삭제 계정 차단 함수 search_path 고정(2026-12-11, 브랜치 `fix/guard-function-search-path`)**: Supabase 보안 어드바이저의 `function_search_path_mutable` 2건 해소. 운영 DB(public·dev 스키마)에는 사용자 승인으로 Supabase MCP를 통해 먼저 적용했고, 다시 점검해 함수 경고가 사라진 것을 확인했다(AGENTS.md의 에이전트 운영 DB 쓰기 금지에 대한 예외로, 사용자가 이 변경을 명시적으로 승인함). 저장소에는 prod `0033_guard_fn_search_path`, dev `0016_guard_fn_search_path`로 같은 내용을 넣었다(멱등). 남은 어드바이저 경고는 `pg_net`이 public에 등록된 것 하나이며 사용자 결정으로 그대로 둔다. 이유는 [`decisions.md`](decisions.md) 2026-12-11.
 - **Nightly E2E 스토어 목록 검사 복구(2026-11-23, PR #793)**: #788이 공개 시드에 추가한 `Coach-Prescribed Sessions` 카드를 기대 목록에 반영했다. PR 체크 10개 통과 후 main `22192c14`에 머지했다. [머지 후 nightly](https://github.com/dawntide/workout-log/actions/runs/45094122339)는 Chromium 265개가 모두 통과했다. `db-migrate`·`db-seed`·`deploy`도 성공했다.
 - **보조 상한 v1.6 머지·배포 완료(2026-11-12, PR #786, main `f3947827`)**: DL·OHP 상한을 직접 작업중량으로 비교한다(`DL ≤ SQ H3`, `OHP ≤ floor2.5(BP 집중 × 0.5)`). 프로토콜 1.6 · 프로그램 6 · 엔진 516. 사용자가 수정안과 머지를 각각 승인했다. 머지 전 CI 9개 체크(E2E 포함) 통과, 머지 뒤 prod·dev 마이그레이션·시드와 프로덕션 배포 성공.
   - 소급 금지: 완료 리듀서가 세션 스냅샷의 프로토콜로 상한 규칙을 고른다(v1.4·v1.5는 종전 REF 상한). 고정 테스트는 `ref5-auto-progression.test.ts`.

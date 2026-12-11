@@ -232,6 +232,13 @@
       "when": 1785220969470,
       "tag": "0032_rest_push_schedule",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796950374487,
+      "tag": "0033_guard_fn_search_path",
+      "breakpoints": true
     }
   ]
 }
