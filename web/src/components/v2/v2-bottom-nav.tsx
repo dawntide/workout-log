@@ -32,7 +32,9 @@ export function V2BottomNav() {
       icon: d.icon,
       label: locale === "ko" ? d.labelKo : d.labelEn,
       href: d.key === "today" ? "/" : `/?deck=${d.key}`,
-      active: pathname === "/" && homeDeckParam === d.key,
+      active:
+        (pathname === "/" && homeDeckParam === d.key) ||
+        (d.key === "stats" && isActive(pathname, "/stats")),
     }));
 
     const homeDeckItems =
@@ -41,7 +43,7 @@ export function V2BottomNav() {
         : fallbackHomeDeckItems;
 
     return [
-      homeDeckItems[0],
+      ...homeDeckItems,
       {
         key: "start",
         icon: "play_circle",
@@ -50,7 +52,6 @@ export function V2BottomNav() {
         primary: true,
         active: isActive(pathname, "/workout/log"),
       },
-      ...homeDeckItems.slice(1),
       {
         key: "plan",
         icon: "calendar_month",
@@ -59,18 +60,13 @@ export function V2BottomNav() {
         active: isActive(pathname, APP_ROUTES.calendarHome),
       },
       {
-        key: "store",
-        icon: "shopping_bag",
-        label: locale === "ko" ? "스토어" : "Store",
-        href: APP_ROUTES.programStore,
-        active: isActive(pathname, "/program-store"),
-      },
-      {
         key: "more",
         icon: "menu",
         label: locale === "ko" ? "더보기" : "More",
         href: "/settings",
-        active: isActive(pathname, "/settings") || isActive(pathname, "/stats"),
+        active:
+          isActive(pathname, "/settings") ||
+          isActive(pathname, APP_ROUTES.programStore),
       },
     ];
   }, [bottomDockRegistration, homeDeckParam, locale, pathname]);

@@ -9,7 +9,7 @@ export type V2CardTone =
   | "success";
 
 const CARD_BG: Record<V2CardTone, string> = {
-  paper: "var(--v2-paper)",
+  paper: "var(--v2-glass-card, var(--v2-paper))",
   inset: "var(--v2-paper-2)",
   strong: "var(--v2-paper-3)",
   accent: "var(--v2-accent-weak)",
@@ -42,7 +42,9 @@ export function V2Card({
         background: CARD_BG[tone],
         borderRadius: radius,
         padding,
-        boxShadow: tone === "inset" ? "none" : "var(--v2-elev-1)",
+        boxShadow: tone === "paper"
+          ? "var(--v2-glass-card-shadow, var(--v2-elev-1))"
+          : tone === "inset" ? "none" : "var(--v2-elev-1)",
         cursor: onClick ? "pointer" : undefined,
         ...style,
       }}

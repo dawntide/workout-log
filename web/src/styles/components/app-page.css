@@ -350,7 +350,8 @@
 
 .app-sticky-action {
   position: sticky;
-  bottom: calc(64px + env(safe-area-inset-bottom, 0px) + var(--v2-s-2));
+  --v2-dock-height: calc(var(--v2-touch) + var(--v2-s-3));
+  bottom: calc(var(--v2-dock-bottom) + var(--v2-dock-height) + var(--v2-s-2));
   /* 바텀 네비(v2-action-dock)가 compact로 축소될 때 저장 버튼도 함께 내려와
      간격을 유지한다. 전환 토큰을 네비와 동일하게 맞춰 동시에 움직이게 한다. */
   transition: bottom var(--v2-d-2) var(--v2-e-out);
@@ -364,9 +365,32 @@
     );
 }
 
-/* compact 시 네비 높이 축소분(약 16px)만큼 저장 버튼을 내려 간격을 유지 */
-.app-sticky-action[data-compact] {
-  bottom: calc(48px + env(safe-area-inset-bottom, 0px) + var(--v2-s-2));
+.app-sticky-action[data-compact],
+.app-sticky-action.workout-session-active {
+  --v2-dock-height: calc(var(--v2-touch) + var(--v2-s-2));
+}
+
+.app-sticky-action.workout-session-active {
+  padding: var(--v2-s-3);
+  background: var(--v2-glass-dock);
+  border-radius: var(--v2-r-3);
+  box-shadow: var(--v2-glass-shadow);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+}
+
+@media (min-width: 768px) {
+  .app-sticky-action {
+    bottom: max(var(--v2-s-4), env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .app-sticky-action.workout-session-active {
+    background: var(--v2-paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 .app-field-label {

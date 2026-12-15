@@ -246,77 +246,193 @@
   outline-offset: 2px;
 }
 
-/*
-  ActionDock (바텀 네비) — 스크롤 방향에 따른 compact 축소/복원.
-  -----------------------------------------------------------------
-  콘텐츠가 위로 올라갈 때(아래로 스크롤) 네비가 작아지고, 아래로
-  내려올 때 원래대로 복원된다(인스타그램류 floating dock UX).
-
-  크기 전환은 transform/scale 대신 실제 크기(width·height·font-size·
-  min-height)를 전이한다 — 네비의 backdrop-filter 블러가 transform에서
-  깜빡이는 문제(#409~#412) 때문. 기본/축소 값과 transition을 모두 여기
-  CSS에 두어 inline style과 우선순위 충돌 없이 data-compact로 토글한다.
-*/
+/* ActionDock */
 .v2-action-dock {
+  --v2-dock-item-size: calc(var(--v2-touch) + var(--v2-s-1));
+  position: fixed;
+  z-index: 40;
+  left: max(var(--v2-s-3), env(safe-area-inset-left));
+  right: max(var(--v2-s-3), env(safe-area-inset-right));
+  bottom: var(--v2-dock-bottom, var(--v2-s-3));
+  margin-inline: auto;
   padding: var(--v2-s-1);
-  max-width: 320px;
+  max-inline-size: calc(5 * var(--v2-s-9));
+  overflow: auto;
+  border-radius: var(--v2-r-pill);
+  background: var(--v2-glass-dock, var(--v2-paper));
+  box-shadow: var(--v2-glass-shadow, var(--v2-elev-2));
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  transition: max-inline-size var(--v2-d-2) var(--v2-e-out);
+  scrollbar-width: none;
+}
+
+.v2-action-dock__items {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(var(--v2-touch), 1fr);
+  min-inline-size: calc(var(--v2-dock-item-count) * var(--v2-touch));
+}
+
+.v2-action-dock__selection {
+  position: absolute;
+  inset-block: var(--v2-s-1);
+  inset-inline-start: calc(var(--v2-dock-active-index) * 100% / var(--v2-dock-item-count) + var(--v2-s-1));
+  inline-size: calc(100% / var(--v2-dock-item-count) - var(--v2-s-2));
+  border-radius: var(--v2-r-pill);
+  background: var(--v2-glass-dock-active, color-mix(in srgb, var(--v2-paper), var(--v2-ink) 14%));
+  box-shadow: var(--v2-elev-1);
+  opacity: 0;
+  pointer-events: none;
   transition:
-    padding var(--v2-d-2) var(--v2-e-out),
-    max-width var(--v2-d-2) var(--v2-e-out);
+    inset-inline-start var(--v2-d-2) var(--v2-e-out),
+    inset-block-start var(--v2-d-2) var(--v2-e-out),
+    opacity var(--v2-d-1) var(--v2-e-out);
+}
+
+.v2-action-dock__selection[data-visible] {
+  opacity: 1;
 }
 
 .v2-action-dock__item {
-  /* 펼침 48px → 축소 36px(box 32 + 상하 여유). 도크 전체가 아이콘 박스와
-     같은 비율(~0.73)로 줄도록 높이·너비·패딩을 함께 전이한다.
-     color/transform은 기존 inline transition을 이리로 옮긴 것(활성 색 전환·
-     press 피드백 보존). min-height와 한 선언에 둬야 inline에 덮이지 않는다. */
-  min-height: calc(var(--v2-s-8) + var(--v2-s-1));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--v2-s-1);
+  min-inline-size: var(--v2-touch);
+  min-block-size: var(--v2-dock-item-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--v2-r-pill);
+  background: transparent;
+  color: var(--v2-ink-2);
+  cursor: pointer;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
   transition:
-    min-height var(--v2-d-2) var(--v2-e-out),
-    color var(--v2-d-1) var(--v2-e-out),
-    transform var(--v2-d-1) var(--v2-e-out);
+    min-block-size var(--v2-d-2) var(--v2-e-out),
+    color var(--v2-d-1) var(--v2-e-out);
+}
+
+.v2-action-dock__item[data-active],
+.v2-action-dock__item:hover {
+  color: var(--v2-ink);
+}
+
+.v2-action-dock__item:focus-visible {
+  outline: 2px solid var(--v2-accent);
+  outline-offset: calc(-1 * var(--v2-s-1));
 }
 
 .v2-action-dock__icon-box {
-  width: var(--v2-s-8);
-  height: var(--v2-s-8);
-  transition:
-    width var(--v2-d-2) var(--v2-e-out),
-    height var(--v2-d-2) var(--v2-e-out),
-    background var(--v2-d-1) var(--v2-e-out);
+  display: grid;
+  place-items: center;
+  inline-size: var(--v2-s-7);
+  block-size: var(--v2-s-7);
+  border-radius: var(--v2-r-pill);
 }
 
-.v2-action-dock .material-symbols-outlined {
-  font-size: 24px;
+.v2-action-dock__icon-box .material-symbols-outlined {
+  font-size: var(--v2-s-6);
   transition: font-size var(--v2-d-2) var(--v2-e-out);
 }
-.v2-action-dock .material-symbols-outlined[data-primary] {
-  font-size: 26px;
+
+.v2-action-dock__item[data-active] .material-symbols-outlined,
+.v2-action-dock__item[data-primary] .material-symbols-outlined {
+  font-variation-settings: 'FILL' 1, 'wght' 600;
 }
 
-.v2-action-dock[data-compact] {
-  padding: calc(var(--v2-s-1) / 2);
-  max-width: 240px;
+.v2-action-dock__item[data-primary] .v2-action-dock__icon-box {
+  color: var(--v2-accent-ink);
+  background: var(--v2-accent-weak);
 }
-.v2-action-dock[data-compact] .v2-action-dock__item {
-  min-height: calc(var(--v2-s-7) + var(--v2-s-1));
+
+.v2-action-dock__item[data-primary][data-active] .v2-action-dock__icon-box {
+  color: var(--v2-ink-on-accent);
+  background: var(--v2-accent);
 }
-.v2-action-dock[data-compact] .v2-action-dock__icon-box {
-  width: var(--v2-s-7);
-  height: var(--v2-s-7);
+
+.v2-action-dock__label {
+  display: none;
 }
-.v2-action-dock[data-compact] .material-symbols-outlined {
-  font-size: 18px;
+
+@media (width < 768px) {
+  .v2-action-dock[data-compact],
+  .app-shell:has(.workout-session-active) .v2-action-dock {
+    --v2-dock-item-size: var(--v2-touch);
+    max-inline-size: calc(var(--v2-dock-item-count) * var(--v2-touch) + var(--v2-s-6));
+  }
+
+  :is(.v2-action-dock[data-compact], .app-shell:has(.workout-session-active) .v2-action-dock)
+    .v2-action-dock__icon-box .material-symbols-outlined {
+    font-size: var(--v2-t-20);
+  }
 }
-.v2-action-dock[data-compact] .material-symbols-outlined[data-primary] {
-  font-size: 20px;
+
+@media (width >= 768px) {
+  .v2-action-dock {
+    --v2-dock-item-size: calc(var(--v2-touch) + var(--v2-s-3));
+    --v2-dock-inset-top: max(var(--v2-s-4), env(safe-area-inset-top));
+    --v2-dock-inset-bottom: max(var(--v2-s-4), env(safe-area-inset-bottom));
+    top: var(--v2-dock-inset-top);
+    bottom: var(--v2-dock-inset-bottom);
+    left: max(var(--v2-s-4), env(safe-area-inset-left));
+    right: auto;
+    margin: auto 0;
+    inline-size: var(--v2-dock-side-width);
+    block-size: max-content;
+    max-block-size: calc(100dvh - var(--v2-dock-inset-top) - var(--v2-dock-inset-bottom));
+    border-radius: var(--v2-r-5);
+  }
+
+  .v2-action-dock__items {
+    grid-auto-flow: row;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-rows: var(--v2-dock-item-size);
+    min-inline-size: 0;
+  }
+
+  .v2-action-dock__selection {
+    inset-inline-start: var(--v2-s-1);
+    inset-block-start: calc(var(--v2-dock-active-index) * var(--v2-dock-item-size) + var(--v2-s-1));
+    inset-block-end: auto;
+    inline-size: calc(100% - var(--v2-s-2));
+    block-size: calc(var(--v2-dock-item-size) - var(--v2-s-2));
+    border-radius: var(--v2-r-4);
+  }
+
+  .v2-action-dock__item {
+    border-radius: var(--v2-r-4);
+  }
+
+  .v2-action-dock__label {
+    display: block;
+    max-inline-size: 100%;
+    overflow: hidden;
+    font-size: var(--v2-t-label);
+    font-weight: var(--v2-w-semi);
+    line-height: 1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .v2-action-dock,
   .v2-action-dock__item,
-  .v2-action-dock__icon-box,
-  .v2-action-dock .material-symbols-outlined {
+  .v2-action-dock__selection,
+  .v2-action-dock__icon-box .material-symbols-outlined {
     transition: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .v2-action-dock {
+    background: var(--v2-paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }

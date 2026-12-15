@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 
 import { useLocale } from "@/components/locale-provider";
 import { V2NavRow, V2SecondaryBtn } from "@/components/v2/primitives";
+import { APP_ROUTES } from "@/lib/app-routes";
 
 import { AccountCard } from "./account-card";
 import { AppInfoFooter } from "./app-info-footer";
@@ -86,6 +87,17 @@ export function MoreScreen() {
 
       {/* ── TRAINING ─────────────────────────────────────── */}
       <Section title={locale === "ko" ? "운동 설정" : "Training Settings"}>
+        <V2NavRow
+          as="a"
+          href={APP_ROUTES.programStore}
+          icon="shopping_bag"
+          label={locale === "ko" ? "프로그램 스토어" : "Program Store"}
+          description={
+            locale === "ko"
+              ? "프로그램 둘러보기 · 플랜 시작"
+              : "Browse programs · start a plan"
+          }
+        />
         <V2NavRow
           as="a"
           href="/exercises"

@@ -46,6 +46,34 @@ async function skipIfUnauthenticated(page: Page) {
 }
 
 test.describe("링크 네비게이션 — 앵커 인터셉터", () => {
+  test("다섯 메뉴가 모바일 하단과 태블릿 왼쪽에 같은 순서로 표시된다", async ({ page }) => {
+    await page.goto("/calendar", { timeout: NAV_TIMEOUT });
+    await skipIfUnauthenticated(page);
+    const dock = page.locator(".v2-action-dock");
+    const items = dock.locator(".v2-action-dock__item");
+    await expect(items).toHaveCount(5);
+    expect(await items.evaluateAll((links) => links.map((link) => link.getAttribute("href"))))
+      .toEqual(["/", "/?deck=stats", "/workout/log", "/calendar", "/settings"]);
+    await expect(items.nth(2)).toHaveAttribute("data-primary", "");
+    await expect(items.nth(3)).toHaveAttribute("aria-current", "page");
+
+    for (const width of [320, 767, 768, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect.poll(() => dock.evaluate((nav) => {
+        const rect = nav.getBoundingClientRect();
+        const main = document.querySelector(".app-shell__content")!.getBoundingClientRect();
+        const allFit = [...nav.querySelectorAll(".v2-action-dock__item")].every((item) => {
+          const target = item.getBoundingClientRect();
+          return target.width >= 44 && target.height >= 44 &&
+            target.left >= rect.left && target.right <= rect.right;
+        });
+        return allFit && (window.innerWidth < 768
+          ? rect.width > rect.height && rect.top > window.innerHeight / 2
+          : rect.height > rect.width && rect.right <= main.left);
+      })).toBe(true);
+    }
+  });
+
   test("next/link 클릭은 RSC 페이로드를 한 번만 받아온다", async ({ page }) => {
     await page.goto("/calendar", { timeout: NAV_TIMEOUT });
     await skipIfUnauthenticated(page);
@@ -71,8 +99,8 @@ test.describe("링크 네비게이션 — 앵커 인터셉터", () => {
     await page.goto("/calendar", { timeout: NAV_TIMEOUT });
     await skipIfUnauthenticated(page);
 
-    const storeLink = page.locator('a.v2-action-dock__item[href="/program-store"]');
-    await expect(storeLink).toHaveCount(1);
+    const moreLink = page.locator('a.v2-action-dock__item[href="/settings"]');
+    await expect(moreLink).toHaveCount(1);
 
     // 풀 페이지 리로드 감지용 마커 — 살아남으면 문서가 유지된 것(=클라 네비게이션).
     await page.evaluate(() => {
@@ -80,8 +108,8 @@ test.describe("링크 네비게이션 — 앵커 인터셉터", () => {
     });
 
     const rscRequests = collectNavigationRscRequests(page);
-    await storeLink.click();
-    await page.waitForURL(/\/program-store/, { timeout: NAV_TIMEOUT });
+    await moreLink.click();
+    await page.waitForURL(/\/settings/, { timeout: NAV_TIMEOUT });
     await page.waitForTimeout(SETTLE_MS);
 
     const markerSurvived = await page.evaluate(
@@ -92,7 +120,37 @@ test.describe("링크 네비게이션 — 앵커 인터셉터", () => {
       "인터셉터가 raw <a>를 계속 가로채야 한다(마커 소실 = 풀 페이지 리로드)",
     ).toBe(true);
 
-    const forTarget = rscRequests.filter((u) => u.includes("/program-store"));
+    const forTarget = rscRequests.filter((u) => u.includes("/settings"));
     expect(forTarget, "RSC 요청은 1건이어야 한다").toHaveLength(1);
+  });
+
+  test("더보기의 프로그램 스토어 행으로 진입한다", async ({ page }) => {
+    await page.goto("/settings", { timeout: NAV_TIMEOUT });
+    await skipIfUnauthenticated(page);
+
+    const storeLink = page.locator('a.v2-nav-row[href="/program-store"]');
+    await expect(storeLink).toHaveCount(1);
+
+    // V2NavRow도 raw <a>이므로 풀 페이지 이동 없이 인터셉터가 처리해야 한다.
+    await page.evaluate(() => {
+      (window as unknown as { __navMarker?: number }).__navMarker = 1;
+    });
+
+    const rscRequests = collectNavigationRscRequests(page);
+    await storeLink.click();
+    await page.waitForURL(/\/program-store/, { timeout: NAV_TIMEOUT });
+    await expect(page.locator('.v2-action-dock__item[href="/settings"]')).toHaveAttribute("aria-current", "page");
+    await page.waitForTimeout(SETTLE_MS);
+
+    const markerSurvived = await page.evaluate(
+      () => (window as unknown as { __navMarker?: number }).__navMarker === 1,
+    );
+    expect(
+      markerSurvived,
+      "프로그램 스토어 행도 raw <a> 클라이언트 네비게이션이어야 한다",
+    ).toBe(true);
+
+    const forTarget = rscRequests.filter((u) => u.includes("/program-store"));
+    expect(forTarget, "프로그램 스토어 RSC 요청은 1건이어야 한다").toHaveLength(1);
   });
 });
