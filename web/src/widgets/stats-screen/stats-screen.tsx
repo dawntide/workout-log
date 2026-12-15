@@ -448,8 +448,9 @@ export function StatsScreen({
               ) : null}
               <Link
                 href={APP_ROUTES.prHistory}
-                className="v2-mono-label v2-pressable"
+                className="v2-mono-label v2-pressable v2-tap-44"
                 style={{
+                  position: "relative",
                   color: "var(--v2-accent-ink)",
                   textDecoration: "none",
                   padding: "var(--v2-s-1) var(--v2-s-3)",
@@ -457,6 +458,8 @@ export function StatsScreen({
                   background: "var(--v2-accent-weak)",
                   display: "inline-flex",
                   alignItems: "center",
+                  justifyContent: "center",
+                  minWidth: "var(--v2-touch)",
                 }}
               >
                 {locale === "ko" ? "전체 보기" : "View all"}

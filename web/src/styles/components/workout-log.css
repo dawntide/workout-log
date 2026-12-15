@@ -792,3 +792,11 @@
 .workout-fab-cta .material-symbols-outlined {
   font-size: var(--v2-t-20);
 }
+
+/* REF5 시작 패널: 320px 등 좁은 폭에서 datetime-local(초·달력 아이콘 포함) 가독성 확보 */
+@media (width < 380px) {
+  .ref5-start-card {
+    --ref5-start-pad-x: var(--v2-s-3);
+    --v2-textfield-pad-x: var(--v2-s-2);
+  }
+}

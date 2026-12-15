@@ -410,7 +410,7 @@ function GateCondition({
         ? locale === "ko" ? "충족" : "Met"
         : locale === "ko" ? "미충족" : "Not met";
   return (
-    <div style={{ display: "grid", gap: "var(--v2-s-1)" }}>
+    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--v2-s-1)" }}>
       <div
         style={{
           display: "flex",
@@ -485,7 +485,7 @@ function Ref5HardGateBlock({
         : `${gate.startsInSevenDays} so far`;
 
   return (
-    <div style={{ display: "grid", gap: "var(--v2-s-3)" }}>
+    <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--v2-s-3)" }}>
       <div
         style={{
           display: "flex",
@@ -654,8 +654,12 @@ export function Ref5SessionStartPanel({
   }
 
   return (
-    <V2Card style={{ display: "grid", gap: "var(--v2-s-5)" }}>
-      <header style={{ display: "grid", gap: "var(--v2-s-1)" }}>
+    <V2Card
+      className="ref5-start-card"
+      padding="var(--v2-s-5) var(--ref5-start-pad-x, var(--v2-s-5))"
+      style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--v2-s-5)" }}
+    >
+      <header style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--v2-s-1)" }}>
         <div style={{ display: "flex", justifyContent: "space-between", gap: "var(--v2-s-2)" }}>
           <h2 className="v2-h2" style={{ margin: 0 }}>
             {locale === "ko" ? "REF5 세션 결정" : "REF5 session decision"}
@@ -675,13 +679,14 @@ export function Ref5SessionStartPanel({
         </p>
       </header>
 
-      <div style={{ display: "grid", gap: "var(--v2-s-4)" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--v2-s-4)" }}>
         <V2TextField
           type="datetime-local"
           step={1}
           label={locale === "ko" ? "실제 시작 시각" : "Actual start time"}
           value={localStartAt}
           onChange={(event) => setLocalStartAt(event.target.value)}
+          containerStyle={{ minWidth: 0 }}
           required
         />
         <V2TextField
@@ -694,6 +699,7 @@ export function Ref5SessionStartPanel({
           value={bodyweightText}
           onChange={(event) => setBodyweightText(event.target.value)}
           trailing={<span className="v2-small">kg</span>}
+          containerStyle={{ minWidth: 0 }}
           required
         />
         <label
@@ -702,6 +708,8 @@ export function Ref5SessionStartPanel({
             justifyContent: "space-between",
             alignItems: "center",
             gap: "var(--v2-s-3)",
+            minHeight: "var(--v2-touch)",
+            cursor: "pointer",
           }}
         >
           <span>
@@ -725,6 +733,8 @@ export function Ref5SessionStartPanel({
               justifyContent: "space-between",
               alignItems: "center",
               gap: "var(--v2-s-3)",
+              minHeight: "var(--v2-touch)",
+              cursor: "pointer",
             }}
           >
             <span>
@@ -753,7 +763,7 @@ export function Ref5SessionStartPanel({
       ) : null}
 
       {preview ? (
-        <section aria-live="polite" style={{ display: "grid", gap: "var(--v2-s-3)" }}>
+        <section aria-live="polite" style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--v2-s-3)" }}>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--v2-s-2)" }}>
             <V2Chip tone={preview.mode.toUpperCase().includes("MICRO") ? "warning" : "success"}>
               {preview.mode}
@@ -778,7 +788,7 @@ export function Ref5SessionStartPanel({
               </p>
             )}
           </div>
-          <div style={{ display: "grid", gap: "var(--v2-s-2)" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: "var(--v2-s-2)" }}>
             {preview.exercises.map((exercise, index) => (
               <div
                 key={`${exercise.name}:${index}`}

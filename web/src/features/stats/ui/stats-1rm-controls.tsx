@@ -25,23 +25,19 @@ export const Stats1RMControls = memo(function Stats1RMControls({
 }) {
   return (
     <>
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)",
-          gap: "var(--v2-s-2)",
-        }}
-      >
+      <div className="stats-1rm-selectors">
         <button
           type="button"
           onClick={onOpenExerciseSheet}
-          className="btn"
+          className="btn v2-pressable"
           style={{
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
+            width: "100%",
             minWidth: 0,
-            padding: "12px var(--v2-s-4)",
+            minHeight: "var(--v2-touch)",
+            padding: "var(--v2-s-3) var(--stats-selector-pad-x, var(--v2-s-4))",
             border: "none",
             borderRadius: "var(--v2-r-1)",
             backgroundColor: "var(--v2-paper)",
@@ -50,18 +46,15 @@ export const Stats1RMControls = memo(function Stats1RMControls({
             boxShadow: "var(--v2-elev-1)",
           }}
         >
-          <div style={{ minWidth: 0, overflow: "hidden" }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
             <div className="v2-eyebrow" style={{ color: "var(--v2-ink-2)", marginBottom: 2 }}>
               {locale === "ko" ? "운동종목" : "Exercise"}
             </div>
             <div
-              className="v2-body"
+              className="v2-body stats-1rm-selector-value"
               style={{
                 fontWeight: 700,
                 color: "var(--v2-accent)",
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
                 opacity: isControlPending ? 0.72 : 1,
               }}
             >
@@ -71,7 +64,7 @@ export const Stats1RMControls = memo(function Stats1RMControls({
           <span
             className="material-symbols-outlined"
             aria-hidden="true"
-            style={{ color: "var(--v2-ink-2)", flexShrink: 0, marginLeft: "4px", fontSize: "var(--v2-t-18)" }}
+            style={{ color: "var(--v2-ink-2)", flexShrink: 0, marginLeft: "var(--v2-s-1)", fontSize: "var(--v2-t-18)" }}
           >
             expand_more
           </span>
@@ -80,12 +73,15 @@ export const Stats1RMControls = memo(function Stats1RMControls({
         <button
           type="button"
           onClick={onOpenProgramSheet}
+          className="v2-pressable"
           style={{
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
+            width: "100%",
             minWidth: 0,
-            padding: "12px var(--v2-s-4)",
+            minHeight: "var(--v2-touch)",
+            padding: "var(--v2-s-3) var(--stats-selector-pad-x, var(--v2-s-4))",
             border: "none",
             borderRadius: "var(--v2-r-1)",
             backgroundColor: "var(--v2-paper)",
@@ -94,18 +90,15 @@ export const Stats1RMControls = memo(function Stats1RMControls({
             boxShadow: "var(--v2-elev-1)",
           }}
         >
-          <div style={{ minWidth: 0, overflow: "hidden" }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
             <div className="v2-eyebrow" style={{ color: "var(--v2-ink-2)", marginBottom: 2 }}>
               {locale === "ko" ? "필터링" : "Filter"}
             </div>
             <div
-              className="v2-body"
+              className="v2-body stats-1rm-selector-value"
               style={{
                 fontWeight: 600,
                 color: "var(--v2-ink)",
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
                 opacity: isControlPending ? 0.72 : 1,
               }}
             >
@@ -115,7 +108,7 @@ export const Stats1RMControls = memo(function Stats1RMControls({
           <span
             className="material-symbols-outlined"
             aria-hidden="true"
-            style={{ color: "var(--v2-ink-2)", flexShrink: 0, marginLeft: "4px", fontSize: "var(--v2-t-18)" }}
+            style={{ color: "var(--v2-ink-2)", flexShrink: 0, marginLeft: "var(--v2-s-1)", fontSize: "var(--v2-t-18)" }}
           >
             expand_more
           </span>
@@ -123,7 +116,7 @@ export const Stats1RMControls = memo(function Stats1RMControls({
       </div>
 
       <div style={{ marginTop: "2px" }}>
-        <div style={{ background: "var(--v2-paper-3)", borderRadius: "var(--v2-r-1)", overflow: "hidden", padding: "var(--v2-s-1)" }}>
+        <div style={{ background: "var(--v2-paper-3)", borderRadius: "var(--v2-r-1)", padding: "var(--v2-s-1)" }}>
           <div style={{ display: "flex", gap: "2px" }}>
             {[
               { label: "7D", value: 7 },
@@ -135,9 +128,13 @@ export const Stats1RMControls = memo(function Stats1RMControls({
               return (
                 <button
                   key={option.label}
+                  type="button"
+                  className="v2-pressable"
                   onClick={() => onSelectPreset(option.value as 7 | 30 | 90 | 365)}
                   style={{
                     flex: 1,
+                    minWidth: "var(--v2-touch)",
+                    minHeight: "var(--v2-touch)",
                     padding: "var(--v2-s-1) 0px",
                     border: "none",
                     borderRadius: "var(--v2-r-1)",
@@ -155,10 +152,15 @@ export const Stats1RMControls = memo(function Stats1RMControls({
               );
             })}
             <button
+              type="button"
+              className="v2-pressable"
               onClick={onOpenRangeSheet}
               aria-label={locale === "ko" ? "기간 지정" : "Choose date range"}
               style={{
-                width: "38px",
+                width: "var(--v2-touch)",
+                minWidth: "var(--v2-touch)",
+                minHeight: "var(--v2-touch)",
+                flexShrink: 0,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
