@@ -51,7 +51,8 @@ IronGraph V2 ("Quiet Premium") 디자인 시스템의 React 빌딩 블록. 화�
   {children}
 </V2Card>
 ```
-- 기본값: `tone="paper"`, `padding="var(--v2-s-5)"`, `radius="var(--v2-r-3)"`.
+- 기본값: `tone="paper"`, `surface="default"`, `padding="var(--v2-s-5)"`, `radius="var(--v2-r-3)"`.
+- `surface?: "default" | "hero"`: 화면 최상단 히어로 카드 **1개**에 한해 `"hero"`로 투과 블러(`.v2-card--hero`)를 적용한다(`tone="paper"`일 때만 활성). 중첩 카드나 일반 목록 카드에는 사용 금지.
 - `onClick`이 있으면 `cursor: pointer` 자동 적용.
 
 ### V2Chip

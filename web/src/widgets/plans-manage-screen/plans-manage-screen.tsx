@@ -75,7 +75,7 @@ export function PlansManageScreen({ initialPlans }: { initialPlans: Plan[] }) {
     <>
       <V2Stack gap={5}>
         {/* ── HERO ── */}
-        <V2Card tone="paper" padding="var(--v2-s-5)" radius="var(--v2-r-3)">
+        <V2Card tone="paper" surface="hero" padding="var(--v2-s-5)" radius="var(--v2-r-3)">
           <V2Stack gap={4}>
             <V2Stack gap={1}>
               <p

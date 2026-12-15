@@ -40,7 +40,10 @@ export function V2PrimaryBtn(props: ButtonProps | AnchorProps) {
     minHeight: "var(--v2-s-8)",
     padding: "var(--v2-s-4) var(--v2-s-6)",
     borderRadius: "var(--v2-r-3)",
-    background: tone === "danger" ? "var(--v2-c-danger)" : "var(--v2-accent)",
+    background:
+      tone === "danger"
+        ? "var(--v2-c-danger)"
+        : "linear-gradient(135deg, var(--v2-accent) 0%, var(--v2-accent-2) 100%)",
     color: "var(--v2-ink-on-accent)",
     border: "none",
     cursor: "pointer",
@@ -48,7 +51,8 @@ export function V2PrimaryBtn(props: ButtonProps | AnchorProps) {
     fontSize: "var(--v2-t-16)",
     letterSpacing: "-0.01em",
     textDecoration: "none",
-    boxShadow: "var(--v2-elev-2)",
+    boxShadow:
+      "inset 0 1px 0 var(--v2-glass-shine, rgba(255, 255, 255, 0.25)), var(--v2-elev-2)",
     transition:
       "transform var(--v2-d-1) var(--v2-e-out), box-shadow var(--v2-d-1) var(--v2-e-out)",
     ...style,
