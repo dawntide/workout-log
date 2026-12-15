@@ -18,9 +18,15 @@ export function AppInfoFooter() {
       <p className="v2-mono-label">Workout Log · v{version} · Next.js</p>
       <a
         href="/onboarding"
-        className="v2-anchor v2-font-text"
+        className="v2-anchor v2-font-text v2-pressable"
         style={{
-          display: "inline-block",
+          display: "inline-flex",
+          alignItems: "center",
+          justifyContent: "center",
+          alignSelf: "center",
+          minWidth: "var(--v2-touch)",
+          minHeight: "var(--v2-touch)",
+          paddingInline: "var(--v2-s-3)",
           color: "var(--v2-ink-3)",
           textDecoration: "underline",
           textUnderlineOffset: 3,

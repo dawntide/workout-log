@@ -88,27 +88,14 @@ export const CalendarMonthCard = memo(function CalendarMonthCard({
   ).format(dateOnlyToUtcDate(anchorDate));
 
   return (
-    <div
-      style={{
-        background: "var(--v2-paper)",
-        borderRadius: "var(--v2-r-4)",
-        padding: "var(--v2-s-4) var(--v2-s-4) var(--v2-s-5)",
-        boxShadow: "var(--v2-elev-1)",
-      }}
-    >
+    <div className="calendar-month-card">
       <div
-        className={
-          monthNavFeedback
-            ? `calendar-month-feedback-${monthNavFeedback}`
-            : undefined
-        }
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: "var(--v2-s-2)",
-          marginBottom: "var(--v2-s-3)",
-        }}
+        className={[
+          "calendar-month-card__header",
+          monthNavFeedback ? `calendar-month-feedback-${monthNavFeedback}` : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
       >
         <div style={{ position: "relative", display: "inline-flex" }}>
           <button
@@ -206,7 +193,7 @@ export const CalendarMonthCard = memo(function CalendarMonthCard({
         aria-hidden="true"
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(7, 1fr)",
+          gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
           textAlign: "center",
           marginBottom: "var(--v2-s-1)",
         }}
@@ -237,7 +224,7 @@ export const CalendarMonthCard = memo(function CalendarMonthCard({
             role="row"
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(7, 1fr)",
+              gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
               textAlign: "center",
             }}
           >

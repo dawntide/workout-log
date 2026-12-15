@@ -33,7 +33,7 @@ export function MoreScreen() {
       style={{
         paddingTop: "var(--v2-s-4)",
         paddingBottom: "var(--v2-s-6)",
-        background: "var(--v2-bg)",
+        background: "transparent",
         minHeight: "100%",
       }}
     >

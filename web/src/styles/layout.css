@@ -106,6 +106,70 @@
   width: 100%;
 }
 
+/* CalendarMonthCard — 320px~379px 좁은 폭에서도 7열×44px(최소 308px) 확보 */
+.calendar-month-card {
+  background: var(--v2-paper);
+  border-radius: var(--v2-r-4);
+  padding: var(--v2-s-4) var(--v2-s-4) var(--v2-s-5);
+  box-shadow: var(--v2-elev-1);
+}
+
+.calendar-month-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--v2-s-2);
+  margin-bottom: var(--v2-s-3);
+}
+
+@media (width < 380px) {
+  .calendar-month-card {
+    margin-inline: calc(-1 * var(--v2-s-3));
+    padding: var(--v2-s-4) var(--v2-s-2) var(--v2-s-5);
+  }
+
+  .calendar-month-card__header {
+    padding-inline: var(--v2-s-1);
+  }
+}
+
+@media (width < 340px) {
+  .calendar-month-card {
+    margin-inline: calc(-1 * var(--v2-s-4));
+    padding: var(--v2-s-4) var(--v2-s-1) var(--v2-s-5);
+  }
+
+  .calendar-month-card__header {
+    padding-inline: var(--v2-s-3);
+  }
+}
+
+/* Stats1RMControls — 520px 미만에서는 1열 스택으로 종목명 식별성을 확보하고 520px 이상은 2열 유지 */
+.stats-1rm-selectors {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--v2-s-2);
+}
+
+.stats-1rm-selector-value {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+  line-height: 1.35;
+}
+
+@media (width < 520px) {
+  .stats-1rm-selectors {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (width < 380px) {
+  .stats-1rm-selectors {
+    --stats-selector-pad-x: var(--v2-s-3);
+  }
+}
+
 /* Calendar chevron feedback */
 .calendar-month-feedback-prev {
   animation: calendar-month-feedback-prev 0.24s cubic-bezier(0.22, 0.61, 0.36, 1);
