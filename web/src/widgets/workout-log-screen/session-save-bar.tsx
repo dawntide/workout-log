@@ -45,7 +45,7 @@ export function SessionSaveBar({
   const restDone = restActive && (rest?.remaining ?? 0) <= 0;
 
   return (
-    <StickyActionBar>
+    <StickyActionBar className={isEditingExistingLog ? "" : "workout-session-active"}>
       {restActive && rest ? (
         <div
           style={{
