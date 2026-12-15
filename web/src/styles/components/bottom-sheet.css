@@ -34,7 +34,7 @@
 
 .mobile-bottom-sheet-panel {
   position: relative;
-  background-color: var(--v2-paper);
+  background-color: var(--v2-glass-sheet, var(--v2-paper));
   border-top-left-radius: var(--v2-r-5);
   border-top-right-radius: var(--v2-r-5);
   /* 상태바(notch / safe-area-inset-top) 영역에 paper 배경이 침범하지 않도록
@@ -43,7 +43,9 @@
   display: flex;
   flex-direction: column;
   pointer-events: auto;
-  box-shadow: var(--v2-elev-sheet);
+  box-shadow: inset 0 1px 0 var(--v2-glass-shine, transparent), var(--v2-elev-sheet);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
   padding: var(--v2-s-4);
 
   transform: translateY(100%);
@@ -263,4 +265,12 @@
 
 .mobile-bottom-sheet-drag-handle--with-close .mobile-bottom-sheet-drag-handle-pill {
   grid-column: 2;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .mobile-bottom-sheet-panel {
+    background-color: var(--v2-paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }

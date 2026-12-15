@@ -205,9 +205,11 @@ surface-container-highest → 최상위 강조 칩, inactive 탭
 
 ### 1-6. Glass & Gradient 규칙
 
-- **Glassmorphism**은 불투명한 기본 카드(`--v2-paper`) 위에 강조색과 정보색의 반사광을 겹친다. 카드마다 블러를 적용하지 않는다. 중량·반복 입력과 상태 표면은 기존 색상 토큰을 유지한다.
-  - 내비게이션과 운동 중 저장 바에만 20px 배경 블러를 쓴다. 투명도 감소 설정에서는 불투명한 표면을 쓴다.
-- **Gradient CTA**: 주요 액션 버튼은 `primary → primary-container`, 135° 선형 그라디언트.
+- **Glassmorphism**:
+  - 기본 카드(`--v2-paper`)는 불투명 표면을 유지하고 그 위에 강조색·정보색 반사광과 순백 specular 림(`inset` 1px)을 겹친다. 일반 목록 카드·중첩 카드에는 블러를 적용하지 않는다.
+  - 화면 최상단 히어로 카드 1개(`V2Card surface="hero"`)에 한해 반투명 투과 블러를 허용한다. 중량·반복 입력과 상태 표면은 기존 색상 토큰을 유지한다.
+  - 떠 있는 레이어(내비게이션 독·운동 중 저장 바·바텀 시트·토스트)에는 20px 배경 블러를 쓴다. 투명도 감소(`prefers-reduced-transparency`) 설정에서는 불투명한 표면을 쓴다.
+- **Gradient CTA**: 주요 액션 버튼(`V2PrimaryBtn`)은 `var(--v2-accent) → var(--v2-accent-2)`, 135° 선형 그라디언트.
 
 ### 1-7. 시맨틱 색상 (도메인 전용)
 

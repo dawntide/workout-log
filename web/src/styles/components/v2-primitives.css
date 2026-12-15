@@ -48,6 +48,19 @@
     box-shadow var(--v2-d-1) var(--v2-e-out);
 }
 
+.v2-card--hero {
+  background-color: var(--v2-glass-hero-bg, var(--v2-paper));
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--v2-glass-cool, transparent) 55%, transparent),
+    transparent 55%,
+    color-mix(in srgb, var(--v2-glass-warm, transparent) 48%, transparent)
+  );
+  box-shadow: var(--v2-glass-hero-shadow, var(--v2-elev-2));
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+}
+
 /* DotsLoader 애니메이션 */
 @keyframes v2-dot-bounce {
   0%, 80%, 100% {
@@ -429,10 +442,31 @@
   }
 }
 
+.v2-toast-pill {
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+}
+
 @media (prefers-reduced-transparency: reduce) {
+  .v2-card--hero {
+    background-color: var(--v2-paper);
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
   .v2-action-dock {
     background: var(--v2-paper);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+  .v2-toast-pill {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .v2-toast-pill[data-tone="success"] {
+    background: var(--v2-c-success) !important;
+  }
+  .v2-toast-pill[data-tone="neutral"] {
+    background: var(--v2-paper-3) !important;
   }
 }

@@ -19,6 +19,7 @@ const CARD_BG: Record<V2CardTone, string> = {
 
 export function V2Card({
   tone = "paper",
+  surface = "default",
   padding = "var(--v2-s-5)",
   radius = "var(--v2-r-3)",
   style,
@@ -27,6 +28,7 @@ export function V2Card({
   onClick,
 }: {
   tone?: V2CardTone;
+  surface?: "default" | "hero";
   padding?: string | number;
   radius?: string | number;
   style?: CSSProperties;
@@ -34,17 +36,27 @@ export function V2Card({
   children: ReactNode;
   onClick?: () => void;
 }) {
+  const isHero = surface === "hero" && tone === "paper";
   return (
     <div
       onClick={onClick}
-      className={["v2-card", className].filter(Boolean).join(" ")}
+      className={["v2-card", isHero ? "v2-card--hero" : null, className]
+        .filter(Boolean)
+        .join(" ")}
       style={{
-        background: CARD_BG[tone],
+        ...(isHero
+          ? {}
+          : {
+              background: CARD_BG[tone],
+              boxShadow:
+                tone === "paper"
+                  ? "var(--v2-glass-card-shadow, var(--v2-elev-1))"
+                  : tone === "inset"
+                    ? "none"
+                    : "var(--v2-elev-1)",
+            }),
         borderRadius: radius,
         padding,
-        boxShadow: tone === "paper"
-          ? "var(--v2-glass-card-shadow, var(--v2-elev-1))"
-          : tone === "inset" ? "none" : "var(--v2-elev-1)",
         cursor: onClick ? "pointer" : undefined,
         ...style,
       }}
