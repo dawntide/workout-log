@@ -178,3 +178,9 @@ DB 검증 스크립트 `pnpm -C web db:verify:coach-sessions`는 CI E2E 잡의 s
 이유: Supabase 보안 어드바이저의 `function_search_path_mutable` 경고. 함수가 호출자의 `search_path`로 `account_deletion_tombstone`을 찾아서, 다른 경로를 가진 세션에서는 다른 테이블이 잡힐 수 있다. 빈 경로에서도 내장 함수(`to_jsonb`·`btrim`·`hashtext`·`md5`·`pg_advisory_xact_lock_shared`)는 pg_catalog라 그대로 찾는다. 사용자가 수정안을 보고 운영 DB 적용과 레포 반영을 각각 승인했다. 운영 DB에는 2026-12-11 Supabase MCP로 먼저 적용했고(`supabase_migrations`에 `fix_guard_deleted_account_write_search_path`로 기록), 저장소 마이그레이션(prod `0033`, dev `0016`)은 같은 내용이라 다시 돌아도 결과가 같다.
 `pg_net`을 두는 이유: 확장 등록 스키마만 public이고 함수·테이블은 전부 `net` 스키마라 public에 노출된 객체가 없다. `pg_net`은 `extrelocatable = false`라 옮기려면 `DROP EXTENSION` 뒤 재생성해야 하고, 그동안 1초 주기 `rest-push-dispatch` 크론 호출이 빠질 수 있다. 사용자가 그대로 두기를 골랐다(어드바이저 경고 1건은 남는다).
 대안과 버린 이유: `SET search_path = public`(본문 수정 없이 경고는 사라지지만 public에 객체를 만들 수 있는 역할이 있으면 같은 문제가 남는다), `pg_net` 삭제·재생성(실제 노출이 없는데 운영 크론을 잠시 멈추게 된다).
+
+### 2026-12-15
+
+**(2026-12-15) 12월 재평가 결론은 "진행 중"이고, §26 1순위 수정안(유지창 뒤 반복 3→4)은 보류한다. SQ나 BP 판정창이 다음에 유지로 닫힐 때 승인 여부를 다시 정한다.**
+이유: 사용자 결정(결정 카드에서 보류 선택). 운영 DB(rev 69) 기준 세 주종목이 모두 정체 BASELINE·유지창 0이라, 지금 규칙을 넣어도 처방이 바뀌지 않는다. 증가가 이어지는 중에 규칙을 바꾸면 다음 창 결과가 프로그램 효과인지 규칙 효과인지 가리기 어렵다. 수정안 초안과 판정 완화 점검(한 세션 4×3로 바로 증량하는 방식은 판정창 우회라 제외, 4회 처방도 같은 창 판정)은 [`notes/ref5-reevaluation-2026-12-15.md`](notes/ref5-reevaluation-2026-12-15.md) 6절.
+대안과 버린 이유: 지금 승인·구현(처방 변화 0인데 프로토콜 1.7·replay 비소급·테스트 비용이 든다. 유지창이 닫힌 뒤 1창은 기존 규칙으로 도는 공백은 받아들인다), 후보에서 빼기(막혔을 때 쓸 첫 대안이 없어진다).
