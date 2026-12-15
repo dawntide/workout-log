@@ -157,7 +157,7 @@ function TodayDeck({
 
       {/* hero card — 오늘의 세션 */}
       <div style={{ padding: "var(--v2-s-4) 0px 0px" }}>
-        <V2Card surface="hero" padding={0} radius="var(--v2-r-4)">
+        <V2Card padding={0} radius="var(--v2-r-4)">
           <div style={{ padding: "var(--v2-s-5) var(--v2-s-5) var(--v2-s-4)" }}>
             <div
               style={{

@@ -51,7 +51,7 @@ export function V2Segmented<T extends string>({
       className={["v2-segmented", className].filter(Boolean).join(" ")}
       style={{
         display: "inline-flex",
-        background: "var(--v2-paper-2)",
+        background: "color-mix(in srgb, var(--v2-paper-2) 78%, transparent)",
         borderRadius: "var(--v2-r-pill)",
         padding: TRACK_PADDING[size],
         gap: "var(--v2-s-1)",

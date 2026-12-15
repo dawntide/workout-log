@@ -67,13 +67,13 @@ export const CalendarRecentLogsSection = memo(function CalendarRecentLogsSection
                 alignItems: "center",
                 justifyContent: "space-between",
                 padding: "var(--v2-s-4) var(--v2-s-5)",
-                background: "var(--v2-paper)",
+                background: "var(--v2-glass-card, var(--v2-paper))",
                 border: "none",
                 borderRadius: "var(--v2-r-4)",
                 cursor: "pointer",
                 textAlign: "left",
                 width: "100%",
-                boxShadow: "var(--v2-elev-1)",
+                boxShadow: "var(--v2-glass-card-shadow, var(--v2-elev-1))",
               }}
             >
               <div

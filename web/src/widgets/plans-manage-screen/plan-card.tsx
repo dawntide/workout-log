@@ -33,7 +33,7 @@ export function PlanCardV2({
   const typeTone = planTypeChipTone(plan.type);
 
   return (
-    <V2Card tone="paper" padding="var(--v2-s-5)">
+    <V2Card tone="paper" surface="list" padding="var(--v2-s-5)">
       <V2Stack gap={4}>
         <V2Stack gap={2}>
           <div

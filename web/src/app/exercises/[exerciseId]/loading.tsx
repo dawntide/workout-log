@@ -46,8 +46,8 @@ export default function ExerciseDetailLoading() {
                   minHeight: "var(--v2-s-9)",
                   borderRadius: "var(--v2-r-1)",
                   padding: "var(--v2-s-4)",
-                  background: "var(--v2-paper)",
-                  boxShadow: "var(--v2-elev-1)",
+                  background: "var(--v2-glass-card, var(--v2-paper))",
+                  boxShadow: "var(--v2-glass-card-shadow, var(--v2-elev-1))",
                   display: "flex",
                   flexDirection: "column",
                   justifyContent: "space-between",
@@ -73,7 +73,7 @@ export default function ExerciseDetailLoading() {
             style={{
               borderRadius: "var(--v2-r-1)",
               padding: "var(--v2-s-3)",
-              background: "var(--v2-paper-2)",
+              background: "var(--v2-glass-inset, var(--v2-paper-2))",
             }}
           >
             <div style={{ ...skeletonStyle, height: 280, width: "100%", borderRadius: "var(--v2-r-1)" }} />
@@ -98,8 +98,8 @@ export default function ExerciseDetailLoading() {
                   gap: "var(--v2-s-3)",
                   padding: "var(--v2-s-4) var(--v2-s-4)",
                   borderRadius: "var(--v2-r-1)",
-                  background: "var(--v2-paper)",
-                  boxShadow: "var(--v2-elev-1)",
+                  background: "var(--v2-glass-card, var(--v2-paper))",
+                  boxShadow: "var(--v2-glass-card-shadow, var(--v2-elev-1))",
                 }}
               >
                 <div>

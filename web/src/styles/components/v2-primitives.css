@@ -48,17 +48,15 @@
     box-shadow var(--v2-d-1) var(--v2-e-out);
 }
 
-.v2-card--hero {
-  background-color: var(--v2-glass-hero-bg, var(--v2-paper));
-  background-image: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--v2-glass-cool, transparent) 55%, transparent),
-    transparent 55%,
-    color-mix(in srgb, var(--v2-glass-warm, transparent) 48%, transparent)
-  );
-  box-shadow: var(--v2-glass-hero-shadow, var(--v2-elev-2));
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
+/* 바깥 유리 카드만 블러한다. 중첩 카드와 긴 목록 카드(surface="list")는 반투명만 쓴다. */
+.app-shell:has(> .v2-action-dock) .app-main :is(.v2-card--glass, .calendar-month-card) {
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+}
+
+.app-shell:has(> .v2-action-dock) .app-main .v2-card .v2-card--glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 /* DotsLoader 애니메이션 */
@@ -448,9 +446,7 @@
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .v2-card--hero {
-    background-color: var(--v2-paper);
-    background-image: none;
+  .app-shell:has(> .v2-action-dock) .app-main :is(.v2-card--glass, .calendar-month-card) {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }

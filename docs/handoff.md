@@ -1,5 +1,5 @@
 # 인계 문서 (덮어쓰기)
-- 갱신: 2026-12-15 16:50 / 브랜치: feat/glass-ui-refinement / HEAD: b9eec4d0 / 작성 도구: Antigravity
+- 갱신: 2026-12-15 18:00 / 브랜치: feat/glass-full-surface / HEAD: dff539da / 작성 도구: Claude Code
 
 작업을 마치거나 중단할 때 이 문서를 **덮어써서** 갱신한다. 이력은 `docs/decisions.md`와 git에 있다. "현재 상태"는 2026-11-12에 운영 DB(Dev 계정, 읽기 전용)로 다시 확인했다(마지막 세션 11/08, rev 50, 이후 세션 없음). "다음 할 일 / 열린 항목"은 2026-11-03 메모리 이전분이라 검증하지 않은 항목이 섞여 있다.
 
@@ -12,12 +12,11 @@
 
 ## 진행 중
 
-- **글래스 재질 보강 및 히어로 카드 투과 블러(트랙 A+B, 브랜치 `feat/glass-ui-refinement`, 미커밋)**:
-  - CSS 토큰·표면(`layout.css`, `v2-primitives.css`, `bottom-sheet.css`, `workout-log.css`): 순백 specular·이중 림, 이중 희석 제거, 다크 컬러스키마 7종 연동, `.calendar-month-card`·`.exercise-card` 글래스/16px 라운딩 정렬, 바텀 시트·토스트 블러 및 `prefers-reduced-transparency` 폴백.
-  - 프리미티브·히어로(`card.tsx`, `primary-btn.tsx`, `toast.tsx`, `v2-home-dashboard.tsx`, `plans-manage-screen.tsx`): `V2Card surface="hero"` 추가(오늘·플랜 최상단 히어로 1개 한정 투과 블러, 14개 테마 전수 시뮬레이션 ΔE ≥ 2.04/2.47), `V2PrimaryBtn` 135° 그라디언트 반영.
-  - 문서 동기화(`docs/decisions.md`, `web/docs/design-guide.md`, `web/src/components/v2/primitives/README.md`).
-  - 검증 통과: `design-lint`, `a11y-contrast-check`(14개 테마), `tsc --noEmit`, `eslint`, `test:unit`(가드 45, 앱 255).
-  - [미확인] 실제 브라우저 렌더링(라이트·다크·iOS Safari), Playwright E2E(`design-harmonization`·`glass-ui-layout`). 커밋·PR 전 상태.
+- **전면 글래스(브랜치 `feat/glass-full-surface`, 사용자가 2026-12-15 배포 승인)**: #799는 머지됨. 사용자가 일반 카드 블러 금지를 뒤집는 안을 승인해 바깥 카드를 반투명 + 블러로 바꿨다. 규칙은 `web/docs/design-guide.md` §1-6, 이유는 `decisions.md` 2026-12-15 "전면 글래스".
+  - 통과: lint, lint:design, test:a11y:contrast(유리 대비 가드 추가), test:unit(45 + 255), E2E 89건(glass-ui-layout·design-harmonization·link-navigation·a11y-runtime, 로컬 dev 서버).
+  - typecheck는 소스 오류 0건, 세션 이전에 생성된 `.next/types/app/plans/context/page.ts` 1건만 남는다.
+  - [미확인] iOS Safari 실기기의 렌더와 스크롤(`/stats`가 블러 카드 최다), 세트 기록이 있는 운동 화면, DB에 쓰는 여정 E2E, prod 빌드.
+  - C: 드라이브가 가득 차 dev 서버가 500을 낸 적이 있다(ENOSPC). 빌드 전에 여유를 확인한다.
 - #797 후속 모바일 UI와 회귀 검사 [PR #798](https://github.com/dawntide/workout-log/pull/798) 머지·운영 배포 완료. main과 origin/main 모두 b9eec4d0.
 - 로컬 web lint·lint:design·typecheck·test:unit(가드 45, 앱 255)·next build --turbopack 및 Chromium 관련 17건 통과. PR 10개 검사 통과. db-migrate·db-seed·[deploy](https://github.com/dawntide/workout-log/actions/runs/49471766183) 성공.
 - Vercel 운영 도메인 READY 및 SHA 일치 확인. 비로그인 /calendar → /login HTTP 200, 320px에서 달력·통계·REF5 새 CSS 로드 확인. 주요 화면 장애 시 직전 정상 배포 4e862239가 복구 후보.

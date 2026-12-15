@@ -24,7 +24,7 @@ export function PlanSelectorButton({ planName, disabled, ...props }: PlanSelecto
         alignItems: "center",
         textAlign: "left",
         padding: "var(--v2-s-4) var(--v2-s-5)",
-        background: "var(--v2-paper)",
+        background: "var(--v2-glass-card, var(--v2-paper))",
         border: "none",
         borderRadius: "var(--v2-r-4)",
         cursor: disabled ? "default" : "pointer",

@@ -80,7 +80,7 @@ export function Ref5WindowProgressPanel({
             style={{
               minWidth: 0,
               padding: "var(--v2-s-2)",
-              background: "var(--v2-paper)",
+              background: "var(--v2-glass-card, var(--v2-paper))",
               borderRadius: "var(--v2-r-2)",
             }}
           >

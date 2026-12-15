@@ -29,7 +29,7 @@ export default function HomeLoading() {
         <div className="hd-section__header">
           <div style={{ ...skeletonStyle, height: 16, width: "40%", borderRadius: "var(--v2-r-0)" }} />
         </div>
-        <div className="hd-protocol inner-shadow-false" style={{ background: "var(--v2-paper)" }}>
+        <div className="hd-protocol inner-shadow-false" style={{ background: "var(--v2-glass-card, var(--v2-paper))" }}>
           <div className="hd-protocol__inner" style={{ paddingTop: 24, paddingBottom: 24 }}>
             <div style={{ ...skeletonStyle, height: 12, width: "30%", marginBottom: "var(--v2-s-2)", borderRadius: "var(--v2-r-0)" }} />
             <div style={{ ...skeletonStyle, height: 24, width: "70%", marginBottom: "var(--v2-s-6)", borderRadius: "var(--v2-r-0)" }} />
@@ -62,7 +62,7 @@ export default function HomeLoading() {
 
         <div className="hd-bento-grid">
            {/* Wide Tile */}
-           <div className="hd-bento-tile hd-bento-tile--wide col-span-2" style={{ background: "var(--v2-paper)" }}>
+           <div className="hd-bento-tile hd-bento-tile--wide col-span-2" style={{ background: "var(--v2-glass-card, var(--v2-paper))" }}>
              <div>
                <div style={{ ...skeletonStyle, height: 12, width: "40%", marginBottom: "var(--v2-s-1)", borderRadius: "var(--v2-r-0)" }} />
                <div style={{ ...skeletonStyle, height: 28, width: "60%", marginBottom: "var(--v2-s-1)", borderRadius: "var(--v2-r-0)" }} />
@@ -72,14 +72,14 @@ export default function HomeLoading() {
            </div>
            
            {/* Small Tile 1 */}
-           <div className="hd-bento-tile" style={{ background: "var(--v2-paper)" }}>
+           <div className="hd-bento-tile" style={{ background: "var(--v2-glass-card, var(--v2-paper))" }}>
              <div style={{ ...skeletonStyle, height: 12, width: "50%", marginBottom: "var(--v2-s-1)", borderRadius: "var(--v2-r-0)" }} />
              <div style={{ ...skeletonStyle, height: 24, width: "70%", marginBottom: "var(--v2-s-1)", borderRadius: "var(--v2-r-0)" }} />
              <div style={{ ...skeletonStyle, height: 12, width: "60%", borderRadius: "var(--v2-r-0)" }} />
            </div>
 
            {/* Small Tile 2 */}
-           <div className="hd-bento-tile" style={{ background: "var(--v2-paper)" }}>
+           <div className="hd-bento-tile" style={{ background: "var(--v2-glass-card, var(--v2-paper))" }}>
              <div style={{ ...skeletonStyle, height: 12, width: "50%", marginBottom: "var(--v2-s-1)", borderRadius: "var(--v2-r-0)" }} />
              <div style={{ ...skeletonStyle, height: 24, width: "70%", marginBottom: "var(--v2-s-1)", borderRadius: "var(--v2-r-0)" }} />
              <div style={{ ...skeletonStyle, height: 12, width: "60%", borderRadius: "var(--v2-r-0)" }} />

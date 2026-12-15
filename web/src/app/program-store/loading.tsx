@@ -31,7 +31,7 @@ export default function ProgramStoreLoading() {
             <div
               key={i}
               style={{
-                background: "var(--v2-paper)",
+                background: "var(--v2-glass-card, var(--v2-paper))",
                 borderRadius: "var(--v2-r-3)",
                 padding: "var(--v2-s-5)",
                 marginBottom: "var(--v2-s-4)",
@@ -55,7 +55,7 @@ export default function ProgramStoreLoading() {
               <div style={{ ...skeletonStyle, height: 13, width: "40%", marginBottom: "var(--v2-s-2)", borderRadius: "var(--v2-r-0)" }} />
 
               {/* Meta items */}
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--v2-s-4)", marginBottom: "var(--v2-s-4)", background: "var(--v2-paper)", padding: "var(--v2-s-2) var(--v2-s-4)", borderRadius: "var(--v2-r-1)" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--v2-s-4)", marginBottom: "var(--v2-s-4)", background: "var(--v2-glass-card, var(--v2-paper))", padding: "var(--v2-s-2) var(--v2-s-4)", borderRadius: "var(--v2-r-1)" }}>
                 {Array.from({ length: 3 }).map((_, j) => (
                   <div key={j} style={{ display: "flex", flexDirection: "column", gap: "var(--v2-s-1)" }}>
                     <div style={{ ...skeletonStyle, height: 10, width: 30, borderRadius: 2 }} />

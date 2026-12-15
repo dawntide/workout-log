@@ -10,7 +10,7 @@ export type V2CardTone =
 
 const CARD_BG: Record<V2CardTone, string> = {
   paper: "var(--v2-glass-card, var(--v2-paper))",
-  inset: "var(--v2-paper-2)",
+  inset: "var(--v2-glass-inset, var(--v2-paper-2))",
   strong: "var(--v2-paper-3)",
   accent: "var(--v2-accent-weak)",
   danger: "color-mix(in srgb, var(--v2-c-danger) 10%, var(--v2-paper))",
@@ -28,7 +28,8 @@ export function V2Card({
   onClick,
 }: {
   tone?: V2CardTone;
-  surface?: "default" | "hero";
+  /** 긴 목록에서 반복되는 카드는 "list"로 블러를 끈다(스크롤 비용). */
+  surface?: "default" | "list";
   padding?: string | number;
   radius?: string | number;
   style?: CSSProperties;
@@ -36,25 +37,22 @@ export function V2Card({
   children: ReactNode;
   onClick?: () => void;
 }) {
-  const isHero = surface === "hero" && tone === "paper";
+  const isBlurred = surface !== "list" && (tone === "paper" || tone === "inset");
   return (
     <div
+      data-tone={tone}
       onClick={onClick}
-      className={["v2-card", isHero ? "v2-card--hero" : null, className]
+      className={["v2-card", isBlurred ? "v2-card--glass" : null, className]
         .filter(Boolean)
         .join(" ")}
       style={{
-        ...(isHero
-          ? {}
-          : {
-              background: CARD_BG[tone],
-              boxShadow:
-                tone === "paper"
-                  ? "var(--v2-glass-card-shadow, var(--v2-elev-1))"
-                  : tone === "inset"
-                    ? "none"
-                    : "var(--v2-elev-1)",
-            }),
+        background: CARD_BG[tone],
+        boxShadow:
+          tone === "paper"
+            ? "var(--v2-glass-card-shadow, var(--v2-elev-1))"
+            : tone === "inset"
+              ? "var(--v2-glass-inset-shadow, none)"
+              : "var(--v2-elev-1)",
         borderRadius: radius,
         padding,
         cursor: onClick ? "pointer" : undefined,

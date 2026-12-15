@@ -14,7 +14,7 @@ const PILL_STYLE = {
   display: "flex",
   alignItems: "center",
   gap: "var(--v2-s-1)",
-  background: "var(--v2-paper)",
+  background: "var(--v2-glass-card, var(--v2-paper))",
   border: "none",
   borderRadius: "var(--v2-r-2)",
   padding: "var(--v2-s-2) var(--v2-s-4)",
