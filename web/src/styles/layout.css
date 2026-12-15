@@ -1,10 +1,136 @@
 /* App Shell Layout */
 
 .app-shell {
+  --v2-dock-side-width: calc(var(--v2-s-9) + var(--v2-s-2));
+  --v2-dock-bottom: max(var(--v2-s-3), calc(env(safe-area-inset-bottom) - var(--v2-s-2)));
+  /* 배경 오브: 색상(hue)만 테마에서 받고 명도는 고정해 14개 테마의 글자 대비를 지킨다. */
+  --v2-orb-l: 0.88;
+  --v2-orb-c: 0.06;
+  --v2-glass-veil: white;
+  --v2-glass-alpha: 62%;
+  --v2-glass-sheen: rgba(255, 255, 255, 0.4);
+  --v2-glass-shine: rgba(255, 255, 255, 0.85);
+  --v2-glass-edge: rgba(255, 255, 255, 0.55);
+  --v2-glass-dock: color-mix(in srgb, var(--v2-paper) 78%, transparent);
+  --v2-glass-dock-active: color-mix(in srgb, var(--v2-accent) 20%, var(--v2-paper));
+  --v2-glass-shadow: inset 0 1px 0 var(--v2-glass-shine), inset 0 0 0 1px var(--v2-glass-edge), var(--v2-elev-3);
+  --v2-glass-sheet: color-mix(in srgb, var(--v2-paper) 82%, transparent);
   position: relative;
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
+}
+
+:root:is(
+  [data-theme-preference="dark"],
+  [data-color-theme="obsidian"],
+  [data-color-theme="github-dark"],
+  [data-color-theme="solarized-dark"],
+  [data-color-theme="catppuccin-mocha"],
+  [data-color-theme="tokyo-night"],
+  [data-color-theme="gruvbox-dark"],
+  [data-color-theme="kanagawa-wave"]
+) .app-shell {
+  --v2-orb-l: 0.36;
+  --v2-orb-c: 0.11;
+  --v2-glass-veil: var(--v2-paper);
+  --v2-glass-alpha: 60%;
+  --v2-glass-sheen: rgba(255, 255, 255, 0.05);
+  --v2-glass-shine: rgba(255, 255, 255, 0.22);
+  --v2-glass-edge: rgba(255, 255, 255, 0.10);
+  --v2-glass-dock: color-mix(in srgb, var(--v2-paper) 76%, transparent);
+  --v2-glass-sheet: color-mix(in srgb, var(--v2-paper) 80%, transparent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme-preference="light"]) .app-shell {
+    --v2-orb-l: 0.36;
+    --v2-orb-c: 0.11;
+    --v2-glass-veil: var(--v2-paper);
+    --v2-glass-alpha: 60%;
+    --v2-glass-sheen: rgba(255, 255, 255, 0.05);
+    --v2-glass-shine: rgba(255, 255, 255, 0.22);
+    --v2-glass-edge: rgba(255, 255, 255, 0.10);
+    --v2-glass-dock: color-mix(in srgb, var(--v2-paper) 76%, transparent);
+    --v2-glass-sheet: color-mix(in srgb, var(--v2-paper) 80%, transparent);
+  }
+}
+
+/* 의미색 대비 여유가 작은 테마는 유리를 덜 투명하게 한다(test:a11y:contrast가 검사). */
+:root[data-color-theme="paper"] .app-shell { --v2-orb-l: 0.84; --v2-orb-c: 0.065; }
+:root[data-color-theme="github-light"] .app-shell { --v2-glass-alpha: 82%; }
+:root[data-color-theme="catppuccin-latte"] .app-shell { --v2-glass-alpha: 72%; }
+:root[data-color-theme="gruvbox-dark"] .app-shell { --v2-glass-alpha: 68%; }
+:root[data-color-theme="kanagawa-wave"] .app-shell { --v2-glass-alpha: 74%; }
+
+/*
+ * 유리 재질. 바깥 카드는 반투명 + 블러, 그 안의 타일은 블러 없는 반투명이다.
+ * 바텀 시트는 body로 포털되어 이 변수를 받지 않고 불투명 fallback을 쓴다.
+ */
+.app-shell:has(> .v2-action-dock) {
+  isolation: isolate;
+  --v2-glass-card:
+    linear-gradient(160deg, var(--v2-glass-sheen), transparent 46%),
+    color-mix(in srgb, var(--v2-glass-veil) var(--v2-glass-alpha), transparent);
+  --v2-glass-inset: var(--v2-glass-card);
+  --v2-glass-row: var(--v2-glass-card);
+  --v2-glass-card-shadow:
+    inset 0 1px 0 var(--v2-glass-shine),
+    inset 0 0 0 1px var(--v2-glass-edge),
+    var(--v2-elev-2);
+  --v2-glass-inset-shadow: var(--v2-glass-card-shadow);
+  --v2-glass-ink-3: var(--v2-ink-3);
+}
+
+/* 배경 위에 바로 놓인 보조 글자는 한 단계 진하게, 유리 안에서는 원래 색으로. */
+.app-shell:has(> .v2-action-dock) .app-main {
+  --v2-ink-3: var(--v2-ink-2);
+}
+
+.app-shell:has(> .v2-action-dock) .app-main :is(.v2-card, .calendar-month-card, .exercise-card) {
+  --v2-ink-3: var(--v2-glass-ink-3);
+}
+
+.app-shell:has(> .v2-action-dock) .app-main :is(.v2-card, .calendar-month-card, .exercise-card) > * {
+  --v2-glass-card: color-mix(in srgb, var(--v2-paper-2) 72%, transparent);
+  --v2-glass-inset: var(--v2-glass-card);
+  --v2-glass-row: transparent;
+  --v2-glass-card-shadow: none;
+  --v2-glass-inset-shadow: none;
+}
+
+.app-shell:has(> .v2-action-dock)::before {
+  --v2-orb-a: oklch(from var(--v2-accent) var(--v2-orb-l) var(--v2-orb-c) h);
+  --v2-orb-b: oklch(from var(--v2-c-info) var(--v2-orb-l) var(--v2-orb-c) h);
+  --v2-orb-d: oklch(from var(--v2-accent) var(--v2-orb-l) var(--v2-orb-c) calc(h + 69));
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  /* 경계가 보여야 유리 안에서 흐려지는 차이가 드러난다. */
+  background:
+    radial-gradient(circle at 8% 20%, var(--v2-orb-a) 0 120px, transparent 190px),
+    radial-gradient(circle at 98% 44%, var(--v2-orb-b) 0 130px, transparent 200px),
+    radial-gradient(circle at 6% 74%, var(--v2-orb-d) 0 120px, transparent 190px),
+    radial-gradient(circle at 92% 98%, var(--v2-orb-a) 0 120px, transparent 190px);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root .app-shell.app-shell {
+    --v2-glass-sheet: var(--v2-paper);
+  }
+  .app-shell:has(> .v2-action-dock),
+  .app-shell:has(> .v2-action-dock) .app-main :is(.v2-card, .calendar-month-card, .exercise-card) > * {
+    --v2-glass-card: var(--v2-paper);
+    --v2-glass-inset: var(--v2-paper-2);
+    --v2-glass-row: var(--v2-paper);
+    --v2-glass-card-shadow: var(--v2-elev-1);
+    --v2-glass-inset-shadow: none;
+  }
+  .app-shell:has(> .v2-action-dock)::before {
+    content: none;
+  }
 }
 
 .app-main {
@@ -29,6 +155,13 @@
   flex-direction: column;
 }
 
+@media (min-width: 768px) {
+  .app-shell:has(> .v2-action-dock) .app-main {
+    padding-left: calc(max(var(--v2-s-4), env(safe-area-inset-left)) + var(--v2-dock-side-width));
+    padding-bottom: calc(var(--v2-s-4) + env(safe-area-inset-bottom));
+  }
+}
+
 .app-shell__page {
   display: flex;
   flex: 1;
@@ -41,6 +174,70 @@
   padding-left: var(--v2-s-4);
   padding-right: var(--v2-s-4);
   width: 100%;
+}
+
+/* CalendarMonthCard — 320px~379px 좁은 폭에서도 7열×44px(최소 308px) 확보 */
+.calendar-month-card {
+  background: var(--v2-glass-card, var(--v2-paper));
+  border-radius: var(--v2-r-4);
+  padding: var(--v2-s-4) var(--v2-s-4) var(--v2-s-5);
+  box-shadow: var(--v2-glass-card-shadow, var(--v2-elev-1));
+}
+
+.calendar-month-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--v2-s-2);
+  margin-bottom: var(--v2-s-3);
+}
+
+@media (width < 380px) {
+  .calendar-month-card {
+    margin-inline: calc(-1 * var(--v2-s-3));
+    padding: var(--v2-s-4) var(--v2-s-2) var(--v2-s-5);
+  }
+
+  .calendar-month-card__header {
+    padding-inline: var(--v2-s-1);
+  }
+}
+
+@media (width < 340px) {
+  .calendar-month-card {
+    margin-inline: calc(-1 * var(--v2-s-4));
+    padding: var(--v2-s-4) var(--v2-s-1) var(--v2-s-5);
+  }
+
+  .calendar-month-card__header {
+    padding-inline: var(--v2-s-3);
+  }
+}
+
+/* Stats1RMControls — 520px 미만에서는 1열 스택으로 종목명 식별성을 확보하고 520px 이상은 2열 유지 */
+.stats-1rm-selectors {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--v2-s-2);
+}
+
+.stats-1rm-selector-value {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+  line-height: 1.35;
+}
+
+@media (width < 520px) {
+  .stats-1rm-selectors {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (width < 380px) {
+  .stats-1rm-selectors {
+    --stats-selector-pad-x: var(--v2-s-3);
+  }
 }
 
 /* Calendar chevron feedback */

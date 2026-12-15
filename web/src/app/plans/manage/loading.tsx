@@ -22,8 +22,8 @@ export default function PlansManageLoading() {
         style={{
           padding: "var(--v2-s-5)",
           borderRadius: "var(--v2-r-3)",
-          background: "var(--v2-paper)",
-          boxShadow: "var(--v2-elev-1)",
+          background: "var(--v2-glass-card, var(--v2-paper))",
+          boxShadow: "var(--v2-glass-card-shadow, var(--v2-elev-1))",
           display: "flex",
           flexDirection: "column",
           gap: "var(--v2-s-4)",
@@ -45,8 +45,8 @@ export default function PlansManageLoading() {
             <div
               key={i}
               style={{
-                background: "var(--v2-paper)",
-                boxShadow: "var(--v2-elev-1)",
+                background: "var(--v2-glass-card, var(--v2-paper))",
+                boxShadow: "var(--v2-glass-card-shadow, var(--v2-elev-1))",
                 borderRadius: "var(--v2-r-3)",
                 padding: "var(--v2-s-4)",
               }}
@@ -71,9 +71,9 @@ export default function PlansManageLoading() {
           <div
             key={i}
             style={{
-              background: "var(--v2-paper)",
+              background: "var(--v2-glass-card, var(--v2-paper))",
               borderRadius: "var(--v2-r-3)",
-              boxShadow: "var(--v2-elev-1)",
+              boxShadow: "var(--v2-glass-card-shadow, var(--v2-elev-1))",
               padding: "var(--v2-s-5)",
               display: "flex",
               flexDirection: "column",
@@ -98,7 +98,7 @@ export default function PlansManageLoading() {
                 gap: "var(--v2-s-2)",
                 padding: "var(--v2-s-3)",
                 borderRadius: "var(--v2-r-2)",
-                background: "var(--v2-paper-2)",
+                background: "var(--v2-glass-inset, var(--v2-paper-2))",
               }}
             >
               {Array.from({ length: 4 }).map((_, j) => (
@@ -106,7 +106,7 @@ export default function PlansManageLoading() {
                   key={j}
                   style={{
                     padding: "var(--v2-s-2) var(--v2-s-3)",
-                    background: "var(--v2-paper)",
+                    background: "var(--v2-glass-card, var(--v2-paper))",
                     borderRadius: "var(--v2-r-1)",
                   }}
                 >

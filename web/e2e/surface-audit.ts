@@ -21,7 +21,17 @@ import {
  */
 
 /** 카드 하나와 그 아래 색 스택(`stack[0]`이 카드, 불투명한 색을 만나면 멈춘다). */
-export type SurfaceSample = { stack: string[]; label: string };
+export type SurfaceSample = { stack: string[]; label: string; tone?: string };
+
+/**
+ * 사다리 톤(paper·inset)은 화면에서 반투명 유리로 바뀌어 토큰 색과 같지 않다 — `data-tone`으로
+ * 판별한다. 의미 톤은 색 자체가 의미라 계속 색으로 대조한다.
+ */
+const GLASS_TONES = new Set(["paper", "inset"]);
+
+function rendersTone(surface: SurfaceSample, tone: string, color: string) {
+  return GLASS_TONES.has(tone) ? surface.tone === tone : sameColor(surface.stack[0], color);
+}
 
 const CONTEXT_DESTROYED = /Execution context was destroyed/i;
 
@@ -77,7 +87,7 @@ export async function readCardSurfaces(page: Page) {
       return alpha ? Number(alpha[0].slice(0, -1)) >= 0.999 : true;
     };
 
-    const surfaces: { stack: string[]; label: string }[] = [];
+    const surfaces: { stack: string[]; label: string; tone?: string }[] = [];
     for (const card of Array.from(document.querySelectorAll<HTMLElement>(".v2-card"))) {
       if (!isVisible(card)) continue;
       const cardBg = window.getComputedStyle(card).backgroundColor;
@@ -96,6 +106,7 @@ export async function readCardSurfaces(page: Page) {
       if (stack.length < 2) continue;
       surfaces.push({
         stack,
+        tone: card.dataset.tone,
         label: (card.innerText || "").trim().replace(/\s+/g, " ").slice(0, 40),
       });
     }
@@ -121,7 +132,7 @@ export async function readCardSurfaces(page: Page) {
  * 지금 화면의 카드 표면이 전부 뒷배경과 구분되는지 단언한다.
  *
  * @param context 실패 메시지에 붙일 화면 이름(어느 여정의 어느 지점인지).
- * @param expectTones 이 화면이 반드시 렌더해야 하는 톤. **색으로** 대조한다 —
+ * @param expectTones 이 화면이 반드시 렌더해야 하는 톤. 유리 톤은 속성, 의미 톤은 **색으로** 대조한다 —
  *   라벨 텍스트로 찾으면 우연히 같은 단어로 시작하는 다른 카드가 매치돼 무력해진다.
  */
 export async function expectSurfaceContrast(
@@ -144,7 +155,7 @@ export async function expectSurfaceContrast(
     await freezeMotion(page);
     ({ surfaces, toneColors } = await readCardSurfaces(page));
     const tonesPresent = expectTones.every((tone) =>
-      surfaces.some((surface) => sameColor(surface.stack[0], toneColors[tone])),
+      surfaces.some((surface) => rendersTone(surface, tone, toneColors[tone])),
     );
     const enough = !requireSurfaces || surfaces.length > 0;
     if (tonesPresent && enough) break;
@@ -177,7 +188,7 @@ export async function expectSurfaceContrast(
     const expected = toneColors[tone];
     expect(expected, `${context}: ${tone} 톤의 배경식을 계산하지 못했다`).toBeTruthy();
     expect(
-      surfaces.some((surface) => sameColor(surface.stack[0], expected)),
+      surfaces.some((surface) => rendersTone(surface, tone, expected)),
       `${context}: ${tone} 톤(${expected}) 카드가 보이지 않는다 — ` +
         "이 지점이 더는 그 카드를 렌더하지 않는다면 호출부를 옮길 것",
     ).toBe(true);

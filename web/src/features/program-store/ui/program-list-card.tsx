@@ -127,11 +127,11 @@ export function ProgramListCard({
       aria-label={item.name}
       className="program-list-card"
       style={{
-        background: "var(--v2-paper)",
+        background: "var(--v2-glass-card, var(--v2-paper))",
         borderRadius: "var(--v2-r-3)",
         padding: "var(--v2-s-4)",
         marginBottom: "var(--v2-s-3)",
-        boxShadow: "var(--v2-elev-1)",
+        boxShadow: "var(--v2-glass-card-shadow, var(--v2-elev-1))",
         contentVisibility: "auto",
         containIntrinsicSize: "0 230px",
         cursor: "pointer",
@@ -231,7 +231,7 @@ export function ProgramListCard({
             flexWrap: "wrap",
             gap: "var(--v2-s-4)",
             marginBottom: "var(--v2-s-4)",
-            background: "var(--v2-paper-2)",
+            background: "var(--v2-glass-inset, var(--v2-paper-2))",
             padding: "var(--v2-s-2) var(--v2-s-4)",
             borderRadius: "var(--v2-r-2)",
           }}

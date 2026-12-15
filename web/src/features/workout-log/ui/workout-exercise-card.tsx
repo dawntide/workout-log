@@ -320,6 +320,7 @@ export function WorkoutExerciseCard({ exerciseId, onExerciseAction }: Props) {
   return (
     <V2Card
       tone="paper"
+      surface="list"
       padding="var(--v2-s-4)"
       style={{
         scrollMarginTop: "var(--v2-s-4)",

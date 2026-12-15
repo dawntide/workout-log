@@ -254,7 +254,7 @@ export function MinimumPlatePageContent({ initialSnapshot, initialExercises }: M
 
       <section>
         <V2SettingsSection title={locale === "ko" ? "기본값 조절" : "Adjust Default"} description={locale === "ko" ? "스테퍼로 조절한 뒤 저장 버튼으로 반영합니다." : "Adjust it with the stepper, then save the change."} />
-        <div style={{ background: "var(--v2-paper)", borderRadius: "var(--v2-r-4)", padding: "var(--v2-s-4)", display: "flex", flexDirection: "column", gap: "var(--v2-s-2)" }}>
+        <div style={{ background: "var(--v2-glass-card, var(--v2-paper))", borderRadius: "var(--v2-r-4)", padding: "var(--v2-s-4)", display: "flex", flexDirection: "column", gap: "var(--v2-s-2)" }}>
           <LabeledKeypadField label={locale === "ko" ? "기본 최소 원판 (kg)" : "Default Minimum Plate (kg)"}>
             <NumberKeypadField
               ariaLabel={locale === "ko" ? "기본 최소 원판 (kg)" : "Default Minimum Plate (kg)"}
@@ -343,7 +343,7 @@ export function MinimumPlatePageContent({ initialSnapshot, initialExercises }: M
         }
       >
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--v2-s-4)" }}>
-          <div style={{ background: "var(--v2-paper)", borderRadius: "var(--v2-r-4)", padding: "var(--v2-s-4)", display: "flex", flexDirection: "column", gap: "var(--v2-s-2)" }}>
+          <div style={{ background: "var(--v2-glass-card, var(--v2-paper))", borderRadius: "var(--v2-r-4)", padding: "var(--v2-s-4)", display: "flex", flexDirection: "column", gap: "var(--v2-s-2)" }}>
             <ExercisePickerField
               label={locale === "ko" ? "운동종목 드롭다운 검색/선택" : "Search and select an exercise"}
               placeholder={locale === "ko" ? "예: Pull-up" : "e.g. Pull-Up"}
@@ -363,7 +363,7 @@ export function MinimumPlatePageContent({ initialSnapshot, initialExercises }: M
             />
           </div>
 
-          <div style={{ background: "var(--v2-paper)", borderRadius: "var(--v2-r-4)", padding: "var(--v2-s-4)" }}>
+          <div style={{ background: "var(--v2-glass-card, var(--v2-paper))", borderRadius: "var(--v2-r-4)", padding: "var(--v2-s-4)" }}>
             <LabeledKeypadField label={locale === "ko" ? "최소 원판 Increment (kg)" : "Minimum Plate Increment (kg)"}>
               <NumberKeypadField
                 ariaLabel={locale === "ko" ? "최소 원판 Increment (kg)" : "Minimum Plate Increment (kg)"}

@@ -23,7 +23,7 @@ export default function PlanHistoryLoading() {
           style={{
             padding: "var(--v2-s-5) var(--v2-s-5) var(--v2-s-6)",
             borderRadius: "var(--v2-r-4)",
-            background: "var(--v2-paper)",
+            background: "var(--v2-glass-card, var(--v2-paper))",
             marginBottom: "var(--v2-s-4)",
           }}
         >
@@ -41,7 +41,7 @@ export default function PlanHistoryLoading() {
                 flex: "0 0 auto",
                 padding: "var(--v2-s-3) var(--v2-s-4)",
                 borderRadius: "var(--v2-r-2)",
-                background: "var(--v2-paper)",
+                background: "var(--v2-glass-card, var(--v2-paper))",
                 minHeight: "var(--v2-s-8)",
                 display: "flex",
                 flexDirection: "column",
@@ -61,7 +61,7 @@ export default function PlanHistoryLoading() {
             gridTemplateColumns: "1.4fr 1fr 1fr 1fr",
             padding: "var(--v2-s-4) var(--v2-s-5)",
             borderRadius: "var(--v2-r-4)",
-            background: "var(--v2-paper)",
+            background: "var(--v2-glass-card, var(--v2-paper))",
           }}
         >
           {Array.from({ length: 4 }).map((_, i) => (
@@ -87,7 +87,7 @@ export default function PlanHistoryLoading() {
                 gap: "var(--v2-s-4)",
                 padding: "var(--v2-s-4)",
                 borderRadius: "var(--v2-r-3)",
-                background: "var(--v2-paper)",
+                background: "var(--v2-glass-card, var(--v2-paper))",
               }}
             >
               {/* date box */}
@@ -96,7 +96,7 @@ export default function PlanHistoryLoading() {
                   width: 56,
                   height: 56,
                   borderRadius: "var(--v2-r-2)",
-                  background: "var(--v2-paper-2)",
+                  background: "var(--v2-glass-inset, var(--v2-paper-2))",
                   display: "flex",
                   flexDirection: "column",
                   alignItems: "center",
@@ -123,7 +123,7 @@ export default function PlanHistoryLoading() {
                     gap: "var(--v2-s-2)",
                     padding: "var(--v2-s-2) var(--v2-s-3)",
                     borderRadius: "var(--v2-r-2)",
-                    background: "var(--v2-paper-2)",
+                    background: "var(--v2-glass-inset, var(--v2-paper-2))",
                   }}
                 >
                   {Array.from({ length: 3 }).map((_, j) => (

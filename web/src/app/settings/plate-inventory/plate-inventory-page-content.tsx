@@ -150,7 +150,7 @@ export function PlateInventoryPageContent({
         />
         <div
           style={{
-            background: "var(--v2-paper)",
+            background: "var(--v2-glass-card, var(--v2-paper))",
             borderRadius: "var(--v2-r-4)",
             padding: "var(--v2-s-4)",
             display: "flex",
@@ -196,7 +196,7 @@ export function PlateInventoryPageContent({
         />
         <div
           style={{
-            background: "var(--v2-paper)",
+            background: "var(--v2-glass-card, var(--v2-paper))",
             borderRadius: "var(--v2-r-4)",
             padding: "var(--v2-s-4)",
             display: "flex",

@@ -99,6 +99,14 @@ test.describe("rest timer", () => {
     await expect(saveBar.getByRole("progressbar")).toHaveCount(0);
     const heightDuringRest = (await saveBar.boundingBox())?.height ?? 0;
     expect(heightDuringRest).toBe(heightBefore);
+    const viewport = page.viewportSize();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(() => saveBar.evaluate((bar) => {
+      const dock = document.querySelector(".v2-action-dock")!.getBoundingClientRect();
+      const save = bar.getBoundingClientRect();
+      return dock.top - save.bottom >= 8 && dock.width < 280;
+    })).toBe(true);
+    if (viewport) await page.setViewportSize(viewport);
 
     // 4) 건너뛰기 -> 타이머가 꺼지고 진행률 줄이 돌아온다.
     await restRow.getByRole("button", { name: "휴식 건너뛰기" }).click();

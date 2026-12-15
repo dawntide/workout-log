@@ -205,9 +205,14 @@ surface-container-highest → 최상위 강조 칩, inactive 탭
 
 ### 1-6. Glass & Gradient 규칙
 
-- **Glassmorphism**: 하단 네비게이션, 활성 세션 오버레이 등 "떠 있는" 요소에만 적용.
-  - `surface-container` + `backdrop-blur: 12px–20px` 반투명 조합.
-- **Gradient CTA**: 주요 액션 버튼은 `primary → primary-container`, 135° 선형 그라디언트.
+- **Glassmorphism**:
+  - 바깥 카드(`V2Card` tone paper·inset, `.calendar-month-card`)는 반투명 + `blur(22px)`를 쓴다. 카드 안 타일·중첩 카드는 블러 없이 `--v2-paper-2` 72% 반투명, 카드 안 `V2NavRow`는 투명이다.
+  - 반복되는 긴 목록 카드(플랜 카드, 운동 기록 카드)는 `V2Card surface="list"`, 스토어 목록 카드는 CSS 변수만 써서 블러 없이 반투명이다. 바텀 시트 안은 변수가 없어 불투명 fallback이다.
+  - 떠 있는 레이어(내비게이션 독·운동 중 저장 바·바텀 시트·토스트)에도 배경 블러를 쓴다.
+  - 값 입력 칸과 의미 톤(accent/danger/success)은 기존 색을 유지한다. `prefers-reduced-transparency`에서는 불투명한 표면을 쓴다.
+  - 배경 오브는 `oklch(from 테마색 고정명도 고정채도 h)`로 hue만 테마에서 받는다(`color-mix` 농도 방식은 테마별 대비 한계 차이가 커서 쓰지 않는다). 배경 위에 바로 놓인 글자는 `--v2-ink-3` 대신 `--v2-ink-2`를 쓴다(`.app-main`에서 변수 재정의).
+  - 가드: `test:a11y:contrast`가 `layout.css` 값을 읽어 14개 테마에서 유리 카드·배경 위 글자 4.5:1을 검사한다. 근거: `docs/decisions.md` 2026-12-15 전면 글래스.
+- **Gradient CTA**: 주요 액션 버튼(`V2PrimaryBtn`)은 `var(--v2-accent) → var(--v2-accent-2)`, 135° 선형 그라디언트.
 
 ### 1-7. 시맨틱 색상 (도메인 전용)
 
@@ -330,7 +335,7 @@ var(--layout-max)       /* 기본 최대 너비 */
 var(--layout-max-wide)  /* 와이드 모드 */
 ```
 
-- 모바일 퍼스트 safe-area 인식 쉘 + 하단 네비게이션
+- 모바일에서는 안전 영역을 고려한 하단 바, 768px 이상에서는 왼쪽 사이드바
 - 콘텐츠를 `surface-container` 계층 가장자리까지 블리드 허용 → 현대적인 wide-screen 모바일 느낌
 
 #### 화면 좌우 패딩 — Single Source
@@ -825,25 +830,13 @@ footer: V2PrimaryBtn(주 행동) + V2SecondaryBtn(취소) 세로 스택
 - `tone="danger"`는 **"이 버튼을 누르면 파괴적 동작이 일어난다"** 는 경고다. 따라서 `confirm`의 주 버튼에만 붙인다. 오류를 닫기만 하는 `alert`의 버튼은 accent로 두고, 위험 신호는 본문 카드(`V2Card tone="danger"`)가 전달한다 — 닫기 버튼까지 빨갛게 하면 경고가 희석된다.
 - 버튼을 `children`에 넣어 footer를 대신하지 말 것(스크롤 영역에 들어가 접근성·고정 위치가 깨진다).
 
-### 4-9. 하단 네비게이션 바
+### 4-9. 반응형 내비게이션
 
-```
-position: fixed bottom-0, z-50
-rounded-t-3xl
-border-t border-slate-200/15 dark:border-slate-800/15
-bg-slate-50/85 dark:bg-slate-950/85
-backdrop-blur-xl
+`V2ActionDock` 하나에 오늘·통계·기록·계획·더보기를 순서대로 배치한다. 기록은 중앙에 강조하고 프로그램 스토어는 더보기의 운동 설정에서 연다.
 
-각 탭:
-  - 활성: text-blue-500 + drop-shadow-[0_0_8px_rgba(88,166,255,0.3)] + FILL 1
-  - 비활성: text-slate-400 dark:text-slate-600
-  - 레이블: font-['Inter'] text-[10px] uppercase tracking-widest font-medium mt-1
-```
-
-아이콘: `home`, `add_box`, `calendar_today`, `insights`, `settings`
-
-> 활성 탭: primary glow (ambient shadow), 무거운 배경 fill 사용 금지.
-> **inline style 금지**: 토큰 기반 클래스만 사용.
+- 768px 미만에서는 하단 캡슐을 쓴다. 운동 기록을 진행하거나 아래로 스크롤하면 폭을 줄이고 각 메뉴의 터치 영역은 최소 44×44px로 유지한다.
+- 768px 이상에서는 왼쪽에 폭 72px의 세로 바를 두고 아이콘 아래에 이름을 표시한다.
+- 선택 표시는 메뉴 사이를 이동한다. 모션 감소 설정에서는 즉시 전환한다. 항목 수와 선택 위치는 CSS 변수로 전달한다.
 
 ### 4-10. 스켈레톤 로딩
 

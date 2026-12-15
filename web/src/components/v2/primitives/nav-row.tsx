@@ -91,7 +91,7 @@ export function V2NavRow(
     width: "100%",
     minHeight: "var(--v2-s-9)",
     padding: "var(--v2-s-3) var(--v2-s-4)",
-    background: "var(--v2-paper)",
+    background: "var(--v2-glass-row, var(--v2-paper))",
     color: "var(--v2-ink)",
     border: "none",
     cursor: interactive ? "pointer" : "default",

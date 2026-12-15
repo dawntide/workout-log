@@ -8,9 +8,9 @@
 .exercise-card {
   position: relative;
   margin-bottom: var(--v2-s-6);
-  border-radius: var(--v2-r-1);
-  background: var(--v2-paper);
-  box-shadow: var(--v2-elev-1);
+  border-radius: var(--v2-r-3);
+  background: var(--v2-glass-card, var(--v2-paper));
+  box-shadow: var(--v2-glass-card-shadow, var(--v2-elev-1));
   overflow: hidden;
 }
 
@@ -19,7 +19,8 @@
   justify-content: space-between;
   align-items: center;
   padding: var(--v2-s-4);
-  background: var(--v2-paper-2);
+  background: transparent;
+  box-shadow: inset 0 -1px 0 var(--v2-hairline);
   gap: var(--v2-s-2);
   min-height: var(--v2-s-9);
 }
@@ -791,4 +792,12 @@
 
 .workout-fab-cta .material-symbols-outlined {
   font-size: var(--v2-t-20);
+}
+
+/* REF5 시작 패널: 320px 등 좁은 폭에서 datetime-local(초·달력 아이콘 포함) 가독성 확보 */
+@media (width < 380px) {
+  .ref5-start-card {
+    --ref5-start-pad-x: var(--v2-s-3);
+    --v2-textfield-pad-x: var(--v2-s-2);
+  }
 }

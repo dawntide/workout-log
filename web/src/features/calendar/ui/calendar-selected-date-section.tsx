@@ -317,7 +317,7 @@ export const CalendarSelectedDateSection = memo(
                   gap: "var(--v2-s-2)",
                   padding: "var(--v2-s-3) var(--v2-s-4)",
                   borderRadius: "var(--v2-r-2)",
-                  background: "var(--v2-paper-2)",
+                  background: "var(--v2-glass-inset, var(--v2-paper-2))",
                   color: "var(--v2-ink)",
                   cursor: "pointer",
                   fontSize: "var(--v2-t-small)",

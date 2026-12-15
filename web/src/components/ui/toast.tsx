@@ -36,7 +36,9 @@ export const Toast = memo(function Toast({
   if (!show) return null;
 
   const background =
-    tone === "success" ? "var(--v2-c-success)" : "var(--v2-paper-3)";
+    tone === "success"
+      ? "color-mix(in srgb, var(--v2-c-success) 86%, transparent)"
+      : "var(--v2-glass-dock, var(--v2-paper-3))";
   const foreground =
     tone === "success" ? "var(--v2-ink-on-accent)" : "var(--v2-ink)";
 
@@ -56,6 +58,8 @@ export const Toast = memo(function Toast({
       }}
     >
       <div
+        className="v2-toast-pill"
+        data-tone={tone}
         style={{
           display: "inline-flex",
           alignItems: "center",
@@ -64,7 +68,7 @@ export const Toast = memo(function Toast({
           borderRadius: "var(--v2-r-pill)",
           background,
           color: foreground,
-          boxShadow: "var(--v2-elev-2)",
+          boxShadow: "var(--v2-glass-shadow, var(--v2-elev-2))",
           fontWeight: 600,
           maxWidth: "min(92vw, 420px)",
           whiteSpace: "nowrap",
