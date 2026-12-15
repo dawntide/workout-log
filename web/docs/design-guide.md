@@ -206,9 +206,12 @@ surface-container-highest → 최상위 강조 칩, inactive 탭
 ### 1-6. Glass & Gradient 규칙
 
 - **Glassmorphism**:
-  - 기본 카드(`--v2-paper`)는 불투명 표면을 유지하고 그 위에 강조색·정보색 반사광과 순백 specular 림(`inset` 1px)을 겹친다. 일반 목록 카드·중첩 카드에는 블러를 적용하지 않는다.
-  - 화면 최상단 히어로 카드 1개(`V2Card surface="hero"`)에 한해 반투명 투과 블러를 허용한다. 중량·반복 입력과 상태 표면은 기존 색상 토큰을 유지한다.
-  - 떠 있는 레이어(내비게이션 독·운동 중 저장 바·바텀 시트·토스트)에는 20px 배경 블러를 쓴다. 투명도 감소(`prefers-reduced-transparency`) 설정에서는 불투명한 표면을 쓴다.
+  - 바깥 카드(`V2Card` tone paper·inset, `.calendar-month-card`)는 반투명 + `blur(22px)`를 쓴다. 카드 안 타일·중첩 카드는 블러 없이 `--v2-paper-2` 72% 반투명, 카드 안 `V2NavRow`는 투명이다.
+  - 반복되는 긴 목록 카드(플랜 카드, 운동 기록 카드)는 `V2Card surface="list"`, 스토어 목록 카드는 CSS 변수만 써서 블러 없이 반투명이다. 바텀 시트 안은 변수가 없어 불투명 fallback이다.
+  - 떠 있는 레이어(내비게이션 독·운동 중 저장 바·바텀 시트·토스트)에도 배경 블러를 쓴다.
+  - 값 입력 칸과 의미 톤(accent/danger/success)은 기존 색을 유지한다. `prefers-reduced-transparency`에서는 불투명한 표면을 쓴다.
+  - 배경 오브는 `oklch(from 테마색 고정명도 고정채도 h)`로 hue만 테마에서 받는다(`color-mix` 농도 방식은 테마별 대비 한계 차이가 커서 쓰지 않는다). 배경 위에 바로 놓인 글자는 `--v2-ink-3` 대신 `--v2-ink-2`를 쓴다(`.app-main`에서 변수 재정의).
+  - 가드: `test:a11y:contrast`가 `layout.css` 값을 읽어 14개 테마에서 유리 카드·배경 위 글자 4.5:1을 검사한다. 근거: `docs/decisions.md` 2026-12-15 전면 글래스.
 - **Gradient CTA**: 주요 액션 버튼(`V2PrimaryBtn`)은 `var(--v2-accent) → var(--v2-accent-2)`, 135° 선형 그라디언트.
 
 ### 1-7. 시맨틱 색상 (도메인 전용)

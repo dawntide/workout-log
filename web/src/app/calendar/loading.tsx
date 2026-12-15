@@ -102,7 +102,7 @@ export default function CalendarLoading() {
                   margin: "4px auto",
                   borderRadius: "50%",
                   ...skeletonStyle,
-                  background: "var(--v2-paper)",
+                  background: "var(--v2-glass-card, var(--v2-paper))",
                 }}
               />
             ))}
@@ -129,7 +129,7 @@ export default function CalendarLoading() {
               padding: "var(--v2-s-3) var(--v2-s-4)",
               marginBottom: "var(--v2-s-2)",
               borderRadius: "var(--v2-r-3)",
-              background: "var(--v2-paper)",
+              background: "var(--v2-glass-card, var(--v2-paper))",
             }}
           >
             <div
