@@ -147,15 +147,14 @@
   z-index: -1;
   pointer-events: none;
   /*
-   * 위 끝을 안전영역 높이의 2배만큼 투명에서 서서히 드러낸다. 상태바는 body 바탕색이라
-   * 오브가 경계에서 바로 시작하면 잘린 선이 보인다. 안전영역이 없는 기기는 페이드 길이가 0이다.
-   * env()를 사용자 정의 속성(var)에 담지 않고 직접 쓴다. 한 단계라도 해석에 실패하면
-   * 선언 전체가 무효가 되어 마스크 없이 그려진다.
+   * 첫 겹: 위 끝을 안전영역 높이의 2배 동안 바탕색(--v2-bg, html/body와 같은 색)에서 투명으로
+   * 덮는다. 상태바는 body 바탕색이라 오브가 경계에서 바로 시작하면 잘린 선이 보인다.
+   * mask-image는 iOS 홈 화면 앱에서 이 레이어에 그려지지 않아(#805·#806 실기기) 배경 겹으로 한다.
+   * 안전영역이 없는 기기는 길이가 0이라 아무것도 덮지 않는다. env()는 변수에 담지 않고 직접 쓴다.
    */
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0px, black calc(env(safe-area-inset-top, 0px) * 2));
-  mask-image: linear-gradient(to bottom, transparent 0px, black calc(env(safe-area-inset-top, 0px) * 2));
   /* 경계가 보여야 유리 안에서 흐려지는 차이가 드러난다. */
   background:
+    linear-gradient(to bottom, var(--v2-bg) 0px, transparent calc(env(safe-area-inset-top, 0px) * 2)),
     radial-gradient(circle at 8% 20%, var(--v2-orb-a) 0 120px, transparent 190px),
     radial-gradient(circle at 98% 44%, var(--v2-orb-b) 0 130px, transparent 200px),
     radial-gradient(circle at 6% 74%, var(--v2-orb-d) 0 120px, transparent 190px),
@@ -165,6 +164,7 @@
 @media (min-width: 768px) {
   .app-shell:has(> .v2-action-dock)::before {
     background:
+      linear-gradient(to bottom, var(--v2-bg) 0px, transparent calc(env(safe-area-inset-top, 0px) * 2)),
       radial-gradient(ellipse 420px 280px at calc(50% - 260px) 18%, var(--v2-orb-a) 0%, transparent 74%),
       radial-gradient(ellipse 420px 280px at calc(50% + 340px) 42%, var(--v2-orb-b) 0%, transparent 74%),
       radial-gradient(ellipse 400px 270px at calc(50% - 280px) 74%, var(--v2-orb-d) 0%, transparent 74%),
