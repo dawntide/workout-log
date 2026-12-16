@@ -216,11 +216,11 @@ function TodayDeck({
                         borderRadius: "var(--v2-r-1)",
                         background:
                           ex.role === "MAIN"
-                            ? "var(--v2-accent)"
+                            ? "var(--v2-glass-primary, var(--v2-accent))"
                             : "var(--v2-paper-3)",
                         color:
                           ex.role === "MAIN"
-                            ? "var(--v2-ink-on-accent)"
+                            ? "var(--v2-glass-primary-ink, var(--v2-ink-on-accent))"
                             : "var(--v2-ink-3)",
                         display: "flex",
                         alignItems: "center",

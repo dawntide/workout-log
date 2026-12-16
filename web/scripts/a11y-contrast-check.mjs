@@ -185,6 +185,14 @@ for (const token of ["--v2-glass-field-veil", "--v2-glass-press-tint"]) {
   else failures.push(`${token} not found in layout.css`);
 }
 
+// 틴트 유리 버튼(주 버튼·위험 버튼·저장 버튼): 의미색을 옅게 깐 막 위에 본문색 글자를 쓴다.
+// 농도는 layout.css의 --v2-glass-primary-tint(테마별 덮어쓰기 포함)에서 읽는다.
+const primaryTintDefault = Number(
+  layoutCss.match(/^\.app-shell \{[\s\S]*?--v2-glass-primary-tint:\s*([\d.]+)%/m)?.[1],
+);
+if (!Number.isFinite(primaryTintDefault)) failures.push("--v2-glass-primary-tint not found in .app-shell");
+const tintedGlassTones = ["--v2-accent", "--v2-c-danger", "--v2-c-success"];
+
 function toHex(rgb) {
   return `#${rgb
     .map((value) => Math.round(Math.min(255, Math.max(0, value))).toString(16).padStart(2, "0"))
@@ -252,6 +260,19 @@ for (const themeName of expectedThemes) {
         const ratio = contrastRatio(tokens[token], control);
         if (ratio < 4.5) {
           failures.push(`${themeName}: ${token} on glass control ${control} is ${ratio.toFixed(2)}:1`);
+        }
+      }
+    }
+    const primaryTint =
+      Number(override?.match(/--v2-glass-primary-tint:\s*([\d.]+)%/)?.[1] ?? primaryTintDefault) / 100;
+    // 버튼은 카드 위에도, 배경 오브 위에도, 바탕색 위에도 놓인다.
+    for (const backdrop of [cardRgb, orb, hexToRgb(tokens["--v2-bg"])]) {
+      for (const tone of tintedGlassTones) {
+        const toneRgb = hexToRgb(tokens[tone]);
+        const button = toHex(backdrop.map((value, index) => toneRgb[index] * primaryTint + value * (1 - primaryTint)));
+        const ratio = contrastRatio(tokens["--v2-ink"], button);
+        if (ratio < 4.5) {
+          failures.push(`${themeName}: --v2-ink on ${tone} tinted glass ${button} is ${ratio.toFixed(2)}:1`);
         }
       }
     }
