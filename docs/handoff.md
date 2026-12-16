@@ -1,5 +1,5 @@
 # 인계 문서 (덮어쓰기)
-- 갱신: 2026-12-16 12:33 / 브랜치: fix/glass-surfaces-and-range-picker / HEAD: cc972165 / 작성 도구: Codex
+- 갱신: 2026-12-16 13:38 / 브랜치: main / HEAD: 3572b758 / 작성 도구: Codex
 
 작업을 마치거나 중단할 때 이 문서를 **덮어써서** 갱신한다. 이력은 `docs/decisions.md`와 git에 있다. "현재 상태"는 2026-12-15에 운영 DB(Dev 계정, 읽기 전용)로 다시 확인했다(마지막 세션 12/14, rev 69). "다음 할 일 / 열린 항목"은 2026-11-03 메모리 이전분이라 검증하지 않은 항목이 섞여 있다.
 
@@ -14,7 +14,12 @@
 
 ## 진행 중
 
-- **#800 후속 글래스 UI 4·5차**(12/16, 배포 승인). 운동 관리·통계 필터·보조 버튼·넓은 화면 배경과 기간 달력·삭제 접근성을 보완했다. 로컬 Chrome에서 320px 토요일 선택과 삭제 취소 포커스 복귀 확인. 테스트 6은 관리자 목록 GET을 약 4.5초 지연해도 정상 실행됐다(정상·지연 2건 통과, skip·DELETE 0건).
+- **라이트 A안 구현·Codex 독립 검증 통과**(12/16, 기준 `3572b758`). `web/src/styles/layout.css`에서 라이트 기본 `--v2-glass-alpha` 62%→48%·`--v2-glass-sheen` 0.4→0.2 및 테마별 불투명도(`solarized-light` 58%·`kanagawa-lotus` 54%·`catppuccin-latte` 69%·`github-light` 82%, `paper`/`tokyo-night-day`/`gruvbox-light` 기본 48%)를 적용하고 내부 타일 72%·다크·`--v2-glass-shine`·투명도 줄이기를 유지했다.
+  - agy 통과: `a11y-contrast-check`(14테마 AA 통과, 계산상 카드 최저 대비 Paper 4.82:1 / GitHub Light 4.56:1, 보조 버튼 기본·hover·active 최저 5.22:1), `design-lint`, `eslint`, `tsc --noEmit`, `run-unit-tests`(45 + 255), `DB_MIGRATE_ENABLED=0` `next build --turbopack`(54/54), Chrome 읽기 전용 E2E 130건(`glass-ui-layout`, `design-harmonization`, `a11y-runtime`, `color-themes`), Chrome 390×844·1440×960 전후 캡처(Paper 홈·운동 관리·통계), 라이트 6종·Obsidian·`prefers-reduced-transparency: reduce` 회귀 확인. 12/16 배포 승인. PR 검사 후 운영 배포와 적용 CSS를 확인한다.
+  - Codex 확인 — diff·14테마 대비·디자인 린트 통과. Chrome Paper 홈·운동 관리·통계 390×844 및 1440×960 가로 넘침 없음. 라이트 7종·Obsidian 계산값, Paper 보조 버튼 3상태와 CDP 투명도 줄이기 확인. 통계는 로컬 0세션 상태였다.
+  - [미확인] iOS Safari 실기기, OS 투명도 줄이기 실토글, 기록 중 저장 바, 전체 여정 E2E.
+
+- **#800 후속 글래스 UI 4·5차**(12/16, #801 운영 READY 확인). 운동 관리·통계 필터·보조 버튼·넓은 화면 배경과 기간 달력·삭제 접근성을 보완했다. 로컬 Chrome에서 320px 토요일 선택과 삭제 취소 포커스 복귀 확인. 테스트 6은 관리자 목록 GET을 약 4.5초 지연해도 정상 실행됐다(정상·지연 2건 통과, skip·DELETE 0건).
 - 로컬 lint·타입·디자인·14테마 대비·유닛·빌드 및 관련 E2E 91건 통과. [미확인] iOS Safari 실기기, OS 투명도 줄이기 토글, 기록 중 저장 바, 전체 여정 E2E.
 
 - **전면 글래스(#800 머지됨, 사용자가 2026-12-15 배포 승인)**: #799는 머지됨. 사용자가 일반 카드 블러 금지를 뒤집는 안을 승인해 바깥 카드를 반투명 + 블러로 바꿨다. 규칙은 `web/docs/design-guide.md` §1-6, 이유는 `decisions.md` 2026-12-15 "전면 글래스".

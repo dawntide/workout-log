@@ -7,8 +7,8 @@
   --v2-orb-l: 0.88;
   --v2-orb-c: 0.06;
   --v2-glass-veil: white;
-  --v2-glass-alpha: 62%;
-  --v2-glass-sheen: rgba(255, 255, 255, 0.4);
+  --v2-glass-alpha: 48%;
+  --v2-glass-sheen: rgba(255, 255, 255, 0.2);
   --v2-glass-shine: rgba(255, 255, 255, 0.85);
   --v2-glass-edge: rgba(255, 255, 255, 0.55);
   --v2-glass-dock: color-mix(in srgb, var(--v2-paper) 78%, transparent);
@@ -58,8 +58,10 @@
 
 /* 의미색 대비 여유가 작은 테마는 유리를 덜 투명하게 한다(test:a11y:contrast가 검사). */
 :root[data-color-theme="paper"] .app-shell { --v2-orb-l: 0.84; --v2-orb-c: 0.065; }
+:root[data-color-theme="solarized-light"] .app-shell { --v2-glass-alpha: 58%; }
+:root[data-color-theme="kanagawa-lotus"] .app-shell { --v2-glass-alpha: 54%; }
+:root[data-color-theme="catppuccin-latte"] .app-shell { --v2-glass-alpha: 69%; }
 :root[data-color-theme="github-light"] .app-shell { --v2-glass-alpha: 82%; }
-:root[data-color-theme="catppuccin-latte"] .app-shell { --v2-glass-alpha: 72%; }
 :root[data-color-theme="gruvbox-dark"] .app-shell { --v2-glass-alpha: 68%; }
 :root[data-color-theme="kanagawa-wave"] .app-shell { --v2-glass-alpha: 74%; }
 
