@@ -166,10 +166,14 @@ function readGlassTokens(block) {
   return values;
 }
 
-const glassLight = readGlassTokens(layoutCss.match(/^\.app-shell \{([\s\S]*?)\}/m)?.[1]);
-const glassDark = readGlassTokens(
-  layoutCss.match(/^:root:is\([\s\S]*?\) \.app-shell \{([\s\S]*?)\}/m)?.[1],
-);
+// 유리 기본값은 .app-shell과 바텀 시트 루트가 함께 받는다(시트는 body로 포털된다).
+const glassScope = String.raw`:is\(\.app-shell, \.mobile-bottom-sheet\)`;
+const glassLightBlock = layoutCss.match(new RegExp(`^${glassScope} \\{([\\s\\S]*?)\\}`, "m"))?.[1];
+const glassDarkBlock = layoutCss.match(
+  new RegExp(`^:root:is\\([\\s\\S]*?\\) ${glassScope} \\{([\\s\\S]*?)\\}`, "m"),
+)?.[1];
+const glassLight = readGlassTokens(glassLightBlock);
+const glassDark = readGlassTokens(glassDarkBlock);
 for (const [name, values] of Object.entries({ glassLight, glassDark })) {
   for (const token of glassTokens) {
     if (values[token] === undefined) failures.push(`${name}: ${token} not found in layout.css`);
@@ -187,10 +191,22 @@ for (const token of ["--v2-glass-field-veil", "--v2-glass-press-tint"]) {
 
 // 틴트 유리 버튼(주 버튼·위험 버튼·저장 버튼): 의미색을 옅게 깐 막 위에 본문색 글자를 쓴다.
 // 농도는 layout.css의 --v2-glass-primary-tint(테마별 덮어쓰기 포함)에서 읽는다.
-const primaryTintDefault = Number(
-  layoutCss.match(/^\.app-shell \{[\s\S]*?--v2-glass-primary-tint:\s*([\d.]+)%/m)?.[1],
-);
-if (!Number.isFinite(primaryTintDefault)) failures.push("--v2-glass-primary-tint not found in .app-shell");
+const primaryTintDefault = Number(glassLightBlock?.match(/--v2-glass-primary-tint:\s*([\d.]+)%/)?.[1]);
+if (!Number.isFinite(primaryTintDefault)) failures.push("--v2-glass-primary-tint not found in glass defaults");
+
+// 바텀 시트(모달·대화상자 포함): 카드와 같은 막 색(라이트 흰색, 다크 paper)을 옅게 비친다.
+// 농도는 layout.css의 --v2-glass-sheet-alpha(테마별 덮어쓰기 포함)에서 읽는다.
+const sheetAlpha = {};
+for (const [name, block] of Object.entries({ light: glassLightBlock, dark: glassDarkBlock })) {
+  const match = block?.match(/--v2-glass-sheet-alpha:\s*([\d.]+)%/);
+  if (match) sheetAlpha[name] = Number(match[1]) / 100;
+  else failures.push(`${name}: --v2-glass-sheet-alpha not found in glass defaults`);
+}
+// 시트 안 타일(중첩 카드)은 paper-2를 이 농도로 깐다.
+const nestedTileAlpha = Number(
+  layoutCss.match(/--v2-glass-card:\s*color-mix\(in srgb, var\(--v2-paper-2\) ([\d.]+)%/)?.[1],
+) / 100;
+if (!Number.isFinite(nestedTileAlpha)) failures.push("nested --v2-glass-card (paper-2) not found in layout.css");
 const tintedGlassTones = ["--v2-accent", "--v2-c-danger", "--v2-c-success"];
 
 function toHex(rgb) {
@@ -231,7 +247,7 @@ for (const themeName of expectedThemes) {
   if (!tokens || requiredTokens.some((token) => !tokens[token])) continue;
   const dark = luminance(tokens["--v2-bg"]) < 0.2;
   const override = layoutCss.match(
-    new RegExp(`:root\\[data-color-theme="${themeName}"\\] \\.app-shell \\{([^}]*)\\}`),
+    new RegExp(`:root\\[data-color-theme="${themeName}"\\] ${glassScope} \\{([^}]*)\\}`),
   )?.[1];
   const glass = { ...(dark ? glassDark : glassLight), ...readGlassTokens(override) };
   const veil = hexToRgb(dark ? tokens["--v2-paper"] : "#ffffff");
@@ -273,6 +289,37 @@ for (const themeName of expectedThemes) {
         const ratio = contrastRatio(tokens["--v2-ink"], button);
         if (ratio < 4.5) {
           failures.push(`${themeName}: --v2-ink on ${tone} tinted glass ${button} is ${ratio.toFixed(2)}:1`);
+        }
+      }
+    }
+    // 바텀 시트는 오브·카드·바탕색 어느 위에도 열린다. 시트 막, 그 안의 입력 칸·눌린 보조 버튼·
+    // 타일·틴트 버튼까지 검사한다.
+    const sheetA =
+      Number(override?.match(/--v2-glass-sheet-alpha:\s*([\d.]+)%/)?.[1] ?? NaN) / 100 ||
+      sheetAlpha[dark ? "dark" : "light"];
+    for (const backdrop of [orb, cardRgb, hexToRgb(tokens["--v2-bg"])]) {
+      const sheetRgb = backdrop.map((value, index) => veil[index] * sheetA + value * (1 - sheetA));
+      const onSheet = (rgb, amount) =>
+        toHex(sheetRgb.map((value, index) => rgb[index] * amount + value * (1 - amount)));
+      const sheetChecks = [
+        ["sheet", toHex(sheetRgb), paperTextTokens],
+        ["sheet field", onSheet(veil, controlTint["--v2-glass-field-veil"]), paperTextTokens],
+        ["sheet tile", onSheet(hexToRgb(tokens["--v2-paper-2"]), nestedTileAlpha), paperTextTokens],
+        ["sheet pressed button", onSheet(hexToRgb(tokens["--v2-ink"]), controlTint["--v2-glass-press-tint"]), ["--v2-ink", "--v2-ink-2"]],
+        ...tintedGlassTones.map((tone) => [`sheet ${tone} tinted glass`, onSheet(hexToRgb(tokens[tone]), primaryTint), ["--v2-ink"]]),
+      ];
+      for (const [label, surface, textTokens] of sheetChecks) {
+        for (const token of textTokens) {
+          const ratio = contrastRatio(tokens[token], surface);
+          // 타일은 지금도 불투명 paper-2라 의미색 일부가 4.5:1 아래인 테마가 있다(이 검사 밖).
+          // 반투명 타일은 그 값보다 나빠지지만 않으면 된다.
+          const floor =
+            label === "sheet tile"
+              ? Math.min(4.5, contrastRatio(tokens[token], tokens["--v2-paper-2"]))
+              : 4.5;
+          if (ratio < floor - 0.005) {
+            failures.push(`${themeName}: ${token} on ${label} ${surface} is ${ratio.toFixed(2)}:1`);
+          }
         }
       }
     }

@@ -225,7 +225,7 @@ export function CustomizeProgramSheet({
                     style={{
                       padding: "var(--v2-s-2)",
                       marginBottom: 0,
-                      background: "var(--v2-paper-2)",
+                      background: "var(--v2-glass-card, var(--v2-paper-2))",
                       borderRadius: "var(--v2-r-3)",
                     }}
                     onDragOver={(event) => {

@@ -130,7 +130,7 @@ function StatBentoCell({
   return (
     <div
       style={{
-        background: "var(--v2-paper-2)",
+        background: "var(--v2-glass-card, var(--v2-paper-2))",
         borderRadius: "var(--v2-r-3)",
         padding: "var(--v2-s-4)",
         display: "flex",
@@ -195,7 +195,7 @@ function ArchitectureGrid({ items }: { items: ArchItem[] }) {
               width: 38,
               height: 38,
               borderRadius: "var(--v2-r-2)",
-              background: "var(--v2-paper-2)",
+              background: "var(--v2-glass-card, var(--v2-paper-2))",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -762,7 +762,7 @@ export function ProgramDetailSheet({
         {/* ── Technical Logbook ── */}
         <div
           style={{
-            background: "var(--v2-paper-2)",
+            background: "var(--v2-glass-card, var(--v2-paper-2))",
             borderRadius: "var(--v2-r-3)",
             padding: "var(--v2-s-4)",
           }}
