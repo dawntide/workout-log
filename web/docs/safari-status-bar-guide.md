@@ -18,6 +18,7 @@
 - `html`, `body` 배경색
 - 서버 첫 렌더 테마와 클라이언트에서 다시 적용되는 테마가 다르면 Safari가 상단 tint를 다시 샘플링할 수 있음
 - 현재는 [`app/layout.tsx`](../src/app/layout.tsx)에서 early theme bootstrap 스크립트로 첫 페인트 전에 테마를 맞춤
+- iOS 26 이후 홈 화면 앱은 theme-color 대신 상단 고정 요소의 배경색, 없으면 `body` 배경색으로 상태바 뒤를 칠하는 것으로 알려져 있다(2026-12 실기기 미확인). 다크 바탕색이 거의 검정이라 유리 화면 위쪽에 검은 띠가 보여, 유리 화면(`.app-shell > .v2-action-dock`이 있는 화면)에서만 `body` 배경을 바탕색 70% + 맨 위 오브 색 30%로 둔다([`styles/layout.css`](../src/styles/layout.css) "상태바 뒤 바탕"). 테마 스크립트의 인라인 배경을 이기려고 `!important`를 쓴다. 투명도 줄이기에서는 바탕색으로 돌아간다.
 
 3. 전역 스크롤 락
 - `html/body/app-shell`에 `overflow: hidden`, `position: fixed`, `touch-action: none` 등을 걸면 상단 상태바 tint가 다시 생길 수 있음

@@ -110,7 +110,8 @@ export const AppSelect = forwardRef<
           minHeight: "var(--v2-s-8)",
           borderRadius: "var(--v2-r-1)",
           padding: "var(--v2-s-2) var(--v2-s-4)",
-          backgroundColor: "var(--v2-paper-2)",
+          backgroundColor: "var(--v2-glass-field, var(--v2-paper-2))",
+          boxShadow: "var(--v2-glass-field-shadow, none)",
           boxSizing: "border-box",
         }}
       >

@@ -162,7 +162,8 @@ export function SearchInput({
           width: "100%",
           padding: "0 var(--v2-s-4)",
           borderRadius: "var(--v2-r-1)",
-          background: "var(--v2-glass-inset, var(--v2-paper-2))",
+          background: "var(--v2-glass-field, var(--v2-paper-2))",
+          boxShadow: "var(--v2-glass-field-shadow, none)",
           boxSizing: "border-box",
         }}
       >
