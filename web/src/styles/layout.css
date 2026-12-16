@@ -36,8 +36,9 @@
    * 바텀 시트 막: 카드와 같은 막 색(라이트 흰색, 다크 paper)을 이 농도로 깐다. 라이트에서 paper를
    * 깔면 의미색 여유가 작은 테마(catppuccin-latte 등)가 비치는 배경 때문에 4.5:1 아래로 내려간다.
    * 테마별로 바꿀 땐 아래 덮어쓰기에 두면 test:a11y:contrast가 읽는다.
+   * 82%(다크 80%)에선 시트 위쪽으로 뒤 목록 글자가 읽힐 만큼 비쳐(운영 프로그램 상세 시트) 92%(다크 90%)로 올렸다.
    */
-  --v2-glass-sheet-alpha: 82%;
+  --v2-glass-sheet-alpha: 92%;
   --v2-glass-sheet: color-mix(in srgb, var(--v2-glass-veil) var(--v2-glass-sheet-alpha), transparent);
   /* 틴트 유리 버튼의 의미색 농도. 테마별 값은 아래 덮어쓰기에 있고 test:a11y:contrast가 읽는다. */
   --v2-glass-primary-tint: 24%;
@@ -66,7 +67,7 @@
   --v2-glass-shine: rgba(255, 255, 255, 0.22);
   --v2-glass-edge: rgba(255, 255, 255, 0.10);
   --v2-glass-dock: color-mix(in srgb, var(--v2-paper) 76%, transparent);
-  --v2-glass-sheet-alpha: 80%;
+  --v2-glass-sheet-alpha: 90%;
   --v2-glass-tinted-alpha: 86%;
   --v2-glass-primary-ring: 48%;
 }
@@ -81,7 +82,7 @@
     --v2-glass-shine: rgba(255, 255, 255, 0.22);
     --v2-glass-edge: rgba(255, 255, 255, 0.10);
     --v2-glass-dock: color-mix(in srgb, var(--v2-paper) 76%, transparent);
-    --v2-glass-sheet-alpha: 80%;
+    --v2-glass-sheet-alpha: 90%;
     --v2-glass-tinted-alpha: 86%;
     --v2-glass-primary-ring: 48%;
   }
