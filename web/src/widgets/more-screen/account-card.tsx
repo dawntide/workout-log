@@ -30,9 +30,10 @@ export function AccountCard({
             width: "var(--v2-s-8)",
             height: "var(--v2-s-8)",
             borderRadius: "var(--v2-r-pill)",
-            background: "var(--v2-glass-primary, var(--v2-accent))",
-            color: "var(--v2-glass-primary-ink, var(--v2-ink-on-accent))",
-            boxShadow: "var(--v2-glass-primary-shadow, none)",
+            // 아바타는 버튼이 아니라 색을 입히지 않는다(색 바탕은 화면의 주 버튼 하나에만).
+            background: "var(--v2-glass-btn, var(--v2-paper-3))",
+            color: "var(--v2-ink)",
+            boxShadow: "var(--v2-glass-btn-shadow, none)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",

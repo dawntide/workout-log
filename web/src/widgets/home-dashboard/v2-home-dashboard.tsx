@@ -214,14 +214,11 @@ function TodayDeck({
                         width: "var(--v2-s-7)",
                         height: "var(--v2-s-7)",
                         borderRadius: "var(--v2-r-1)",
-                        background:
-                          ex.role === "MAIN"
-                            ? "var(--v2-glass-primary, var(--v2-accent))"
-                            : "var(--v2-glass-btn, var(--v2-paper-3))",
-                        color:
-                          ex.role === "MAIN"
-                            ? "var(--v2-glass-primary-ink, var(--v2-ink-on-accent))"
-                            : "var(--v2-ink-3)",
+                        // 색을 입힌 바탕은 화면의 주 버튼 하나에만 쓴다(Apple HIG Liquid Glass color).
+                        // MAIN 종목 번호는 무색 바탕에 강조색 테두리와 본문색 글자로 구분한다.
+                        background: "var(--v2-glass-btn, var(--v2-paper-3))",
+                        boxShadow: ex.role === "MAIN" ? "inset 0 0 0 2px var(--v2-accent)" : undefined,
+                        color: ex.role === "MAIN" ? "var(--v2-ink)" : "var(--v2-ink-3)",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",

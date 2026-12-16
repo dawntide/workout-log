@@ -50,8 +50,18 @@
   padding: var(--v2-s-4);
 
   transform: translateY(100%);
-  transition: transform var(--v2-d-spring) var(--v2-e-spring);
+  transition:
+    transform var(--v2-d-spring) var(--v2-e-spring),
+    background-color var(--v2-d-2) var(--v2-e-out);
   overflow: hidden;
+}
+
+/*
+ * 화면 대부분을 덮는 시트는 불투명하게(bottom-sheet.tsx가 높이를 재 data-tall을 단다).
+ * 막 색은 그대로 두고 농도만 100%로 올려 짧게 페이드한다. 유리 화면 밖에선 변수가 없어 paper.
+ */
+.mobile-bottom-sheet-panel[data-tall] {
+  background-color: var(--v2-glass-sheet-solid, var(--v2-paper));
 }
 
 .mobile-bottom-sheet:not([inert]) .mobile-bottom-sheet-panel {
@@ -272,8 +282,9 @@
   grid-column: 2;
 }
 
-@media (prefers-reduced-transparency: reduce) {
-  .mobile-bottom-sheet-panel {
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .mobile-bottom-sheet-panel,
+  .mobile-bottom-sheet-panel[data-tall] {
     background-color: var(--v2-paper);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;

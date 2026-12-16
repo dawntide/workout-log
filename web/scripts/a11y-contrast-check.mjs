@@ -413,6 +413,19 @@ for (const themeName of expectedThemes) {
         }
       }
     }
+    // 독의 기록 탭 아이콘은 바탕 없이 강조 글자색(--v2-accent-ink)만 쓴다. 선택되면 선택 알약
+    // (--v2-glass-dock-active: 강조색 20% + paper) 위에 놓인다. 아이콘이라 3:1.
+    {
+      const accentRgb = hexToRgb(tokens["--v2-accent"]);
+      const paperRgb = hexToRgb(tokens["--v2-paper"]);
+      const pill = toHex(paperRgb.map((value, index) => accentRgb[index] * 0.2 + value * 0.8));
+      for (const [label, surface] of [["dock", tokens["--v2-paper"]], ["dock selection pill", pill]]) {
+        const ratio = contrastRatio(tokens["--v2-accent-ink"], surface);
+        if (ratio < 3) {
+          failures.push(`${themeName}: --v2-accent-ink dock icon on ${label} ${surface} is ${ratio.toFixed(2)}:1`);
+        }
+      }
+    }
     const primaryTint =
       Number(override?.match(/--v2-glass-primary-tint:\s*([\d.]+)%/)?.[1] ?? primaryTintDefault) / 100;
     // 버튼은 카드 위에도, 배경 오브 위에도, 바탕색 위에도 놓인다.
