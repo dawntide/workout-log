@@ -89,6 +89,11 @@
     inset 0 0 0 1px var(--v2-glass-edge),
     var(--v2-elev-1);
   --v2-glass-ink-3: var(--v2-ink-3);
+  /* 입력 칸·토글 같은 컨트롤. 카드 밖(배경 위)에서는 버튼과 같은 막을 쓴다. */
+  --v2-glass-field: var(--v2-glass-btn);
+  --v2-glass-field-focus: color-mix(in srgb, var(--v2-paper) 88%, transparent);
+  --v2-glass-field-shadow: inset 0 0 0 1px var(--v2-glass-edge);
+  --v2-glass-track: color-mix(in srgb, var(--v2-ink) 22%, transparent);
 }
 
 /* 배경 위에 바로 놓인 보조 글자는 한 단계 진하게, 유리 안에서는 원래 색으로. */
@@ -106,10 +111,19 @@
   --v2-glass-row: transparent;
   --v2-glass-card-shadow: none;
   --v2-glass-inset-shadow: none;
-  --v2-glass-btn: color-mix(in srgb, var(--v2-paper-2) 68%, transparent);
-  --v2-glass-btn-hover: color-mix(in srgb, var(--v2-paper-3) 76%, transparent);
-  --v2-glass-btn-active: color-mix(in srgb, var(--v2-paper-3) 90%, transparent);
-  --v2-glass-btn-shadow: inset 0 0 0 1px var(--v2-glass-edge);
+  /*
+   * 카드 안 컨트롤. 입력 칸·칩·대기 세트 줄은 카드 막(veil)을 한 겹 더 깔아 라이트에서는
+   * 더 하얗게, 다크에서는 더 깊게 가라앉힌다. 글자 대비가 카드보다 나빠지지 않는다.
+   * 보조 버튼은 글자색(ink)을 옅게 깔아 떠 보이게 한다. paper-2 반투명은 라이트에서
+   * 카드와 거의 같은 색이라 칸이 사라졌다. 두 농도는 test:a11y:contrast가 읽는다.
+   */
+  --v2-glass-field-veil: 40%;
+  --v2-glass-press-tint: 16%;
+  --v2-glass-field: color-mix(in srgb, var(--v2-glass-veil) var(--v2-glass-field-veil), transparent);
+  --v2-glass-btn: color-mix(in srgb, var(--v2-ink) 8%, transparent);
+  --v2-glass-btn-hover: color-mix(in srgb, var(--v2-ink) 12%, transparent);
+  --v2-glass-btn-active: color-mix(in srgb, var(--v2-ink) var(--v2-glass-press-tint), transparent);
+  --v2-glass-btn-shadow: inset 0 1px 0 var(--v2-glass-shine), inset 0 0 0 1px var(--v2-glass-edge);
 }
 
 .app-shell:has(> .v2-action-dock) .app-main .program-list-card > * {
@@ -162,6 +176,10 @@
     --v2-glass-btn-hover: var(--v2-paper-3);
     --v2-glass-btn-active: var(--v2-paper-4);
     --v2-glass-btn-shadow: none;
+    --v2-glass-field: var(--v2-paper-2);
+    --v2-glass-field-focus: var(--v2-paper);
+    --v2-glass-field-shadow: none;
+    --v2-glass-track: var(--v2-paper-4);
   }
   .app-shell:has(> .v2-action-dock)::before {
     content: none;

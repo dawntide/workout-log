@@ -118,11 +118,12 @@
 
 /* TextField / Textarea — shell focus ring (No-Line: boxShadow inset only) */
 .v2-textfield-shell {
-  background: var(--v2-paper-2);
+  /* 앱 셸의 유리 변수가 있으면 반투명 막, 바텀 시트처럼 없으면 불투명 paper-2. */
+  background: var(--v2-glass-field, var(--v2-paper-2));
   transition:
     box-shadow var(--v2-d-1) var(--v2-e-out),
     background var(--v2-d-1) var(--v2-e-out);
-  box-shadow: inset 0 0 0 0 transparent;
+  box-shadow: var(--v2-glass-field-shadow, inset 0 0 0 0 transparent);
 }
 
 /* ── Tap target ───────────────────────────────────────────
@@ -145,7 +146,8 @@
 }
 
 .v2-textfield-shell:focus-within {
-  background: var(--v2-paper);
+  /* 입력 중에는 거의 불투명하게 올려 글자를 배경에서 떼어 낸다. */
+  background: var(--v2-glass-field-focus, var(--v2-paper));
   box-shadow: inset 0 0 0 2px var(--v2-accent);
 }
 
@@ -259,7 +261,7 @@
   width: 50px;
   height: 30px;
   border-radius: var(--v2-r-pill);
-  background-color: var(--v2-paper-4);
+  background-color: var(--v2-glass-track, var(--v2-paper-4));
   transition: background-color var(--v2-d-2) var(--v2-e-out);
   flex-shrink: 0;
 }

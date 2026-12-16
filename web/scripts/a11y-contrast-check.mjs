@@ -176,6 +176,15 @@ for (const [name, values] of Object.entries({ glassLight, glassDark })) {
   }
 }
 
+// 카드 안 컨트롤: 입력 칸·칩은 카드 막을 한 겹 더, 눌린 보조 버튼은 글자색을 옅게 깐다.
+// 농도도 layout.css에서 읽는다.
+const controlTint = {};
+for (const token of ["--v2-glass-field-veil", "--v2-glass-press-tint"]) {
+  const match = layoutCss.match(new RegExp(`${token}:\\s*([\\d.]+)%`));
+  if (match) controlTint[token] = Number(match[1]) / 100;
+  else failures.push(`${token} not found in layout.css`);
+}
+
 function toHex(rgb) {
   return `#${rgb
     .map((value) => Math.round(Math.min(255, Math.max(0, value))).toString(16).padStart(2, "0"))
@@ -228,6 +237,22 @@ for (const themeName of expectedThemes) {
       const ratio = contrastRatio(tokens[token], card);
       if (ratio < 4.5) {
         failures.push(`${themeName}: ${token} on glass card ${card} is ${ratio.toFixed(2)}:1`);
+      }
+    }
+    const cardRgb = hexToRgb(card);
+    const over = (rgb, amount) =>
+      toHex(cardRgb.map((value, index) => rgb[index] * amount + value * (1 - amount)));
+    // 입력 칸·칩·대기 세트 줄에는 값과 의미색 글자가, 눌린 보조 버튼에는 버튼 글자가 놓인다.
+    const controlChecks = [
+      [over(veil, controlTint["--v2-glass-field-veil"]), paperTextTokens],
+      [over(hexToRgb(tokens["--v2-ink"]), controlTint["--v2-glass-press-tint"]), ["--v2-ink", "--v2-ink-2"]],
+    ];
+    for (const [control, textTokens] of controlChecks) {
+      for (const token of textTokens) {
+        const ratio = contrastRatio(tokens[token], control);
+        if (ratio < 4.5) {
+          failures.push(`${themeName}: ${token} on glass control ${control} is ${ratio.toFixed(2)}:1`);
+        }
       }
     }
     for (const token of ["--v2-ink", "--v2-ink-2"]) {

@@ -55,9 +55,9 @@
   font-weight: var(--v2-w-semi);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  background: var(--v2-paper-3);
+  background: var(--v2-glass-field, var(--v2-paper-3));
   color: var(--v2-ink-3);
-  box-shadow: inset 0 0 0 1px var(--v2-paper-4);
+  box-shadow: var(--v2-glass-field-shadow, inset 0 0 0 1px var(--v2-paper-4));
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -79,9 +79,9 @@
   font-size: var(--v2-t-label);
   font-weight: var(--v2-w-semi);
   letter-spacing: 0.02em;
-  background: var(--v2-paper-3);
+  background: var(--v2-glass-field, var(--v2-paper-3));
   color: var(--v2-ink-3);
-  box-shadow: inset 0 0 0 1px var(--v2-hairline);
+  box-shadow: var(--v2-glass-field-shadow, inset 0 0 0 1px var(--v2-hairline));
   white-space: nowrap;
   cursor: default;
   user-select: none;
@@ -157,7 +157,7 @@
 
 /* Pending sets — dimmed via token override (opacity would create GPU compositing layers) */
 .set-row--pending {
-  background: var(--v2-paper-2);
+  background: var(--v2-glass-field, var(--v2-paper-2));
   --text-metric-weight: var(--v2-ink-3);
   --text-metric-reps: var(--v2-ink-3);
 }
@@ -373,9 +373,9 @@
   font-size: var(--v2-t-label);
   font-weight: var(--v2-w-semi);
   letter-spacing: 0.04em;
-  background: var(--v2-paper-3);
+  background: var(--v2-glass-field, var(--v2-paper-3));
   color: var(--v2-ink-3);
-  box-shadow: inset 0 0 0 1px var(--v2-paper-4);
+  box-shadow: var(--v2-glass-field-shadow, inset 0 0 0 1px var(--v2-paper-4));
 }
 
 .session-chip--active {
@@ -395,8 +395,8 @@
   gap: 0;
   padding: 0;
   border-radius: var(--v2-r-pill);
-  background: var(--v2-paper-3);
-  box-shadow: inset 0 0 0 1px var(--v2-paper-4);
+  background: var(--v2-glass-field, var(--v2-paper-3));
+  box-shadow: var(--v2-glass-field-shadow, inset 0 0 0 1px var(--v2-paper-4));
   overflow: hidden;
   font-family: var(--v2-f-display);
   font-size: var(--v2-t-label);
