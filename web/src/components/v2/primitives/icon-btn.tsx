@@ -6,7 +6,7 @@ import { V2Icon } from "./v2-icon";
 export type V2IconBtnTone = "neutral" | "accent" | "ghost";
 
 const TONE_BG: Record<V2IconBtnTone, string> = {
-  neutral: "var(--v2-paper-2)",
+  neutral: "var(--v2-glass-btn, var(--v2-paper-2))",
   accent: "var(--v2-accent)",
   ghost: "transparent",
 };

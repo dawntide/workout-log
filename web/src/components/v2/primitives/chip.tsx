@@ -17,7 +17,7 @@ export type V2ChipTone =
   | "info";
 
 const CHIP_TONES: Record<V2ChipTone, { fg: string; bg: string }> = {
-  neutral: { fg: "var(--v2-ink-2)", bg: "var(--v2-paper-2)" },
+  neutral: { fg: "var(--v2-ink-2)", bg: "var(--v2-glass-btn, var(--v2-paper-2))" },
   accent: { fg: "var(--v2-accent-ink)", bg: "var(--v2-accent-weak)" },
   weight: {
     fg: "var(--v2-c-weight)",

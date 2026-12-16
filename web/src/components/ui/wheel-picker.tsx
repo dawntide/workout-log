@@ -423,7 +423,7 @@ export const WheelPicker = memo(
             top: centerOffset,
             height: itemHeight,
             borderRadius: "var(--v2-r-1)",
-            background: "var(--v2-paper-2)",
+            background: "var(--v2-glass-btn, var(--v2-paper-2))",
             pointerEvents: "none",
           }}
         />

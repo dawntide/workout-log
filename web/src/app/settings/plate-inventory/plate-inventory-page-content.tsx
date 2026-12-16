@@ -227,8 +227,8 @@ export function PlateInventoryPageContent({
                   border: "none",
                   appearance: "none",
                   cursor: platesSetting.pending ? "not-allowed" : "pointer",
-                  background: active ? "var(--v2-accent)" : "var(--v2-paper-2)",
-                  color: active ? "var(--v2-ink-on-accent)" : "var(--v2-ink-3)",
+                  background: active ? "var(--v2-accent)" : "var(--v2-glass-btn, var(--v2-paper-2))",
+                  color: active ? "var(--v2-ink-on-accent)" : "var(--v2-ink-2)",
                 }}
               >
                 {formatPlate(plate)}

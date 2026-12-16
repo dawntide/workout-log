@@ -196,7 +196,7 @@ function TodayDeck({
           {/* 운동 목록 */}
           {hasPlan && today.plannedExercises.length > 0 && (
             <div
-              style={{ background: "var(--v2-paper-2)", padding: "var(--v2-s-4) var(--v2-s-5)" }}
+              style={{ background: "var(--v2-glass-field, var(--v2-paper-2))", padding: "var(--v2-s-4) var(--v2-s-5)" }}
             >
               {today.plannedExercises.map((ex, i, arr) => (
                 <Fragment key={`${ex.name}-${i}`}>
@@ -217,7 +217,7 @@ function TodayDeck({
                         background:
                           ex.role === "MAIN"
                             ? "var(--v2-glass-primary, var(--v2-accent))"
-                            : "var(--v2-paper-3)",
+                            : "var(--v2-glass-btn, var(--v2-paper-3))",
                         color:
                           ex.role === "MAIN"
                             ? "var(--v2-glass-primary-ink, var(--v2-ink-on-accent))"
@@ -325,7 +325,7 @@ function TodayDeck({
                   borderRadius: "var(--v2-r-pill)",
                   background: d.hasWorkout
                     ? "var(--v2-c-pr)"
-                    : "var(--v2-paper-3)",
+                    : "var(--v2-glass-track, var(--v2-paper-3))",
                   outline: d.isToday
                     ? "2px solid var(--v2-accent)"
                     : undefined,
@@ -383,7 +383,7 @@ function TodayDeck({
                   background:
                     i < Math.min(5, weekly.sessionCount)
                       ? "var(--v2-c-progress)"
-                      : "var(--v2-paper-3)",
+                      : "var(--v2-glass-track, var(--v2-paper-3))",
                 }}
               />
             ))}

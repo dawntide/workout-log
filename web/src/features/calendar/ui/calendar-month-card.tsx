@@ -37,7 +37,7 @@ const NAV_BUTTON_STYLE = {
   justifyContent: "center",
   width: "var(--v2-touch)",
   height: "var(--v2-touch)",
-  background: "var(--v2-paper-3)",
+  background: "var(--v2-glass-btn, var(--v2-paper-3))",
   border: "none",
   borderRadius: "50%",
   cursor: "pointer",

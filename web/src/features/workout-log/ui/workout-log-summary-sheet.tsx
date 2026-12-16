@@ -387,7 +387,7 @@ function SessionCard({
     ? "color-mix(in srgb, var(--v2-c-success) 22%, var(--v2-paper))"
     : isToday
       ? "var(--v2-accent)"
-      : "var(--v2-paper-3)";
+      : "var(--v2-glass-btn, var(--v2-paper-3))";
   const badgeColor = isDone
     ? "var(--v2-c-success)"
     : isToday
@@ -399,8 +399,8 @@ function SessionCard({
       ? "radio_button_checked"
       : null;
   const cardBg = isToday
-    ? "color-mix(in srgb, var(--v2-accent) 14%, var(--v2-paper-2))"
-    : "var(--v2-paper-2)";
+    ? "linear-gradient(color-mix(in srgb, var(--v2-accent) var(--v2-glass-wash-tint, 0%), transparent), color-mix(in srgb, var(--v2-accent) var(--v2-glass-wash-tint, 0%), transparent)), var(--v2-glass-tinted, color-mix(in srgb, var(--v2-accent) 14%, var(--v2-paper-2)))"
+    : "var(--v2-glass-card, var(--v2-paper-2))";
 
   return (
     <article

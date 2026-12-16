@@ -26,6 +26,13 @@
   --v2-glass-dock-active: color-mix(in srgb, var(--v2-accent) 20%, var(--v2-paper));
   --v2-glass-shadow: inset 0 1px 0 var(--v2-glass-shine), inset 0 0 0 1px var(--v2-glass-edge), var(--v2-elev-3);
   /*
+   * 의미색 카드(강조·PR·위험·상태 블록): 막(--v2-glass-tinted, 막 색을 tinted-alpha로 깐 것) 위에
+   * 의미색을 wash 농도로 한 겹 더 깐다(v2TintedGlass). 카드 막은 대비 여유가 거의 없게 맞춰져 있어
+   * 그 위에 바로 깔면 4.5:1 아래로 내려간다. 유리 화면에서만 켜지고 test:a11y:contrast가 읽는다.
+   */
+  --v2-glass-wash: 8%;
+  --v2-glass-tinted-alpha: 86%;
+  /*
    * 바텀 시트 막: 카드와 같은 막 색(라이트 흰색, 다크 paper)을 이 농도로 깐다. 라이트에서 paper를
    * 깔면 의미색 여유가 작은 테마(catppuccin-latte 등)가 비치는 배경 때문에 4.5:1 아래로 내려간다.
    * 테마별로 바꿀 땐 아래 덮어쓰기에 두면 test:a11y:contrast가 읽는다.
@@ -55,6 +62,7 @@
   --v2-glass-edge: rgba(255, 255, 255, 0.10);
   --v2-glass-dock: color-mix(in srgb, var(--v2-paper) 76%, transparent);
   --v2-glass-sheet-alpha: 80%;
+  --v2-glass-tinted-alpha: 86%;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -68,6 +76,7 @@
     --v2-glass-edge: rgba(255, 255, 255, 0.10);
     --v2-glass-dock: color-mix(in srgb, var(--v2-paper) 76%, transparent);
     --v2-glass-sheet-alpha: 80%;
+    --v2-glass-tinted-alpha: 86%;
   }
 }
 
@@ -76,7 +85,7 @@
 :root[data-color-theme="solarized-light"] :is(.app-shell, .mobile-bottom-sheet) { --v2-glass-alpha: 58%; }
 :root[data-color-theme="kanagawa-lotus"] :is(.app-shell, .mobile-bottom-sheet) { --v2-glass-alpha: 54%; }
 :root[data-color-theme="catppuccin-latte"] :is(.app-shell, .mobile-bottom-sheet) { --v2-glass-alpha: 69%; --v2-glass-primary-tint: 12%; }
-:root[data-color-theme="github-light"] :is(.app-shell, .mobile-bottom-sheet) { --v2-glass-alpha: 82%; }
+:root[data-color-theme="github-light"] :is(.app-shell, .mobile-bottom-sheet) { --v2-glass-alpha: 82%; --v2-glass-tinted-alpha: 96%; }
 :root[data-color-theme="gruvbox-dark"] :is(.app-shell, .mobile-bottom-sheet) { --v2-glass-alpha: 68%; }
 :root[data-color-theme="kanagawa-wave"] :is(.app-shell, .mobile-bottom-sheet) { --v2-glass-alpha: 74%; }
 :root[data-color-theme="tokyo-night"] :is(.app-shell, .mobile-bottom-sheet) { --v2-glass-primary-tint: 18%; }
@@ -112,6 +121,8 @@ body:has(.app-shell > .v2-action-dock) > .mobile-bottom-sheet {
   --v2-glass-field-focus: color-mix(in srgb, var(--v2-paper) 88%, transparent);
   --v2-glass-field-shadow: inset 0 0 0 1px var(--v2-glass-edge);
   --v2-glass-track: color-mix(in srgb, var(--v2-ink) 22%, transparent);
+  --v2-glass-wash-tint: var(--v2-glass-wash);
+  --v2-glass-tinted: color-mix(in srgb, var(--v2-glass-veil) var(--v2-glass-tinted-alpha), transparent);
   /*
    * 틴트 유리 버튼: 주 버튼(V2PrimaryBtn)·위험 버튼·기록 저장 버튼. 의미색을 옅게 깔고 블러,
    * 위쪽 반사광, 의미색 테두리와 그림자로 다른 컨트롤보다 눈에 띄게 한다. 흰 글자는 의미색이
@@ -249,6 +260,7 @@ body:has(.app-shell > .v2-action-dock) > .mobile-bottom-sheet .mobile-bottom-she
     --v2-glass-field-focus: var(--v2-paper);
     --v2-glass-field-shadow: none;
     --v2-glass-track: var(--v2-paper-4);
+    --v2-glass-tinted: var(--v2-paper);
     --v2-glass-primary: initial;
     --v2-glass-primary-shadow: initial;
     --v2-glass-danger: initial;

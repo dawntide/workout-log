@@ -8,7 +8,7 @@
 
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { V2Card, V2Chip, V2PrimaryBtn, V2CountUp } from "./primitives";
+import { V2Card, V2Chip, V2PrimaryBtn, V2CountUp, v2TintedGlass } from "./primitives";
 import type { ResolvedGoal, SummaryData } from "./v2-session-summary.model";
 
 function formatVolumeShort(kg: number): string {
@@ -360,8 +360,10 @@ export function PaperSessionSummaryBody({
                 key={`${p.source}:${p.target}`}
                 padding="var(--v2-s-5)"
                 style={{
-                  background:
+                  background: v2TintedGlass(
+                    "var(--v2-c-pr)",
                     "color-mix(in srgb, var(--v2-c-pr) 12%, var(--v2-paper))",
+                  ),
                 }}
               >
                 <div
@@ -472,7 +474,7 @@ export function PaperSessionSummaryBody({
                         borderRadius: "var(--v2-r-1)",
                         background: isPr
                           ? "color-mix(in srgb, var(--v2-c-pr) 16%, var(--v2-paper))"
-                          : "var(--v2-paper-2)",
+                          : "var(--v2-glass-btn, var(--v2-paper-2))",
                         color: isPr
                           ? "var(--v2-c-pr)"
                           : "var(--v2-ink-3)",

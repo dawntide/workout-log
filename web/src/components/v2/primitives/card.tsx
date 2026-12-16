@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { v2TintedGlass } from "./glass-surface";
 
 export type V2CardTone =
   | "paper"
@@ -12,10 +13,13 @@ const CARD_BG: Record<V2CardTone, string> = {
   paper: "var(--v2-glass-card, var(--v2-paper))",
   inset: "var(--v2-glass-inset, var(--v2-paper-2))",
   strong: "var(--v2-paper-3)",
-  accent: "var(--v2-accent-weak)",
-  danger: "color-mix(in srgb, var(--v2-c-danger) 10%, var(--v2-paper))",
-  success: "color-mix(in srgb, var(--v2-c-success) 10%, var(--v2-paper))",
+  // 의미색 카드도 유리 화면에서는 유리 막 위에 의미색을 옅게 비친다(glass-surface.ts).
+  accent: v2TintedGlass("var(--v2-accent)", "var(--v2-accent-weak)"),
+  danger: v2TintedGlass("var(--v2-c-danger)", "color-mix(in srgb, var(--v2-c-danger) 10%, var(--v2-paper))"),
+  success: v2TintedGlass("var(--v2-c-success)", "color-mix(in srgb, var(--v2-c-success) 10%, var(--v2-paper))"),
 };
+
+const TINTED_TONES: ReadonlySet<V2CardTone> = new Set(["accent", "danger", "success"]);
 
 export function V2Card({
   tone = "paper",
@@ -37,7 +41,8 @@ export function V2Card({
   children: ReactNode;
   onClick?: () => void;
 }) {
-  const isBlurred = surface !== "list" && (tone === "paper" || tone === "inset");
+  const isBlurred =
+    surface !== "list" && (tone === "paper" || tone === "inset" || TINTED_TONES.has(tone));
   return (
     <div
       data-tone={tone}
@@ -48,7 +53,7 @@ export function V2Card({
       style={{
         background: CARD_BG[tone],
         boxShadow:
-          tone === "paper"
+          tone === "paper" || TINTED_TONES.has(tone)
             ? "var(--v2-glass-card-shadow, var(--v2-elev-1))"
             : tone === "inset"
               ? "var(--v2-glass-inset-shadow, none)"

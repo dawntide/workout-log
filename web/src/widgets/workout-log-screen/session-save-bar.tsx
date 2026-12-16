@@ -77,7 +77,7 @@ export function SessionSaveBar({
               flex: 1,
               height: "var(--v2-s-1)",
               borderRadius: "var(--v2-r-pill)",
-              background: "var(--v2-paper-2)",
+              background: "var(--v2-glass-track, var(--v2-paper-2))",
               overflow: "hidden",
             }}
           >
@@ -136,7 +136,7 @@ export function SessionSaveBar({
               flex: 1,
               height: "var(--v2-s-1)",
               borderRadius: "var(--v2-r-pill)",
-              background: "var(--v2-paper-2)",
+              background: "var(--v2-glass-track, var(--v2-paper-2))",
               overflow: "hidden",
             }}
           >
@@ -215,7 +215,7 @@ function RestChipButton({
         padding: "0px var(--v2-s-2)",
         borderRadius: "var(--v2-r-pill)",
         border: "none",
-        background: "var(--v2-paper-2)",
+        background: "var(--v2-glass-btn, var(--v2-paper-2))",
         color: "var(--v2-ink-2)",
         cursor: "pointer",
         appearance: "none",

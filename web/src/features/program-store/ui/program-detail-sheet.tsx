@@ -107,7 +107,7 @@ function IntensityBars({ level }: { level: string }) {
             height: i <= filled ? 14 : 10,
             borderRadius: "var(--v2-r-0)",
             backgroundColor:
-              i <= filled ? "var(--v2-c-warning)" : "var(--v2-paper-4)",
+              i <= filled ? "var(--v2-c-warning)" : "var(--v2-glass-track, var(--v2-paper-4))",
             transition: "background-color 0.2s",
           }}
         />
@@ -691,10 +691,10 @@ export function ProgramDetailSheet({
                 <div
                   key={session.key}
                   style={{
-                    background: "var(--v2-paper)",
+                    background: "var(--v2-glass-card, var(--v2-paper))",
                     borderRadius: "var(--v2-r-2)",
                     overflow: "hidden",
-                    boxShadow: "var(--v2-elev-1)",
+                    boxShadow: "var(--v2-glass-card-shadow, var(--v2-elev-1))",
                   }}
                 >
                   <div
@@ -703,7 +703,7 @@ export function ProgramDetailSheet({
                       alignItems: "center",
                       gap: "var(--v2-s-1)",
                       padding: "6px var(--v2-s-2)",
-                      background: "var(--v2-paper-3)",
+                      background: "var(--v2-glass-btn, var(--v2-paper-3))",
                     }}
                   >
                     <span className="label label-program label-sm">

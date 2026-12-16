@@ -173,7 +173,7 @@
   padding: var(--v2-s-4) var(--v2-s-5);
   border: none;
   border-radius: var(--v2-r-3);
-  background: var(--v2-paper-2);
+  background: var(--v2-glass-card, var(--v2-paper-2));
   color: inherit;
   text-align: left;
   text-decoration: none;
@@ -280,24 +280,25 @@
   gap: var(--v2-s-3);
   padding: var(--v2-s-5);
   border-radius: var(--v2-r-3);
-  background: var(--v2-paper);
-  box-shadow: var(--v2-elev-1);
+  background: var(--v2-glass-card, var(--v2-paper));
+  box-shadow: var(--v2-glass-card-shadow, var(--v2-elev-1));
 }
 
+/* 의미색 블록: 유리 화면에서는 유리 막 위에 의미색을 옅게 깐다(v2TintedGlass와 같은 식). */
 .app-state-block[data-tone="accent"] {
-  background: var(--v2-accent-weak);
+  background: linear-gradient(color-mix(in srgb, var(--v2-accent) var(--v2-glass-wash-tint, 0%), transparent), color-mix(in srgb, var(--v2-accent) var(--v2-glass-wash-tint, 0%), transparent)), var(--v2-glass-tinted, var(--v2-accent-weak));
 }
 
 .app-state-block[data-tone="success"] {
-  background: color-mix(in srgb, var(--v2-c-success) 12%, var(--v2-paper));
+  background: linear-gradient(color-mix(in srgb, var(--v2-c-success) var(--v2-glass-wash-tint, 0%), transparent), color-mix(in srgb, var(--v2-c-success) var(--v2-glass-wash-tint, 0%), transparent)), var(--v2-glass-tinted, color-mix(in srgb, var(--v2-c-success) 12%, var(--v2-paper)));
 }
 
 .app-state-block[data-tone="warning"] {
-  background: color-mix(in srgb, var(--v2-c-warning) 14%, var(--v2-paper));
+  background: linear-gradient(color-mix(in srgb, var(--v2-c-warning) var(--v2-glass-wash-tint, 0%), transparent), color-mix(in srgb, var(--v2-c-warning) var(--v2-glass-wash-tint, 0%), transparent)), var(--v2-glass-tinted, color-mix(in srgb, var(--v2-c-warning) 14%, var(--v2-paper)));
 }
 
 .app-state-block[data-tone="danger"] {
-  background: color-mix(in srgb, var(--v2-c-danger) 12%, var(--v2-paper));
+  background: linear-gradient(color-mix(in srgb, var(--v2-c-danger) var(--v2-glass-wash-tint, 0%), transparent), color-mix(in srgb, var(--v2-c-danger) var(--v2-glass-wash-tint, 0%), transparent)), var(--v2-glass-tinted, color-mix(in srgb, var(--v2-c-danger) 12%, var(--v2-paper)));
 }
 
 .app-state-block__icon {
@@ -408,7 +409,8 @@
   width: 100%;
   border: none;
   border-radius: var(--v2-r-2);
-  background: var(--v2-paper-2);
+  /* 유리 화면에서는 입력 칸 막(카드 안이면 카드 막 한 겹 더), 그 밖은 불투명 paper-2. */
+  background: var(--v2-glass-field, var(--v2-paper-2));
   color: var(--v2-ink);
   font-family: var(--v2-f-text);
   /* iOS Safari auto-zoom 방지: 모든 .app-form-control 변형(default/compact/dense/
@@ -416,7 +418,7 @@
      min-height, font-weight, color로 표현. */
   font-size: var(--v2-t-16);
   outline: none;
-  box-shadow: inset 0 0 0 0 transparent;
+  box-shadow: var(--v2-glass-field-shadow, inset 0 0 0 0 transparent);
   box-sizing: border-box;
   transition:
     background-color var(--v2-d-1) var(--v2-e-out),
@@ -428,7 +430,7 @@
 }
 
 .app-form-control:focus {
-  background: var(--v2-paper);
+  background: var(--v2-glass-field-focus, var(--v2-paper));
   box-shadow: inset 0 0 0 2px var(--v2-accent);
 }
 

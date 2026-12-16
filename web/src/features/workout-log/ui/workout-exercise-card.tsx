@@ -416,7 +416,7 @@ export function WorkoutExerciseCard({ exerciseId, onExerciseAction }: Props) {
               borderRadius: "var(--v2-r-pill)",
               background: cardComplete
                 ? "color-mix(in srgb, var(--v2-c-success) 18%, var(--v2-paper))"
-                : "var(--v2-paper-2)",
+                : "var(--v2-glass-btn, var(--v2-paper-2))",
               color: cardComplete
                 ? "var(--v2-c-success)"
                 : "var(--v2-ink-3)",
@@ -527,7 +527,7 @@ export function WorkoutExerciseCard({ exerciseId, onExerciseAction }: Props) {
               chipStyle={{
                 padding: "var(--v2-s-1) var(--v2-s-2)",
                 borderRadius: "var(--v2-r-0)",
-                background: "var(--v2-paper-2)",
+                background: "var(--v2-glass-btn, var(--v2-paper-2))",
                 whiteSpace: "nowrap",
                 flexShrink: 0,
               }}
@@ -705,10 +705,11 @@ function ChipButton({
       : tone === "accent"
         ? "var(--v2-accent-ink)"
         : "var(--v2-ink)";
+  // 유리 화면: 보조 칩은 카드 안 버튼 막, 강조 칩은 입력 칸 막 위에 강조색을 옅게 깐다.
   const bg =
     tone === "accent"
-      ? "var(--v2-accent-weak)"
-      : "var(--v2-paper-2)";
+      ? "linear-gradient(color-mix(in srgb, var(--v2-accent) var(--v2-glass-wash-tint, 0%), transparent), color-mix(in srgb, var(--v2-accent) var(--v2-glass-wash-tint, 0%), transparent)), var(--v2-glass-field, var(--v2-accent-weak))"
+      : "var(--v2-glass-btn, var(--v2-paper-2))";
   return (
     <button
       type="button"

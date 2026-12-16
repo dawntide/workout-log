@@ -202,12 +202,28 @@ for (const [name, block] of Object.entries({ light: glassLightBlock, dark: glass
   if (match) sheetAlpha[name] = Number(match[1]) / 100;
   else failures.push(`${name}: --v2-glass-sheet-alpha not found in glass defaults`);
 }
+// 틴트 유리 카드의 막 농도(--v2-glass-tinted-alpha, 테마별 덮어쓰기 포함).
+const tintedAlpha = {};
+for (const [name, block] of Object.entries({ light: glassLightBlock, dark: glassDarkBlock })) {
+  const match = block?.match(/--v2-glass-tinted-alpha:\s*([\d.]+)%/);
+  if (match) tintedAlpha[name] = Number(match[1]) / 100;
+  else failures.push(`${name}: --v2-glass-tinted-alpha not found in glass defaults`);
+}
 // 시트 안 타일(중첩 카드)은 paper-2를 이 농도로 깐다.
 const nestedTileAlpha = Number(
   layoutCss.match(/--v2-glass-card:\s*color-mix\(in srgb, var\(--v2-paper-2\) ([\d.]+)%/)?.[1],
 ) / 100;
 if (!Number.isFinite(nestedTileAlpha)) failures.push("nested --v2-glass-card (paper-2) not found in layout.css");
 const tintedGlassTones = ["--v2-accent", "--v2-c-danger", "--v2-c-success"];
+// 틴트 유리 카드(v2TintedGlass·상태 블록)가 깔고 앉은 막 위에 의미색을 이 농도로 한 겹 더 깐다.
+const washTint = Number(layoutCss.match(/--v2-glass-wash:\s*([\d.]+)%/)?.[1]) / 100;
+if (!Number.isFinite(washTint)) failures.push("--v2-glass-wash not found in layout.css");
+const washTones = ["--v2-accent", "--v2-c-danger", "--v2-c-success", "--v2-c-pr", "--v2-c-warning"];
+// 카드 안 보조 버튼·비활성 칩은 글자색을 8% 깐다(--v2-glass-btn, 카드 안 범위).
+const inCardBtnTint = Number(
+  layoutCss.match(/--v2-glass-btn:\s*color-mix\(in srgb, var\(--v2-ink\) ([\d.]+)%/)?.[1],
+) / 100;
+if (!Number.isFinite(inCardBtnTint)) failures.push("in-card --v2-glass-btn (ink) not found in layout.css");
 
 function toHex(rgb) {
   return `#${rgb
@@ -276,6 +292,65 @@ for (const themeName of expectedThemes) {
         const ratio = contrastRatio(tokens[token], control);
         if (ratio < 4.5) {
           failures.push(`${themeName}: ${token} on glass control ${control} is ${ratio.toFixed(2)}:1`);
+        }
+      }
+    }
+    // 틴트 유리 카드(v2TintedGlass·상태 블록)는 시트 막과 같은 농도의 막(--v2-glass-tinted) 위에
+    // 의미색을 한 겹 더 깐다. 카드 막(--v2-glass-alpha)은 의미색 여유가 거의
+    // 없게 맞춰져 있어 그 위에 바로 깔면 4.5:1 아래로 내려간다. 바꾸기 전 불투명 값(의미색 12%를
+    // paper에 섞은 색 / 라이트 accent-weak)에서 이미 4.5:1 아래인 조합은 그보다 나빠지지만 않으면 된다.
+    {
+      const pageSheetA =
+        Number(override?.match(/--v2-glass-tinted-alpha:\s*([\d.]+)%/)?.[1] ?? NaN) / 100 ||
+        tintedAlpha[dark ? "dark" : "light"];
+      const paperRgb = hexToRgb(tokens["--v2-paper"]);
+      const mix = (top, amount, base) => base.map((value, index) => top[index] * amount + value * (1 - amount));
+      // 카드·시트 안에서도 같은 막을 한 겹 더 깐다(안쪽 타일보다 밝은 쪽이라 의미색 여유가 남는다).
+      const pageBases = [orb, cardRgb, hexToRgb(tokens["--v2-bg"])].map((backdrop) => mix(veil, pageSheetA, backdrop));
+      const bases = [
+        ...pageBases.map((base) => ["page", base]),
+        ["in-card", mix(veil, pageSheetA, cardRgb)],
+        ...pageBases.map((base) => ["in-sheet", mix(veil, pageSheetA, base)]),
+      ];
+      for (const tone of washTones) {
+        const toneRgb = hexToRgb(tokens[tone]);
+        const opaque =
+          tone === "--v2-accent" && /^#[\da-f]{6}$/i.test(tokens["--v2-accent-weak"])
+            ? tokens["--v2-accent-weak"]
+            : toHex(mix(toneRgb, 0.12, paperRgb));
+        for (const [where, base] of bases) {
+          const washed = toHex(mix(toneRgb, washTint, base));
+          for (const token of paperTextTokens) {
+            const ratio = contrastRatio(tokens[token], washed);
+            const floor = Math.min(4.5, contrastRatio(tokens[token], opaque));
+            if (ratio < floor - 0.005) {
+              failures.push(
+                `${themeName}: ${token} on ${tone} ${where} tinted glass card ${washed} is ${ratio.toFixed(2)}:1`,
+              );
+            }
+          }
+        }
+      }
+    }
+    // 카드 안 강조 칩(세트 카드의 선택 칩)은 입력 칸 막 위에 강조색을 wash 농도로 깐다.
+    {
+      const field = hexToRgb(over(veil, controlTint["--v2-glass-field-veil"]));
+      const accentRgb = hexToRgb(tokens["--v2-accent"]);
+      const chip = toHex(field.map((value, index) => accentRgb[index] * washTint + value * (1 - washTint)));
+      for (const token of ["--v2-ink", "--v2-ink-2", "--v2-accent-ink"]) {
+        const ratio = contrastRatio(tokens[token], chip);
+        if (ratio < 4.5) {
+          failures.push(`${themeName}: ${token} on in-card accent glass chip ${chip} is ${ratio.toFixed(2)}:1`);
+        }
+      }
+    }
+    // 카드 안 보조 버튼·비활성 칩(원판 보유·목표 칩)은 ink-2 글자를 쓴다.
+    {
+      const chip = over(hexToRgb(tokens["--v2-ink"]), inCardBtnTint);
+      for (const token of ["--v2-ink", "--v2-ink-2"]) {
+        const ratio = contrastRatio(tokens[token], chip);
+        if (ratio < 4.5) {
+          failures.push(`${themeName}: ${token} on in-card glass button ${chip} is ${ratio.toFixed(2)}:1`);
         }
       }
     }

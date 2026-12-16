@@ -1,4 +1,5 @@
 export { V2Card } from "./card";
+export { v2TintedGlass } from "./glass-surface";
 export type { V2CardTone } from "./card";
 
 export { V2Chip } from "./chip";
