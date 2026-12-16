@@ -95,7 +95,7 @@ export const Stats1RMOverlaySheets = memo(function Stats1RMOverlaySheets({
         }}
         footer={null}
       >
-        <div style={{ padding: "0 var(--v2-s-1)" }}>
+        <div>
           <CalendarRangePicker
             startDate={rangeDraft.from}
             endDate={rangeDraft.to}

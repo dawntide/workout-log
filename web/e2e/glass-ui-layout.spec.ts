@@ -974,4 +974,334 @@ test.describe("glass UI layout and touch targets", () => {
       expect(result.decision.action, `${c.label}: 비대상 skip 금지`).toBe("require-panel");
     }
   });
+
+  test("6. 운동 관리: 스와이프 전 비침 방지·터치 스와이프·편집 폼 키보드 삭제 확인·취소 포커스 복귀", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/exercises", { timeout: NAV_TIMEOUT });
+    await skipIfUnauthenticated(page);
+    await waitForFontsAndRender(page);
+
+    const adminNotice = page.getByText(
+      /(종목을 추가·수정하거나 카테고리와 별칭을 관리합니다\.|Add and edit exercises, categories, and aliases\.)/,
+    );
+    const nonAdminNotice = page.getByText(
+      /(수정·삭제는 관리자만 할 수 있습니다\.|Only an admin can edit or delete\.)/,
+    );
+    await expect(adminNotice.or(nonAdminNotice)).toBeVisible({ timeout: NAV_TIMEOUT });
+
+    if (await nonAdminNotice.isVisible()) {
+      test.skip(true, "관리자 권한이 없는 계정이어서 편집·삭제 비대상");
+    }
+    await expect(adminNotice).toBeVisible({ timeout: NAV_TIMEOUT });
+
+    const editBtn = page
+      .locator('button[aria-label$=" 수정"], button[aria-label^="Edit "]')
+      .first();
+    await expect(editBtn).toBeVisible({ timeout: NAV_TIMEOUT });
+
+    // 실제 삭제 API 호출이 발생하지 않음을 감시한다.
+    let deleteRequestCount = 0;
+    page.on("request", (req) => {
+      if (req.method() === "DELETE" && req.url().includes("/api/exercises/")) {
+        deleteRequestCount += 1;
+      }
+    });
+
+    const firstRowWrap = editBtn.locator(
+      'xpath=ancestor::div[@data-no-swipe="true"]/parent::div',
+    );
+    const swipeTray = firstRowWrap.locator("> div").first();
+    const swipeDeleteBtn = swipeTray.locator("button");
+
+    // 1) 닫힌 행의 스와이프 뒤쪽 삭제 버튼은 비치지 않고 포커스도 잡히지 않는다.
+    const hiddenTrayState = await swipeTray.evaluate((tray) => {
+      const btn = tray.querySelector("button");
+      const trayStyle = window.getComputedStyle(tray);
+      btn?.focus();
+      return {
+        ariaHidden: tray.getAttribute("aria-hidden"),
+        visibility: trayStyle.visibility,
+        opacity: trayStyle.opacity,
+        focusedDeleteBtn: document.activeElement === btn,
+      };
+    });
+    expect(hiddenTrayState.ariaHidden).toBe("true");
+    expect(hiddenTrayState.visibility).toBe("hidden");
+    expect(hiddenTrayState.opacity).toBe("0");
+    expect(hiddenTrayState.focusedDeleteBtn).toBe(false);
+
+    // 2) 터치 스와이프로 열기·닫기가 정상 동작한다(React state 반영에 맞춰 단계별 전달).
+    const draggable = firstRowWrap.locator('[data-no-swipe="true"]');
+    const dispatchSwipe = async (startOffset: number, endOffset: number) => {
+      await draggable.evaluate((el, xOff) => {
+        const rect = el.getBoundingClientRect();
+        const t = new Touch({
+          identifier: 1,
+          target: el,
+          clientX: rect.left + xOff,
+          clientY: rect.top + rect.height / 2,
+        });
+        el.dispatchEvent(
+          new TouchEvent("touchstart", {
+            bubbles: true,
+            cancelable: true,
+            touches: [t],
+            targetTouches: [t],
+            changedTouches: [t],
+          }),
+        );
+      }, startOffset);
+      await page.waitForTimeout(30);
+      await draggable.evaluate((el, xOff) => {
+        const rect = el.getBoundingClientRect();
+        const t = new Touch({
+          identifier: 1,
+          target: el,
+          clientX: rect.left + xOff,
+          clientY: rect.top + rect.height / 2,
+        });
+        el.dispatchEvent(
+          new TouchEvent("touchmove", {
+            bubbles: true,
+            cancelable: true,
+            touches: [t],
+            targetTouches: [t],
+            changedTouches: [t],
+          }),
+        );
+      }, endOffset);
+      await page.waitForTimeout(30);
+      await draggable.evaluate((el, xOff) => {
+        const rect = el.getBoundingClientRect();
+        const t = new Touch({
+          identifier: 1,
+          target: el,
+          clientX: rect.left + xOff,
+          clientY: rect.top + rect.height / 2,
+        });
+        el.dispatchEvent(
+          new TouchEvent("touchend", {
+            bubbles: true,
+            cancelable: true,
+            touches: [],
+            targetTouches: [],
+            changedTouches: [t],
+          }),
+        );
+      }, endOffset);
+    };
+
+    await dispatchSwipe(260, 160);
+    await expect(swipeTray).toHaveAttribute("aria-hidden", "false");
+    await expect(swipeDeleteBtn).toBeVisible();
+
+    await dispatchSwipe(140, 260);
+    await expect(swipeTray).toHaveAttribute("aria-hidden", "true");
+
+    // 3) Tab으로 수정 버튼에 접근해 편집 폼을 열고, Tab으로 삭제 버튼에 도달한다.
+    await editBtn.focus();
+    await expect(editBtn).toBeFocused();
+    await page.keyboard.press("Enter");
+
+    const editDeleteBtn = page.getByRole("button", { name: /^(삭제|Delete)$/ });
+    await expect(editDeleteBtn).toBeVisible({ timeout: NAV_TIMEOUT });
+    await expectTapTarget44x44(editDeleteBtn, "운동 편집 폼 삭제 버튼");
+
+    let reachedDelete = false;
+    for (let step = 0; step < 12; step += 1) {
+      await page.keyboard.press("Tab");
+      if (await editDeleteBtn.evaluate((btn) => document.activeElement === btn)) {
+        reachedDelete = true;
+        break;
+      }
+    }
+    expect(reachedDelete, "편집 폼 안에서 Tab으로 삭제 버튼에 도달해야 함").toBe(true);
+
+    // 4) 삭제 확인창을 열었다가 취소하면 실제 삭제 없이 포커스가 삭제 버튼으로 복귀한다.
+    await page.keyboard.press("Enter");
+    const confirmDialog = page.locator('[role="dialog"]:not([inert])');
+    await expect(confirmDialog).toBeVisible({ timeout: NAV_TIMEOUT });
+    await confirmDialog.getByRole("button", { name: /^(취소|Cancel)$/ }).click();
+    await expect(confirmDialog).toBeHidden({ timeout: NAV_TIMEOUT });
+    await expect(editDeleteBtn).toBeFocused({ timeout: NAV_TIMEOUT });
+    expect(deleteRequestCount).toBe(0);
+
+    await page.getByRole("button", { name: /^(취소|Cancel)$/ }).first().click();
+  });
+
+  test("7. 통계 기간 지정 달력: 320~390px Paper/Obsidian 토요일 수납·기본 테두리 제거·CUSTOM 적용 및 복귀", async ({
+    page,
+  }) => {
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      await page.goto("/?deck=stats", { timeout: NAV_TIMEOUT });
+      await skipIfUnauthenticated(page);
+      await waitForFontsAndRender(page);
+
+      const rangeBtn = page.getByRole("button", { name: /^(기간 지정|Choose date range)$/ });
+      await expect(rangeBtn).toBeVisible({ timeout: NAV_TIMEOUT });
+      await rangeBtn.click();
+
+      const sheetPanel = page.locator(
+        '.mobile-bottom-sheet:not([inert]) .mobile-bottom-sheet-panel',
+      );
+      await expect(sheetPanel).toBeVisible({ timeout: NAV_TIMEOUT });
+      await sheetPanel.evaluate(async (panel) => {
+        await Promise.all(
+          panel.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {})),
+        );
+      });
+
+      for (const width of [320, 360, 390] as const) {
+        await page.setViewportSize({ width, height: 844 });
+        await expectNoHorizontalOverflow(page, `기간 달력 ${colorScheme} ${width}px`);
+
+        const gridCheck = await sheetPanel.evaluate((panel) => {
+          const panelRect = panel.getBoundingClientRect();
+          const wrap = panel.querySelector<HTMLElement>(".calendar-range-picker__grid-wrap");
+          const grids = wrap?.querySelectorAll<HTMLElement>(".calendar-range-picker__grid");
+          const weekdayEls = Array.from(grids?.[0]?.children ?? []) as HTMLElement[];
+          const dayBtns = Array.from(
+            panel.querySelectorAll<HTMLButtonElement>("button.calendar-range-picker__day"),
+          );
+
+          const weekdayCenters = weekdayEls.map((el) => {
+            const r = el.getBoundingClientRect();
+            return r.left + r.width / 2;
+          });
+
+          const clippedDays: string[] = [];
+          const smallDays: string[] = [];
+          const outsetBorders: string[] = [];
+          const unclickableSaturdays: string[] = [];
+          let maxColDelta = 0;
+
+          dayBtns.forEach((btn, idx) => {
+            const r = btn.getBoundingClientRect();
+            const cs = window.getComputedStyle(btn);
+            if (cs.borderTopStyle === "outset" || parseFloat(cs.borderTopWidth) > 0) {
+              outsetBorders.push(`${btn.textContent?.trim()}:${cs.borderTopWidth} ${cs.borderTopStyle}`);
+            }
+            if (r.width < 44 || r.height < 44) {
+              smallDays.push(`${btn.textContent?.trim()}:${r.width.toFixed(1)}x${r.height.toFixed(1)}`);
+            }
+            if (r.left < panelRect.left - 0.5 || r.right > panelRect.right + 0.5) {
+              clippedDays.push(
+                `${btn.textContent?.trim()}[${r.left.toFixed(1)},${r.right.toFixed(1)}] vs sheet[${panelRect.left.toFixed(1)},${panelRect.right.toFixed(1)}]`,
+              );
+            }
+            const col = idx % 7;
+            const dayCenter = r.left + r.width / 2;
+            const delta = Math.abs(dayCenter - (weekdayCenters[col] ?? dayCenter));
+            if (delta > maxColDelta) maxColDelta = delta;
+
+            if (col === 6) {
+              const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+              if (!hit || (hit !== btn && !btn.contains(hit))) {
+                unclickableSaturdays.push(
+                  `${btn.textContent?.trim()}:hit=${hit?.tagName ?? "none"}`,
+                );
+              }
+            }
+          });
+
+          return {
+            panelLeft: panelRect.left,
+            panelRight: panelRect.right,
+            viewportWidth: window.innerWidth,
+            weekdayCount: weekdayEls.length,
+            dayCount: dayBtns.length,
+            clippedDays,
+            smallDays,
+            outsetBorders,
+            unclickableSaturdays,
+            maxColDelta,
+          };
+        });
+
+        expect(gridCheck.panelLeft).toBeGreaterThanOrEqual(-0.5);
+        expect(gridCheck.panelRight).toBeLessThanOrEqual(width + 0.5);
+        expect(gridCheck.weekdayCount).toBe(7);
+        expect(gridCheck.dayCount).toBeGreaterThanOrEqual(28);
+        expect(gridCheck.outsetBorders, `${colorScheme} ${width}px 기본 버튼 테두리 잔존`).toEqual([]);
+        expect(gridCheck.smallDays, `${colorScheme} ${width}px 44x44 미달 날짜`).toEqual([]);
+        expect(gridCheck.clippedDays, `${colorScheme} ${width}px 시트 밖 잘린 날짜`).toEqual([]);
+        expect(
+          gridCheck.unclickableSaturdays,
+          `${colorScheme} ${width}px 토요일 셀 중심 클릭 불가`,
+        ).toEqual([]);
+        expect(
+          gridCheck.maxColDelta,
+          `${colorScheme} ${width}px 요일-날짜 열 중심 어긋남`,
+        ).toBeLessThanOrEqual(1);
+      }
+
+      // 320px에서 실제 토요일 2개 클릭 → 적용 → CUSTOM 활성 → 다시 열기 범위 유지 → 프리셋 복귀
+      await page.setViewportSize({ width: 320, height: 844 });
+      const firstSatBtn = sheetPanel.locator("button.calendar-range-picker__day").nth(6);
+      const secondSatBtn = sheetPanel.locator("button.calendar-range-picker__day").nth(13);
+      const sat1Label = (await firstSatBtn.textContent())?.trim() ?? "";
+      const sat2Label = (await secondSatBtn.textContent())?.trim() ?? "";
+
+      await firstSatBtn.click();
+      await secondSatBtn.click();
+
+      const afterClickOverflow = await sheetPanel.evaluate((panel) => {
+        const content = panel.querySelector<HTMLElement>(".mobile-bottom-sheet-content");
+        const sunday = panel.querySelector<HTMLElement>("button.calendar-range-picker__day");
+        const panelRect = panel.getBoundingClientRect();
+        const sundayRect = sunday?.getBoundingClientRect();
+        return {
+          scrollLeft: content?.scrollLeft ?? -1,
+          scrollWidth: content?.scrollWidth ?? 0,
+          clientWidth: content?.clientWidth ?? 0,
+          sundayLeft: sundayRect?.left ?? -1,
+          panelLeft: panelRect.left,
+        };
+      });
+      expect(afterClickOverflow.scrollLeft, "320px 토요일 클릭 후 시트 가로 스크롤").toBe(0);
+      expect(afterClickOverflow.scrollWidth).toBeLessThanOrEqual(afterClickOverflow.clientWidth + 1);
+      expect(afterClickOverflow.sundayLeft).toBeGreaterThanOrEqual(afterClickOverflow.panelLeft - 0.5);
+
+      const applyBtn = sheetPanel.getByRole("button", { name: /^(기간 적용|Apply range)$/ });
+      await expect(applyBtn).toBeEnabled();
+      await applyBtn.click();
+      await expect(sheetPanel).toBeHidden({ timeout: NAV_TIMEOUT });
+
+      // CUSTOM 버튼 활성 확인
+      await expect
+        .poll(async () => rangeBtn.evaluate((el) => window.getComputedStyle(el).boxShadow))
+        .not.toBe("none");
+
+      // 다시 열어 선택된 시작일/종료일(토요일 2일) 유지 확인
+      await rangeBtn.click();
+      await expect(sheetPanel).toBeVisible({ timeout: NAV_TIMEOUT });
+      const selectedLabels = await sheetPanel
+        .locator("button.calendar-range-picker__day")
+        .evaluateAll((buttons) =>
+          buttons
+            .filter((b) => {
+              const bg = window.getComputedStyle(b).backgroundColor;
+              return bg !== "rgba(0, 0, 0, 0)" && window.getComputedStyle(b).borderRadius === "50%";
+            })
+            .map((b) => b.textContent?.trim() ?? ""),
+        );
+      expect(selectedLabels).toContain(sat1Label);
+      expect(selectedLabels).toContain(sat2Label);
+
+      await sheetPanel
+        .getByRole("button", { name: "닫기", exact: true })
+        .or(sheetPanel.getByRole("button", { name: "Close", exact: true }))
+        .click();
+      await expect(sheetPanel).toBeHidden({ timeout: NAV_TIMEOUT });
+
+      // 기본 프리셋(1M) 복귀 확인
+      await page.getByRole("button", { name: "1M", exact: true }).click();
+      await expect
+        .poll(async () => rangeBtn.evaluate((el) => window.getComputedStyle(el).boxShadow))
+        .toBe("none");
+    }
+  });
 });
