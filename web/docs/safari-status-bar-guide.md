@@ -78,6 +78,7 @@
 ## 수정할 때 체크리스트
 
 - 새 `fixed` overlay가 safe-area top까지 덮지 않는지
+- 홈 화면 PWA(`statusBarStyle: "default"`)에서는 화면 안 `env(safe-area-inset-top)`이 0이다. 상단 페이드·여백 같은 길이를 이 값에만 걸지 말 것(고정 길이를 더한다, #808)
 - PTR처럼 상단에 잠깐 보이는 요소도 `fixed`/`sticky`로 만들지 않았는지
 - 드래그 transform이 safe-area를 가진 `.app-main`까지 움직이지 않는지
 - 투명 overlay라도 fullscreen 레이어 자체가 추가되지 않는지
