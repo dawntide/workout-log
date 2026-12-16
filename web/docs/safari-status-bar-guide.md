@@ -69,9 +69,10 @@
 5. 글래스 배경 오브 safe-area 분리 (2026-12-16)
 - [`styles/layout.css`](../src/styles/layout.css)의 `.app-shell:has(> .v2-action-dock)::before`
 - 오브 레이어는 `fixed`지만 `inset: env(safe-area-inset-top, 0px) 0 0 0`으로 상태바 영역을 비운다
-- 위 끝은 배경 첫 겹 `linear-gradient(var(--v2-bg) → transparent)`로 안전영역 높이의 2배만큼 덮는다. 상태바는 body 바탕색이라 오브가 경계에서 바로 시작하면 잘린 선이 보였다(#804 실기기). 레이어 안쪽 일이라 상태바 영역을 덮지 않는다
-- `mask-image` 페이드(#805, #806 `env()` 직접 기입)는 iOS 홈 화면 앱에서 이 fixed 레이어에 그려지지 않았다(앱 완전 종료 후에도 같음). 원인 미확정
-- #797에서 `inset: 0`으로 넣자 iOS 홈 화면 앱 상태바에 단색 띠가 다시 생겼다. body 배경색을 오브 색으로 바꾸는 시도(#803)는 띠 색만 바꿨고 되돌렸다
+- 위 끝은 배경 첫 겹 `linear-gradient(var(--v2-bg) → transparent)`로 `안전영역 + 96px`만큼 덮는다. 레이어 안쪽 일이라 상태바 영역을 덮지 않는다
+- 확인된 사실(2026-12-16, iOS 27.3 홈 화면 앱, `statusBarStyle: "default"`): 상태바 칸(위 59pt)은 iOS가 body 바탕색으로 직접 칠한다(#803에서 body 색을 바꾸자 띠 색이 따라 바뀜). 웹 화면 안에서는 `env(safe-area-inset-top)`이 0으로 계산된다. 근거: #803(오브 `inset: 0`)·#804(`inset: env()`)·#805·#806(mask 길이 env×2)·#807(덧칠 길이 env×2) 뒤 실기기 캡처의 오브 영역 픽셀이 모두 같다. 그래서 env()로 길이를 잡은 수정은 전부 효과가 없었다
+- 따라서 "잘린 선"의 실체는 상태바 tint가 아니라, iOS가 칠한 단색 띠(바탕색) 바로 아래에서 오브가 진하게 시작하는 대비다. #797 이전엔 화면 위쪽이 바탕색이라 띠와 이어져 보였다
+- `mask-image`(#805·#806)가 이 레이어에 그려지는지는 위 이유로 판정하지 못했다(길이 0이었음)
 - 가드: [`scripts/status-bar-fixed-layer-guard.test.mjs`](../scripts/status-bar-fixed-layer-guard.test.mjs)가 `src/styles`의 CSS에서 상단 가장자리가 0인 `position: fixed` 규칙을 막는다(`test:unit`). TSX 인라인 스타일은 검사하지 않는다
 
 ## 수정할 때 체크리스트

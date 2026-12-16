@@ -140,21 +140,23 @@
   content: "";
   position: fixed;
   /*
-   * 상단 안전영역(상태바)은 비운다. 그 영역까지 덮는 fixed 레이어는 투명해도 iOS Safari가
-   * 상태바 색으로 잡아 단색 띠를 칠한다(safari-status-bar-guide.md, status-bar-fixed-layer-guard).
+   * 상단 안전영역(상태바)은 비운다(safari-status-bar-guide.md, status-bar-fixed-layer-guard).
+   * 지금 iOS 홈 화면 앱에선 env()가 0이라 효과가 없지만, 상태바 밑까지 웹 화면이 깔리는
+   * 모드(black-translucent 등)에서 상태바 칸에 오브가 들어가지 않게 둔다.
    */
   inset: env(safe-area-inset-top, 0px) 0 0 0;
   z-index: -1;
   pointer-events: none;
   /*
-   * 첫 겹: 위 끝을 안전영역 높이의 2배 동안 바탕색(--v2-bg, html/body와 같은 색)에서 투명으로
-   * 덮는다. 상태바는 body 바탕색이라 오브가 경계에서 바로 시작하면 잘린 선이 보인다.
-   * mask-image는 iOS 홈 화면 앱에서 이 레이어에 그려지지 않아(#805·#806 실기기) 배경 겹으로 한다.
-   * 안전영역이 없는 기기는 길이가 0이라 아무것도 덮지 않는다. env()는 변수에 담지 않고 직접 쓴다.
+   * 첫 겹: 위 끝 96px을 바탕색(--v2-bg, html/body와 같은 색)에서 투명으로 덮는다.
+   * iOS 홈 화면 앱(statusBarStyle "default")은 상태바 칸을 iOS가 body 바탕색으로 직접 칠하고
+   * 웹 화면은 그 아래에서 시작해, 오브가 화면 맨 위에서 바로 시작하면 띠 아래에 직선이 보인다.
+   * 이 모드에선 env(safe-area-inset-top)이 0이라 길이를 env()로 잡으면 아무 효과가 없다
+   * (#804~#807 실기기 픽셀 동일). 그래서 고정 길이 + 안전영역을 쓴다.
    */
   /* 경계가 보여야 유리 안에서 흐려지는 차이가 드러난다. */
   background:
-    linear-gradient(to bottom, var(--v2-bg) 0px, transparent calc(env(safe-area-inset-top, 0px) * 2)),
+    linear-gradient(to bottom, var(--v2-bg) 0px, transparent calc(env(safe-area-inset-top, 0px) + 96px)),
     radial-gradient(circle at 8% 20%, var(--v2-orb-a) 0 120px, transparent 190px),
     radial-gradient(circle at 98% 44%, var(--v2-orb-b) 0 130px, transparent 200px),
     radial-gradient(circle at 6% 74%, var(--v2-orb-d) 0 120px, transparent 190px),
@@ -164,7 +166,7 @@
 @media (min-width: 768px) {
   .app-shell:has(> .v2-action-dock)::before {
     background:
-      linear-gradient(to bottom, var(--v2-bg) 0px, transparent calc(env(safe-area-inset-top, 0px) * 2)),
+      linear-gradient(to bottom, var(--v2-bg) 0px, transparent calc(env(safe-area-inset-top, 0px) + 96px)),
       radial-gradient(ellipse 420px 280px at calc(50% - 260px) 18%, var(--v2-orb-a) 0%, transparent 74%),
       radial-gradient(ellipse 420px 280px at calc(50% + 340px) 42%, var(--v2-orb-b) 0%, transparent 74%),
       radial-gradient(ellipse 400px 270px at calc(50% - 280px) 74%, var(--v2-orb-d) 0%, transparent 74%),
