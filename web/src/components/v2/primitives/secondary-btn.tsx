@@ -30,10 +30,6 @@ type AnchorProps = CommonProps & {
 
 export function V2SecondaryBtn(props: ButtonProps | AnchorProps) {
   const { children, icon, full = false, style, className, tone = "neutral" } = props;
-  const bg =
-    tone === "danger"
-      ? "color-mix(in srgb, var(--v2-c-danger) 10%, var(--v2-paper-2))"
-      : "var(--v2-paper-2)";
   const fg = tone === "danger" ? "var(--v2-c-danger)" : "var(--v2-ink)";
   const baseStyle: CSSProperties = {
     display: "inline-flex",
@@ -44,7 +40,6 @@ export function V2SecondaryBtn(props: ButtonProps | AnchorProps) {
     minHeight: "var(--v2-s-8)",
     padding: "var(--v2-s-3) var(--v2-s-5)",
     borderRadius: "var(--v2-r-2)",
-    background: bg,
     color: fg,
     border: "none",
     cursor: "pointer",
@@ -52,7 +47,7 @@ export function V2SecondaryBtn(props: ButtonProps | AnchorProps) {
     fontSize: "var(--v2-t-14)",
     textDecoration: "none",
     transition:
-      "transform var(--v2-d-1) var(--v2-e-out), background var(--v2-d-1) var(--v2-e-out)",
+      "transform var(--v2-d-1) var(--v2-e-out), background var(--v2-d-1) var(--v2-e-out), box-shadow var(--v2-d-1) var(--v2-e-out), opacity var(--v2-d-1) var(--v2-e-out)",
     ...style,
   };
   const cls = [
@@ -74,7 +69,7 @@ export function V2SecondaryBtn(props: ButtonProps | AnchorProps) {
 
   if (props.as === "a") {
     return (
-      <a href={props.href} className={cls} style={baseStyle}>
+      <a href={props.href} data-tone={tone} className={cls} style={baseStyle}>
         {inner}
       </a>
     );
@@ -82,13 +77,13 @@ export function V2SecondaryBtn(props: ButtonProps | AnchorProps) {
   return (
     <button
       type={props.type ?? "button"}
+      data-tone={tone}
       onClick={props.onClick}
       disabled={props.disabled}
       className={cls}
       style={{
         ...baseStyle,
         cursor: props.disabled ? "not-allowed" : "pointer",
-        opacity: props.disabled ? 0.5 : 1,
       }}
     >
       {inner}

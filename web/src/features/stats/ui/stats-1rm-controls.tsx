@@ -40,10 +40,10 @@ export const Stats1RMControls = memo(function Stats1RMControls({
             padding: "var(--v2-s-3) var(--stats-selector-pad-x, var(--v2-s-4))",
             border: "none",
             borderRadius: "var(--v2-r-1)",
-            backgroundColor: "var(--v2-paper)",
+            background: "var(--v2-glass-inset, var(--v2-paper-2))",
             cursor: "pointer",
             textAlign: "left",
-            boxShadow: "var(--v2-elev-1)",
+            boxShadow: "var(--v2-glass-inset-shadow, var(--v2-elev-1))",
           }}
         >
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -84,10 +84,10 @@ export const Stats1RMControls = memo(function Stats1RMControls({
             padding: "var(--v2-s-3) var(--stats-selector-pad-x, var(--v2-s-4))",
             border: "none",
             borderRadius: "var(--v2-r-1)",
-            backgroundColor: "var(--v2-paper)",
+            background: "var(--v2-glass-inset, var(--v2-paper-2))",
             cursor: "pointer",
             textAlign: "left",
-            boxShadow: "var(--v2-elev-1)",
+            boxShadow: "var(--v2-glass-inset-shadow, var(--v2-elev-1))",
           }}
         >
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -116,7 +116,7 @@ export const Stats1RMControls = memo(function Stats1RMControls({
       </div>
 
       <div style={{ marginTop: "2px" }}>
-        <div style={{ background: "var(--v2-paper-3)", borderRadius: "var(--v2-r-1)", padding: "var(--v2-s-1)" }}>
+        <div style={{ background: "var(--v2-glass-inset, var(--v2-paper-2))", borderRadius: "var(--v2-r-1)", padding: "var(--v2-s-1)" }}>
           <div style={{ display: "flex", gap: "2px" }}>
             {[
               { label: "7D", value: 7 },
@@ -143,7 +143,7 @@ export const Stats1RMControls = memo(function Stats1RMControls({
                     cursor: "pointer",
                     background: isActive ? "var(--v2-paper)" : "transparent",
                     color: isActive ? "var(--v2-ink)" : "var(--v2-ink-2)",
-                    boxShadow: isActive ? "var(--v2-elev-1)" : "none",
+                    boxShadow: isActive ? "inset 0 0 0 1px var(--v2-glass-edge, transparent), var(--v2-elev-1)" : "none",
                     transition: "all 0.15s ease",
                   }}
                 >
@@ -167,9 +167,9 @@ export const Stats1RMControls = memo(function Stats1RMControls({
                 border: "none",
                 borderRadius: "var(--v2-r-1)",
                 background: rangePreset === "CUSTOM" ? "var(--v2-paper)" : "transparent",
-                color: rangePreset === "CUSTOM" ? "var(--v2-accent)" : "var(--v2-ink-3)",
+                color: rangePreset === "CUSTOM" ? "var(--v2-accent)" : "var(--v2-ink-2)",
                 cursor: "pointer",
-                boxShadow: rangePreset === "CUSTOM" ? "var(--v2-elev-1)" : "none",
+                boxShadow: rangePreset === "CUSTOM" ? "inset 0 0 0 1px var(--v2-glass-edge, transparent), var(--v2-elev-1)" : "none",
                 transition: "all 0.15s ease",
               }}
             >

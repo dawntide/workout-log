@@ -79,6 +79,13 @@
     inset 0 0 0 1px var(--v2-glass-edge),
     var(--v2-elev-2);
   --v2-glass-inset-shadow: var(--v2-glass-card-shadow);
+  --v2-glass-btn: color-mix(in srgb, var(--v2-glass-veil) calc(var(--v2-glass-alpha) - 8%), transparent);
+  --v2-glass-btn-hover: color-mix(in srgb, var(--v2-glass-veil) calc(var(--v2-glass-alpha) + 6%), transparent);
+  --v2-glass-btn-active: color-mix(in srgb, var(--v2-paper-3) 76%, transparent);
+  --v2-glass-btn-shadow:
+    inset 0 1px 0 var(--v2-glass-shine),
+    inset 0 0 0 1px var(--v2-glass-edge),
+    var(--v2-elev-1);
   --v2-glass-ink-3: var(--v2-ink-3);
 }
 
@@ -97,6 +104,17 @@
   --v2-glass-row: transparent;
   --v2-glass-card-shadow: none;
   --v2-glass-inset-shadow: none;
+  --v2-glass-btn: color-mix(in srgb, var(--v2-paper-2) 68%, transparent);
+  --v2-glass-btn-hover: color-mix(in srgb, var(--v2-paper-3) 76%, transparent);
+  --v2-glass-btn-active: color-mix(in srgb, var(--v2-paper-3) 90%, transparent);
+  --v2-glass-btn-shadow: inset 0 0 0 1px var(--v2-glass-edge);
+}
+
+.app-shell:has(> .v2-action-dock) .app-main .program-list-card > * {
+  --v2-glass-btn: color-mix(in srgb, var(--v2-paper-2) 68%, transparent);
+  --v2-glass-btn-hover: color-mix(in srgb, var(--v2-paper-3) 76%, transparent);
+  --v2-glass-btn-active: color-mix(in srgb, var(--v2-paper-3) 90%, transparent);
+  --v2-glass-btn-shadow: inset 0 0 0 1px var(--v2-glass-edge);
 }
 
 .app-shell:has(> .v2-action-dock)::before {
@@ -116,17 +134,32 @@
     radial-gradient(circle at 92% 98%, var(--v2-orb-a) 0 120px, transparent 190px);
 }
 
+@media (min-width: 768px) {
+  .app-shell:has(> .v2-action-dock)::before {
+    background:
+      radial-gradient(ellipse 420px 280px at calc(50% - 260px) 18%, var(--v2-orb-a) 0%, transparent 74%),
+      radial-gradient(ellipse 420px 280px at calc(50% + 340px) 42%, var(--v2-orb-b) 0%, transparent 74%),
+      radial-gradient(ellipse 400px 270px at calc(50% - 280px) 74%, var(--v2-orb-d) 0%, transparent 74%),
+      radial-gradient(ellipse 400px 260px at calc(50% + 320px) 94%, var(--v2-orb-a) 0%, transparent 74%);
+  }
+}
+
 @media (prefers-reduced-transparency: reduce) {
   :root .app-shell.app-shell {
     --v2-glass-sheet: var(--v2-paper);
   }
   .app-shell:has(> .v2-action-dock),
-  .app-shell:has(> .v2-action-dock) .app-main :is(.v2-card, .calendar-month-card, .exercise-card) > * {
+  .app-shell:has(> .v2-action-dock) .app-main :is(.v2-card, .calendar-month-card, .exercise-card) > *,
+  .app-shell:has(> .v2-action-dock) .app-main .program-list-card > * {
     --v2-glass-card: var(--v2-paper);
     --v2-glass-inset: var(--v2-paper-2);
     --v2-glass-row: var(--v2-paper);
     --v2-glass-card-shadow: var(--v2-elev-1);
     --v2-glass-inset-shadow: none;
+    --v2-glass-btn: var(--v2-paper-2);
+    --v2-glass-btn-hover: var(--v2-paper-3);
+    --v2-glass-btn-active: var(--v2-paper-4);
+    --v2-glass-btn-shadow: none;
   }
   .app-shell:has(> .v2-action-dock)::before {
     content: none;
@@ -211,6 +244,32 @@
 
   .calendar-month-card__header {
     padding-inline: var(--v2-s-3);
+  }
+}
+
+/* CalendarRangePicker — 320px 바텀시트에서도 7열×44px(최소 308px) 노출 및 요일-날짜 열 정렬 */
+.calendar-range-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.calendar-range-picker__day:focus-visible {
+  z-index: 3;
+}
+
+@media (width < 380px) {
+  .mobile-bottom-sheet-content:has(.calendar-range-picker) {
+    margin-inline: calc(-1 * var(--v2-s-3));
+    overflow-x: clip;
+  }
+
+  .mobile-bottom-sheet-content:has(.calendar-range-picker) .calendar-range-picker__header {
+    padding-inline: var(--v2-s-3);
+  }
+
+  .calendar-range-picker__grid {
+    gap: 0px;
   }
 }
 

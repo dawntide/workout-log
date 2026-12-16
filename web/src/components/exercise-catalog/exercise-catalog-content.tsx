@@ -81,9 +81,14 @@ const SwipeableExerciseRow = memo(function SwipeableExerciseRow({
     <div style={{ position: "relative", overflow: "hidden", borderRadius: "var(--v2-r-2)" }}>
       {/* Swipe-revealed delete button */}
       <div
+        aria-hidden={offsetX === 0}
         style={{
           position: "absolute", right: 0, top: 0, bottom: 0, width: 72,
           display: "flex", alignItems: "center", justifyContent: "center",
+          visibility: offsetX < 0 || isDragging ? "visible" : "hidden",
+          opacity: offsetX < 0 ? 1 : 0,
+          pointerEvents: offsetX <= -36 ? "auto" : "none",
+          clipPath: offsetX < 0 ? `inset(0 0 0 ${Math.max(0, 72 + offsetX)}px)` : undefined,
         }}
       >
         <V2IconBtn
@@ -213,7 +218,9 @@ function InlineExerciseForm({
   categories,
   onSubmit,
   onCancel,
+  onDelete,
   saving,
+  deleting = false,
   submitLabel,
   locale,
 }: {
@@ -226,10 +233,13 @@ function InlineExerciseForm({
   categories: string[];
   onSubmit: () => void;
   onCancel: () => void;
+  onDelete?: () => void;
   saving: boolean;
+  deleting?: boolean;
   submitLabel: string;
   locale: "ko" | "en";
 }) {
+  const busy = saving || deleting;
   return (
     <V2Card tone="paper" padding="var(--v2-s-4)">
       <>
@@ -272,21 +282,36 @@ function InlineExerciseForm({
           </div>
 
           {/* Actions */}
-          <div style={{ display: "flex", gap: "var(--v2-s-2)" }}>
-            <V2SecondaryBtn
-              style={{ flex: 1 }}
-              onClick={onCancel}
-              disabled={saving}
-            >
-              {locale === "ko" ? "취소" : "Cancel"}
-            </V2SecondaryBtn>
-            <V2PrimaryBtn
-              style={{ flex: 2 }}
-              onClick={onSubmit}
-              disabled={saving || !name.trim()}
-            >
-              {saving ? (locale === "ko" ? `${submitLabel} 중...` : `${submitLabel}...`) : submitLabel}
-            </V2PrimaryBtn>
+          <div style={{ display: "flex", flexDirection: "column", gap: "var(--v2-s-2)" }}>
+            <div style={{ display: "flex", gap: "var(--v2-s-2)" }}>
+              <V2SecondaryBtn
+                style={{ flex: 1 }}
+                onClick={onCancel}
+                disabled={busy}
+              >
+                {locale === "ko" ? "취소" : "Cancel"}
+              </V2SecondaryBtn>
+              <V2PrimaryBtn
+                style={{ flex: 2 }}
+                onClick={onSubmit}
+                disabled={busy || !name.trim()}
+              >
+                {saving ? (locale === "ko" ? `${submitLabel} 중...` : `${submitLabel}...`) : submitLabel}
+              </V2PrimaryBtn>
+            </div>
+            {onDelete && (
+              <V2SecondaryBtn
+                full
+                tone="danger"
+                icon="delete"
+                onClick={onDelete}
+                disabled={busy}
+              >
+                {deleting
+                  ? (locale === "ko" ? "삭제 중..." : "Deleting...")
+                  : (locale === "ko" ? "삭제" : "Delete")}
+              </V2SecondaryBtn>
+            )}
           </div>
         </div>
       </>
@@ -309,15 +334,18 @@ function ExerciseRowView({
   locale: "ko" | "en";
 }) {
   return (
-    <div style={{
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "space-between",
-      padding: "var(--v2-s-4)",
-      backgroundColor: "var(--v2-paper-2)",
-      borderRadius: "var(--v2-r-2)",
-      gap: "var(--v2-s-2)",
-    }}>
+    <V2Card
+      tone="paper"
+      surface="list"
+      padding="var(--v2-s-4)"
+      radius="var(--v2-r-2)"
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: "var(--v2-s-2)",
+      }}
+    >
       {/* Left content */}
       <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "4px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "var(--v2-s-2)", flexWrap: "wrap" as const }}>
@@ -344,7 +372,7 @@ function ExerciseRowView({
           />
         </div>
       )}
-    </div>
+    </V2Card>
   );
 }
 
@@ -369,13 +397,17 @@ function StatsGrid({ total, items, locale }: { total: number; items: ExerciseIte
       marginBottom: "var(--v2-s-5)",
     }}>
       {/* Total count tile */}
-      <div style={{
-        backgroundColor: "var(--v2-paper-2)",
-        borderRadius: "var(--v2-r-2)",
-        padding: "var(--v2-s-4)",
-        display: "flex", flexDirection: "column", justifyContent: "space-between",
-        minHeight: "96px",
-      }}>
+      <V2Card
+        tone="paper"
+        padding="var(--v2-s-4)"
+        radius="var(--v2-r-2)"
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          minHeight: "96px",
+        }}
+      >
         <span className="v2-eyebrow" style={{ color: "var(--v2-ink-3)" }}>
           {locale === "ko" ? "전체 종목" : "Total Exercises"}
         </span>
@@ -387,16 +419,20 @@ function StatsGrid({ total, items, locale }: { total: number; items: ExerciseIte
             {locale === "ko" ? "종목" : "items"}
           </span>
         </div>
-      </div>
+      </V2Card>
 
       {/* Recent exercises tile */}
-      <div style={{
-        backgroundColor: "var(--v2-accent-weak)",
-        borderRadius: "var(--v2-r-2)",
-        padding: "var(--v2-s-4)",
-        display: "flex", flexDirection: "column", justifyContent: "space-between",
-        minHeight: "96px",
-      }}>
+      <V2Card
+        tone="accent"
+        padding="var(--v2-s-4)"
+        radius="var(--v2-r-2)"
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          minHeight: "96px",
+        }}
+      >
         <span className="v2-eyebrow" style={{ color: "var(--v2-ink-2)" }}>
           {locale === "ko" ? "최근 종목" : "Recent Exercises"}
         </span>
@@ -428,7 +464,7 @@ function StatsGrid({ total, items, locale }: { total: number; items: ExerciseIte
         ) : (
           <span className="v2-small" style={{ color: "var(--v2-ink-3)" }}>—</span>
         )}
-      </div>
+      </V2Card>
     </div>
   );
 }
@@ -596,6 +632,7 @@ export function ExerciseCatalogContent({ canManage }: { canManage: boolean }) {
       setDeletingId(item.id);
       setNotice(null);
       setItems((prev) => prev.filter((it) => it.id !== item.id));
+      setEditing((p) => (p?.id === item.id ? null : p));
       await apiDelete(`/api/exercises/${encodeURIComponent(item.id)}`);
       setNotice(locale === "ko" ? "운동종목이 삭제되었습니다." : "Exercise deleted.");
       await loadExercises(query, true);
@@ -727,7 +764,9 @@ export function ExerciseCatalogContent({ canManage }: { canManage: boolean }) {
                   categories={categories}
                   onSubmit={handleEdit}
                   onCancel={() => setEditing(null)}
+                  onDelete={canManage ? makeDeleteHandler(item) : undefined}
                   saving={savingEdit}
+                  deleting={deletingThis}
                   submitLabel={locale === "ko" ? "수정 저장" : "Save Changes"}
                   locale={locale}
                 />

@@ -1,5 +1,5 @@
 # 인계 문서 (덮어쓰기)
-- 갱신: 2026-12-15 / 브랜치: claude/project-thread-mmyffl(REF5 12월 재평가) · feat/glass-full-surface(글래스 UI, main 머지됨) / 작성 도구: Claude Code
+- 갱신: 2026-12-16 12:33 / 브랜치: fix/glass-surfaces-and-range-picker / HEAD: cc972165 / 작성 도구: Codex
 
 작업을 마치거나 중단할 때 이 문서를 **덮어써서** 갱신한다. 이력은 `docs/decisions.md`와 git에 있다. "현재 상태"는 2026-12-15에 운영 DB(Dev 계정, 읽기 전용)로 다시 확인했다(마지막 세션 12/14, rev 69). "다음 할 일 / 열린 항목"은 2026-11-03 메모리 이전분이라 검증하지 않은 항목이 섞여 있다.
 
@@ -14,7 +14,10 @@
 
 ## 진행 중
 
-- **전면 글래스(브랜치 `feat/glass-full-surface`, 사용자가 2026-12-15 배포 승인)**: #799는 머지됨. 사용자가 일반 카드 블러 금지를 뒤집는 안을 승인해 바깥 카드를 반투명 + 블러로 바꿨다. 규칙은 `web/docs/design-guide.md` §1-6, 이유는 `decisions.md` 2026-12-15 "전면 글래스".
+- **#800 후속 글래스 UI 4·5차**(12/16, 배포 승인). 운동 관리·통계 필터·보조 버튼·넓은 화면 배경과 기간 달력·삭제 접근성을 보완했다. 로컬 Chrome에서 320px 토요일 선택과 삭제 취소 포커스 복귀 확인. 테스트 6은 관리자 목록 GET을 약 4.5초 지연해도 정상 실행됐다(정상·지연 2건 통과, skip·DELETE 0건).
+- 로컬 lint·타입·디자인·14테마 대비·유닛·빌드 및 관련 E2E 91건 통과. [미확인] iOS Safari 실기기, OS 투명도 줄이기 토글, 기록 중 저장 바, 전체 여정 E2E.
+
+- **전면 글래스(#800 머지됨, 사용자가 2026-12-15 배포 승인)**: #799는 머지됨. 사용자가 일반 카드 블러 금지를 뒤집는 안을 승인해 바깥 카드를 반투명 + 블러로 바꿨다. 규칙은 `web/docs/design-guide.md` §1-6, 이유는 `decisions.md` 2026-12-15 "전면 글래스".
   - 통과: lint, lint:design, test:a11y:contrast(유리 대비 가드 추가), test:unit(45 + 255), E2E 89건(glass-ui-layout·design-harmonization·link-navigation·a11y-runtime, 로컬 dev 서버).
   - typecheck는 소스 오류 0건, 세션 이전에 생성된 `.next/types/app/plans/context/page.ts` 1건만 남는다.
   - [미확인] iOS Safari 실기기의 렌더와 스크롤(`/stats`가 블러 카드 최다), 세트 기록이 있는 운동 화면, DB에 쓰는 여정 E2E, prod 빌드.

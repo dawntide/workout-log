@@ -67,126 +67,123 @@ export function CalendarRangePicker({
   );
 
   return (
-    <div className="v2-body" style={{ color: "var(--v2-ink)" }}>
-      {/* Search status header */}
-      <div
-        style={{
-          display: "flex",
-          gap: "var(--v2-s-2)",
-          marginBottom: "var(--v2-s-2)",
-        }}
-      >
-        <RangeChip
-          label={locale === "ko" ? "시작일" : "Start"}
-          value={startDate || "-"}
-          active={Boolean(!isSelectingEnd && startDate)}
-        />
-        <V2Icon
-          name="arrow_forward"
+    <div className="v2-body calendar-range-picker" style={{ color: "var(--v2-ink)" }}>
+      <div className="calendar-range-picker__header">
+        {/* Search status header */}
+        <div
           style={{
-            alignSelf: "center",
-            color: "var(--v2-ink-3)",
-            fontSize: "var(--v2-t-20)",
+            display: "flex",
+            gap: "var(--v2-s-2)",
+            marginBottom: "var(--v2-s-2)",
           }}
-        />
-        <RangeChip
-          label={locale === "ko" ? "종료일" : "End"}
-          value={
-            !isSelectingEnd && endDate && startDate !== endDate ? endDate : "-"
-          }
-          active={Boolean(isSelectingEnd)}
-        />
-      </div>
-
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: "var(--v2-s-3)",
-        }}
-      >
-        <span
-          className="v2-small"
-          style={{ color: "var(--v2-accent)", fontWeight: 500 }}
         >
-          {isSelectingEnd
-            ? locale === "ko"
-              ? "종료일을 선택해 주세요"
-              : "Select an end date"
-            : locale === "ko"
-              ? "달력에서 날짜를 선택하세요"
-              : "Choose dates from the calendar"}
-        </span>
-        <button
-          type="button"
-          className="v2-pressable v2-small"
-          onClick={() => onRangeChange("", "")}
+          <RangeChip
+            label={locale === "ko" ? "시작일" : "Start"}
+            value={startDate || "-"}
+            active={Boolean(!isSelectingEnd && startDate)}
+          />
+          <V2Icon
+            name="arrow_forward"
+            style={{
+              alignSelf: "center",
+              color: "var(--v2-ink-3)",
+              fontSize: "var(--v2-t-20)",
+              flexShrink: 0,
+            }}
+          />
+          <RangeChip
+            label={locale === "ko" ? "종료일" : "End"}
+            value={
+              !isSelectingEnd && endDate && startDate !== endDate ? endDate : "-"
+            }
+            active={Boolean(isSelectingEnd)}
+          />
+        </div>
+
+        <div
           style={{
-            display: "inline-flex",
+            display: "flex",
+            justifyContent: "space-between",
             alignItems: "center",
-            gap: "var(--v2-s-1)",
-            background: "none",
-            border: "none",
-            color: "var(--v2-accent)",
-            cursor: "pointer",
-            minHeight: "var(--v2-s-8)",
-            minWidth: "var(--v2-s-8)",
-            padding: "var(--v2-s-2) var(--v2-s-3)",
-            borderRadius: "var(--v2-r-1)",
+            marginBottom: "var(--v2-s-3)",
           }}
         >
-          <V2Icon name="restart_alt" style={{ fontSize: "var(--v2-t-18)" }} />
-          {locale === "ko" ? "초기화" : "Reset"}
-        </button>
+          <span
+            className="v2-small"
+            style={{ color: "var(--v2-accent)", fontWeight: 500 }}
+          >
+            {isSelectingEnd
+              ? locale === "ko"
+                ? "종료일을 선택해 주세요"
+                : "Select an end date"
+              : locale === "ko"
+                ? "달력에서 날짜를 선택하세요"
+                : "Choose dates from the calendar"}
+          </span>
+          <button
+            type="button"
+            className="v2-pressable v2-small"
+            onClick={() => onRangeChange("", "")}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "var(--v2-s-1)",
+              background: "none",
+              border: "none",
+              color: "var(--v2-accent)",
+              cursor: "pointer",
+              minHeight: "var(--v2-s-8)",
+              minWidth: "var(--v2-s-8)",
+              padding: "var(--v2-s-2) var(--v2-s-3)",
+              borderRadius: "var(--v2-r-1)",
+              flexShrink: 0,
+            }}
+          >
+            <V2Icon name="restart_alt" style={{ fontSize: "var(--v2-t-18)" }} />
+            {locale === "ko" ? "초기화" : "Reset"}
+          </button>
+        </div>
+
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            marginBottom: "var(--v2-s-2)",
+            padding: "0px var(--v2-s-1)",
+          }}
+        >
+          <V2IconBtn
+            icon="chevron_left"
+            label={locale === "ko" ? "이전 달" : "Previous month"}
+            tone="ghost"
+            onClick={() => changeMonth(-1)}
+          />
+          <span className="v2-h3">{monthHeading}</span>
+          <V2IconBtn
+            icon="chevron_right"
+            label={locale === "ko" ? "다음 달" : "Next month"}
+            tone="ghost"
+            onClick={() => changeMonth(1)}
+          />
+        </div>
       </div>
 
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          marginBottom: "var(--v2-s-2)",
-          padding: "0px var(--v2-s-1)",
-        }}
-      >
-        <V2IconBtn
-          icon="chevron_left"
-          label={locale === "ko" ? "이전 달" : "Previous month"}
-          tone="ghost"
-          onClick={() => changeMonth(-1)}
-        />
-        <span className="v2-h3">{monthHeading}</span>
-        <V2IconBtn
-          icon="chevron_right"
-          label={locale === "ko" ? "다음 달" : "Next month"}
-          tone="ghost"
-          onClick={() => changeMonth(1)}
-        />
-      </div>
+      <div className="calendar-range-picker__grid-wrap">
+        <div
+          className="v2-mono-label calendar-range-picker__grid"
+          style={{
+            textAlign: "center",
+            color: "var(--v2-ink-3)",
+            marginBottom: "var(--v2-s-1)",
+          }}
+        >
+          {weekdayLabels.map((d) => (
+            <div key={d}>{d}</div>
+          ))}
+        </div>
 
-      <div
-        className="v2-mono-label"
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(7, 1fr)",
-          textAlign: "center",
-          color: "var(--v2-ink-3)",
-          marginBottom: "var(--v2-s-1)",
-        }}
-      >
-        {weekdayLabels.map((d) => (
-          <div key={d}>{d}</div>
-        ))}
-      </div>
-
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(7, 1fr)",
-          gap: 2,
-        }}
-      >
+        <div className="calendar-range-picker__grid">
         {cells.map((dateStr) => {
           const start = isStart(dateStr);
           const end = isEnd(dateStr);
@@ -227,9 +224,15 @@ export function CalendarRangePicker({
               type="button"
               key={dateStr}
               onClick={() => handleDateClick(dateStr)}
-              className="v2-pressable v2-font-num"
+              className="v2-pressable v2-font-num calendar-range-picker__day"
               style={{
+                width: "100%",
+                minWidth: "var(--v2-touch)",
+                minHeight: "var(--v2-s-8)",
                 aspectRatio: "1",
+                padding: 0,
+                margin: 0,
+                border: "none",
                 background: "transparent",
                 color: dayColor,
                 borderRadius,
@@ -242,7 +245,6 @@ export function CalendarRangePicker({
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                minHeight: "var(--v2-s-8)",
                 transition: "background var(--v2-d-2) var(--v2-e-out), color var(--v2-d-2) var(--v2-e-out)",
                 position: "relative",
                 ...selectionStyle,
@@ -264,6 +266,7 @@ export function CalendarRangePicker({
             </button>
           );
         })}
+        </div>
       </div>
     </div>
   );
@@ -282,6 +285,7 @@ function RangeChip({
     <div
       style={{
         flex: 1,
+        minWidth: 0,
         padding: "var(--v2-s-2)",
         background: "var(--v2-paper-2)",
         borderRadius: "var(--v2-r-2)",
