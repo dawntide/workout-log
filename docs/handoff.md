@@ -1,5 +1,5 @@
 # 인계 문서 (덮어쓰기)
-- 갱신: 2026-12-16 14:30(상태바 안 추가) / 브랜치: claude/project-thread-42mycz / 기준: c9256f4f / 작성 도구: Claude Code
+- 갱신: 2026-12-16 14:40 / 브랜치: claude/project-thread-42mycz / 기준: 6760b302(#803) / 작성 도구: Claude Code
 
 작업을 마치거나 중단할 때 이 문서를 **덮어써서** 갱신한다. 이력은 `docs/decisions.md`와 git에 있다. "현재 상태"는 2026-12-15에 운영 DB(Dev 계정, 읽기 전용)로 다시 확인했다(마지막 세션 12/14, rev 69). "다음 할 일 / 열린 항목"은 2026-11-03 메모리 이전분이라 검증하지 않은 항목이 섞여 있다.
 
@@ -14,10 +14,8 @@
 
 ## 진행 중
 
-- **카드 안 컨트롤 유리화(12/16, 브랜치 `claude/project-thread-42mycz`, draft PR, 머지 전 사용자 승인 필요)**: 사용자 iOS 27.3 홈 화면 앱 스크린샷(REF5 세션 결정)에서 입력 칸·보조 버튼·토글이 불투명 회색 판으로 보인다는 지적. `layout.css`에 `--v2-glass-field`(카드 막 40% 한 겹)·`--v2-glass-field-focus`·`--v2-glass-field-shadow`·`--v2-glass-track`을 두고 카드 안 보조 버튼을 글자색 8%(눌림 16%)로 바꿨다. 적용: V2TextField·V2Textarea(같은 셸), V2Switch 트랙, V2Segmented 트랙, 셀렉트 줄(form-controls), 검색 칸(bare), 기록 화면 칩·날짜 칩·대기 세트 줄, 기록 툴바 버튼. 바텀 시트 안·투명도 줄이기는 불투명 그대로. 12/15 "입력 칸 기존 색 유지"를 고친 것이라 `decisions.md` 2026-12-16에 기록. `test:a11y:contrast`가 컨트롤 농도를 읽어 14테마 4.5:1을 검사한다.
-  - 통과: lint, typecheck, lint:design, test:a11y:contrast, test:unit, `DB_MIGRATE_ENABLED=0` build.
-  - [미확인] 화면 캡처·E2E: 이 환경은 Playwright 브라우저를 받을 수 없어(다운로드 차단) 렌더를 보지 못했다. iOS 실기기도 미확인.
-  - **상태바 검은 띠(12/16 사용자 선택: body 배경 안)**: 유리 화면에서만 body 배경을 바탕색 70% + 맨 위 오브 색 30%로(`layout.css` "상태바 뒤 바탕", `!important`), 오브 명도·채도는 `:root`로 이동. 고정 레이어·메타 변경 없음. [미확인] iOS 실기기에서 띠가 실제로 옅어지는지 — 효과 없으면 되돌리거나 다른 안을 사용자와 다시 정한다. 메타 변경이 아니라 앱 재설치는 필요 없을 것으로 봄(추정).
+- **카드 안 컨트롤 유리화(12/16, #803 병합·운영 배포)**: 입력 칸·셀렉트·검색·세그먼트·토글 트랙·카드 안 보조 버튼·기록 화면 칩·대기 세트 줄이 `--v2-glass-field`·`-field-focus`·`-field-shadow`·`-track`·글자색 기반 `--v2-glass-btn`을 쓴다. `test:a11y:contrast`가 농도를 읽어 14테마 4.5:1 검사. [미확인] 화면 캡처·E2E 로컬 실행(Playwright 브라우저 다운로드 차단), CI E2E는 통과.
+- **iOS 홈 화면 앱 상태바 단색 띠(12/16, 글래스 작업 회귀)**: #797의 배경 오브 `.app-shell::before { position: fixed; inset: 0 }`가 상태바 영역까지 덮어 `safari-status-bar-guide.md`의 금지 패턴이 다시 들어온 것으로 봤다(추정). 오브를 `inset: env(safe-area-inset-top, 0px) 0 0 0`으로 바꾸고, #803의 body 배경 변경(효과 없었음)을 되돌리고, `scripts/status-bar-fixed-layer-guard.test.mjs`를 추가했다. **[미확인] 실기기에서 띠가 사라졌는지** — 남으면 다른 원인(카드 `backdrop-filter`가 상태바 아래로 스크롤되는 경우 등)을 실기기 화면으로 좁힌다. 메타 변경 없음, 앱 재설치 불필요(추정).
 
 - **라이트 A안 구현·Codex 독립 검증 통과**(12/16, 기준 `3572b758`). `web/src/styles/layout.css`에서 라이트 기본 `--v2-glass-alpha` 62%→48%·`--v2-glass-sheen` 0.4→0.2 및 테마별 불투명도(`solarized-light` 58%·`kanagawa-lotus` 54%·`catppuccin-latte` 69%·`github-light` 82%, `paper`/`tokyo-night-day`/`gruvbox-light` 기본 48%)를 적용하고 내부 타일 72%·다크·`--v2-glass-shine`·투명도 줄이기를 유지했다.
   - agy 통과: `a11y-contrast-check`(14테마 AA 통과, 계산상 카드 최저 대비 Paper 4.82:1 / GitHub Light 4.56:1, 보조 버튼 기본·hover·active 최저 5.22:1), `design-lint`, `eslint`, `tsc --noEmit`, `run-unit-tests`(45 + 255), `DB_MIGRATE_ENABLED=0` `next build --turbopack`(54/54), Chrome 읽기 전용 E2E 130건(`glass-ui-layout`, `design-harmonization`, `a11y-runtime`, `color-themes`), Chrome 390×844·1440×960 전후 캡처(Paper 홈·운동 관리·통계), 라이트 6종·Obsidian·`prefers-reduced-transparency: reduce` 회귀 확인. 12/16 배포 승인. PR 검사 후 운영 배포와 적용 CSS를 확인한다.
