@@ -286,19 +286,19 @@
 
 /* 의미색 블록: 유리 화면에서는 유리 막 위에 의미색을 옅게 깐다(v2TintedGlass와 같은 식). */
 .app-state-block[data-tone="accent"] {
-  background: linear-gradient(color-mix(in srgb, var(--v2-accent) var(--v2-glass-wash-tint, 0%), transparent), color-mix(in srgb, var(--v2-accent) var(--v2-glass-wash-tint, 0%), transparent)), var(--v2-glass-tinted, var(--v2-accent-weak));
+  background: color-mix(in srgb, var(--v2-accent) var(--v2-glass-wash-tint, 0%), var(--v2-glass-tinted, var(--v2-accent-weak)));
 }
 
 .app-state-block[data-tone="success"] {
-  background: linear-gradient(color-mix(in srgb, var(--v2-c-success) var(--v2-glass-wash-tint, 0%), transparent), color-mix(in srgb, var(--v2-c-success) var(--v2-glass-wash-tint, 0%), transparent)), var(--v2-glass-tinted, color-mix(in srgb, var(--v2-c-success) 12%, var(--v2-paper)));
+  background: color-mix(in srgb, var(--v2-c-success) var(--v2-glass-wash-tint, 0%), var(--v2-glass-tinted, color-mix(in srgb, var(--v2-c-success) 12%, var(--v2-paper))));
 }
 
 .app-state-block[data-tone="warning"] {
-  background: linear-gradient(color-mix(in srgb, var(--v2-c-warning) var(--v2-glass-wash-tint, 0%), transparent), color-mix(in srgb, var(--v2-c-warning) var(--v2-glass-wash-tint, 0%), transparent)), var(--v2-glass-tinted, color-mix(in srgb, var(--v2-c-warning) 14%, var(--v2-paper)));
+  background: color-mix(in srgb, var(--v2-c-warning) var(--v2-glass-wash-tint, 0%), var(--v2-glass-tinted, color-mix(in srgb, var(--v2-c-warning) 14%, var(--v2-paper))));
 }
 
 .app-state-block[data-tone="danger"] {
-  background: linear-gradient(color-mix(in srgb, var(--v2-c-danger) var(--v2-glass-wash-tint, 0%), transparent), color-mix(in srgb, var(--v2-c-danger) var(--v2-glass-wash-tint, 0%), transparent)), var(--v2-glass-tinted, color-mix(in srgb, var(--v2-c-danger) 12%, var(--v2-paper)));
+  background: color-mix(in srgb, var(--v2-c-danger) var(--v2-glass-wash-tint, 0%), var(--v2-glass-tinted, color-mix(in srgb, var(--v2-c-danger) 12%, var(--v2-paper))));
 }
 
 .app-state-block__icon {

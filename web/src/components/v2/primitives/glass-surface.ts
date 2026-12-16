@@ -8,6 +8,7 @@
  * 글자 대비는 test:a11y:contrast가 layout.css의 농도로 검사한다.
  */
 export function v2TintedGlass(color: string, fallback: string): string {
-  const wash = `color-mix(in srgb, ${color} var(--v2-glass-wash-tint, 0%), transparent)`;
-  return `linear-gradient(${wash}, ${wash}), var(--v2-glass-tinted, ${fallback})`;
+  // 한 색(color-mix)으로 만든다. 반투명 막과 섞어도 결과는 "막 위에 의미색을 wash만큼 덧칠"과 같고,
+  // background-color 하나로 남아 표면 감사(e2e surface-audit)가 의미색까지 잰다.
+  return `color-mix(in srgb, ${color} var(--v2-glass-wash-tint, 0%), var(--v2-glass-tinted, ${fallback}))`;
 }

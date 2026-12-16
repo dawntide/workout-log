@@ -399,7 +399,7 @@ function SessionCard({
       ? "radio_button_checked"
       : null;
   const cardBg = isToday
-    ? "linear-gradient(color-mix(in srgb, var(--v2-accent) var(--v2-glass-wash-tint, 0%), transparent), color-mix(in srgb, var(--v2-accent) var(--v2-glass-wash-tint, 0%), transparent)), var(--v2-glass-tinted, color-mix(in srgb, var(--v2-accent) 14%, var(--v2-paper-2)))"
+    ? "color-mix(in srgb, var(--v2-accent) var(--v2-glass-wash-tint, 0%), var(--v2-glass-tinted, color-mix(in srgb, var(--v2-accent) 14%, var(--v2-paper-2))))"
     : "var(--v2-glass-card, var(--v2-paper-2))";
 
   return (

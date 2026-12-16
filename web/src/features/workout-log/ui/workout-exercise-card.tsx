@@ -708,7 +708,7 @@ function ChipButton({
   // 유리 화면: 보조 칩은 카드 안 버튼 막, 강조 칩은 입력 칸 막 위에 강조색을 옅게 깐다.
   const bg =
     tone === "accent"
-      ? "linear-gradient(color-mix(in srgb, var(--v2-accent) var(--v2-glass-wash-tint, 0%), transparent), color-mix(in srgb, var(--v2-accent) var(--v2-glass-wash-tint, 0%), transparent)), var(--v2-glass-field, var(--v2-accent-weak))"
+      ? "color-mix(in srgb, var(--v2-accent) var(--v2-glass-wash-tint, 0%), var(--v2-glass-field, var(--v2-accent-weak)))"
       : "var(--v2-glass-btn, var(--v2-paper-2))";
   return (
     <button
