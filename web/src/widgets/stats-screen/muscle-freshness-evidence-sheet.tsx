@@ -111,7 +111,7 @@ export function MuscleFreshnessEvidenceSheet({
             style={{
               margin: 0,
               padding: "var(--v2-s-3)",
-              background: "var(--v2-paper-2)",
+              background: "var(--v2-glass-card, var(--v2-paper-2))",
               borderRadius: "var(--v2-r-2)",
               color: "var(--v2-ink-2)",
               fontSize: "var(--v2-t-12)",

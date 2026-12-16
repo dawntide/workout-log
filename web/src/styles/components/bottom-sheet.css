@@ -34,7 +34,7 @@
 
 .mobile-bottom-sheet-panel {
   position: relative;
-  background-color: var(--v2-glass-sheet, var(--v2-paper));
+  background-color: var(--v2-glass-sheet-panel, var(--v2-paper));
   border-top-left-radius: var(--v2-r-5);
   border-top-right-radius: var(--v2-r-5);
   /* 상태바(notch / safe-area-inset-top) 영역에 paper 배경이 침범하지 않도록
@@ -156,24 +156,26 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--v2-paper-3);
+  /* 유리 화면 위 시트에서는 카드 안 보조 버튼과 같은 유리(layout.css), 그 밖에서는 불투명. */
+  background: var(--v2-glass-btn, var(--v2-paper-3));
+  box-shadow: var(--v2-glass-btn-shadow, none);
   color: var(--v2-ink-3);
   border: none;
   cursor: pointer;
   transition:
-    background-color var(--v2-d-1) var(--v2-e-out),
+    background var(--v2-d-1) var(--v2-e-out),
     transform var(--v2-d-1) var(--v2-e-out),
     color var(--v2-d-1) var(--v2-e-out);
   flex-shrink: 0;
 }
 
 .mobile-bottom-sheet-btn:hover {
-  background-color: var(--v2-paper-4);
+  background: var(--v2-glass-btn-hover, var(--v2-paper-4));
   color: var(--v2-ink);
 }
 
 .mobile-bottom-sheet-btn:active {
-  background-color: var(--v2-paper-4);
+  background: var(--v2-glass-btn-active, var(--v2-paper-4));
   transform: scale(0.92);
 }
 
@@ -193,14 +195,16 @@
 
 /* Primary action button (save / confirm) */
 .mobile-bottom-sheet-btn--action {
-  background-color: var(--v2-accent);
-  color: var(--v2-ink-on-accent);
+  /* 유리 화면 위 시트에서는 주 버튼과 같은 틴트 유리, 그 밖에서는 불투명 강조색. */
+  background: var(--v2-glass-primary, var(--v2-accent));
+  box-shadow: var(--v2-glass-primary-shadow, none);
+  color: var(--v2-glass-primary-ink, var(--v2-ink-on-accent));
   border: none;
 }
 
 .mobile-bottom-sheet-btn--action:hover {
-  background-color: var(--v2-accent-2);
-  color: var(--v2-ink-on-accent);
+  background: var(--v2-glass-primary, var(--v2-accent-2));
+  color: var(--v2-glass-primary-ink, var(--v2-ink-on-accent));
   opacity: 1;
 }
 

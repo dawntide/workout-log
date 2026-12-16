@@ -179,7 +179,7 @@ export function WorkoutLogSummarySheet({
               style={{
                 width: "100%",
                 height: "var(--v2-s-2)",
-                background: "var(--v2-paper-2)",
+                background: "var(--v2-glass-track, var(--v2-paper-2))",
                 borderRadius: "var(--v2-r-pill)",
                 overflow: "hidden",
               }}

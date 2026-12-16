@@ -265,7 +265,7 @@ export function CreateProgramSheet({
                       textAlign: "center",
                       margin: 0,
                       padding: "var(--v2-s-4) 0",
-                      background: "var(--v2-paper-2)",
+                      background: "var(--v2-glass-card, var(--v2-paper-2))",
                       borderRadius: "var(--v2-r-3)",
                     }}
                   >
