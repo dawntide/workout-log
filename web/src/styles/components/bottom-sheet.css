@@ -44,8 +44,9 @@
   flex-direction: column;
   pointer-events: auto;
   box-shadow: inset 0 1px 0 var(--v2-glass-shine, transparent), var(--v2-elev-sheet);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
+  /* 시트는 큰 면이라 카드(20px)보다 세게 흐린다. 뒤 글자 모양이 남지 않게(시트 막 농도와 함께). */
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  backdrop-filter: blur(32px) saturate(180%);
   padding: var(--v2-s-4);
 
   transform: translateY(100%);
