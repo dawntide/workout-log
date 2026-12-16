@@ -45,6 +45,7 @@ import {
   resolveRef5OapDisplay,
   resolveRef5PullDisplayLoad,
 } from "@/lib/workout-record/ref5-outcome";
+import { v2TintedGlass } from "@/components/v2/primitives/glass-surface";
 
 type Props = {
   exerciseId: string;
@@ -409,21 +410,37 @@ export function WorkoutExerciseCard({ exerciseId, onExerciseAction }: Props) {
               <V2Chip tone="danger">CHECK</V2Chip>
             ) : null}
           </div>
+          {/* 완료 배지는 의미색 유리 위 본문색 숫자 + 초록 체크(상태색은 아이콘이 맡는다).
+              미완료는 카드 안 보조 버튼 막이라 ink-3이 4.5:1 아래인 테마가 있어 ink-2를 쓴다. */}
           <span
             className="v2-mono-label"
             style={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "var(--v2-s-1)",
               padding: "var(--v2-s-1) var(--v2-s-2)",
               borderRadius: "var(--v2-r-pill)",
               background: cardComplete
-                ? "color-mix(in srgb, var(--v2-c-success) 18%, var(--v2-paper))"
+                ? v2TintedGlass(
+                    "var(--v2-c-success)",
+                    "color-mix(in srgb, var(--v2-c-success) 18%, var(--v2-paper))",
+                  )
                 : "var(--v2-glass-btn, var(--v2-paper-2))",
-              color: cardComplete
-                ? "var(--v2-c-success)"
-                : "var(--v2-ink-3)",
+              color: cardComplete ? "var(--v2-ink)" : "var(--v2-ink-2)",
               minWidth: "var(--v2-s-7)",
               textAlign: "center",
             }}
           >
+            {cardComplete ? (
+              <span
+                className="material-symbols-outlined"
+                aria-hidden
+                style={{ fontSize: "var(--v2-t-small)", color: "var(--v2-c-success)" }}
+              >
+                check
+              </span>
+            ) : null}
             {filledSets}/{totalSets}
           </span>
         </div>

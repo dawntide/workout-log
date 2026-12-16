@@ -309,6 +309,7 @@ export default function SettingsDataPage() {
         <V2SecondaryBtn
           full
           tone="danger"
+          icon="restart_alt"
           style={{ marginTop: "var(--v2-s-2)" }}
           onClick={() => {
             void runReset();

@@ -103,7 +103,7 @@ export function PendingWorkoutDrafts() {
                 <V2Stack gap={2}>
                   <p className="v2-small">{ko ? "이 초안을 삭제할까요? 삭제 후에는 복구할 수 없어요." : "Delete this draft? This cannot be undone."}</p>
                   <V2Inline gap={2} wrap>
-                    <V2SecondaryBtn tone="danger" onClick={() => void remove(item.key)}>{ko ? "초안 삭제" : "Delete draft"}</V2SecondaryBtn>
+                    <V2SecondaryBtn tone="danger" icon="delete" onClick={() => void remove(item.key)}>{ko ? "초안 삭제" : "Delete draft"}</V2SecondaryBtn>
                     <V2SecondaryBtn onClick={() => setDeleteKey(null)}>{ko ? "취소" : "Cancel"}</V2SecondaryBtn>
                   </V2Inline>
                 </V2Stack>

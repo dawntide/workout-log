@@ -837,6 +837,7 @@ export default function SettingsAccountPage() {
         <V2SecondaryBtn
           full
           tone="danger"
+          icon="person_remove"
           style={{ marginTop: "var(--v2-s-2)" }}
           onClick={() => {
             void runDeleteAccount();

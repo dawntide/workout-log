@@ -47,9 +47,18 @@
   box-shadow: var(--v2-glass-btn-shadow, none);
 }
 
+/*
+ * 위험 보조 버튼(데이터 초기화·기록 삭제·초안 삭제): 유리 화면에서는 의미색 유리(짙은 막 + 위험색 덧칠,
+ * hover·눌림은 덧칠 2배·3배)에 본문색 글자, 위험색은 아이콘이 맡는다(V2SecondaryBtn).
+ * 유리 변수가 없는 화면에서는 덧칠이 0%라 기존 불투명 색이다. 대비는 test:a11y:contrast가 본다.
+ */
 .v2-btn-secondary[data-tone="danger"] {
-  background: color-mix(in srgb, var(--v2-c-danger) 10%, var(--v2-paper-2));
-  box-shadow: none;
+  background: color-mix(
+    in srgb,
+    var(--v2-c-danger) var(--v2-glass-wash-tint, 0%),
+    var(--v2-glass-tinted, color-mix(in srgb, var(--v2-c-danger) 10%, var(--v2-paper-2)))
+  );
+  box-shadow: var(--v2-glass-btn-shadow, none);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -58,7 +67,11 @@
     filter: none;
   }
   .v2-btn-secondary[data-tone="danger"].v2-pressable:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--v2-c-danger) 16%, var(--v2-paper-2));
+    background: color-mix(
+      in srgb,
+      var(--v2-c-danger) calc(var(--v2-glass-wash-tint, 0%) * 2),
+      var(--v2-glass-tinted, color-mix(in srgb, var(--v2-c-danger) 16%, var(--v2-paper-2)))
+    );
     filter: none;
   }
 }
@@ -69,7 +82,11 @@
 }
 
 .v2-btn-secondary[data-tone="danger"].v2-pressable:active:not(:disabled) {
-  background: color-mix(in srgb, var(--v2-c-danger) 22%, var(--v2-paper-2));
+  background: color-mix(
+    in srgb,
+    var(--v2-c-danger) calc(var(--v2-glass-wash-tint, 0%) * 3),
+    var(--v2-glass-tinted, color-mix(in srgb, var(--v2-c-danger) 22%, var(--v2-paper-2)))
+  );
 }
 
 .v2-btn-secondary:disabled {

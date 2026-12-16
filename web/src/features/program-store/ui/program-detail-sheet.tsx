@@ -11,6 +11,7 @@ import {
   type V2ChipTone,
 } from "@/components/v2/primitives";
 import { V2Icon } from "@/components/v2/primitives/v2-icon";
+import { v2TintedGlass } from "@/components/v2/primitives/glass-surface";
 import {
   getProgramDescription,
   getProgramDetailInfo,
@@ -468,21 +469,38 @@ export function ProgramDetailSheet({
             </V2Chip>
           ))}
         </div>
+        {/* 난이도 배지: 의미색 유리 위 본문색 글자, 난이도 색은 점과 안쪽 테두리가 맡는다. */}
         <div
           style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "var(--v2-s-1)",
             padding: "var(--v2-s-1) var(--v2-s-3)",
             borderRadius: "var(--v2-r-0)",
-            background: `color-mix(in srgb, ${levelBadge.color} 14%, var(--v2-paper-2))`,
+            background: v2TintedGlass(
+              levelBadge.color,
+              `color-mix(in srgb, ${levelBadge.color} 14%, var(--v2-paper-2))`,
+            ),
             boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${levelBadge.color} 28%, transparent)`,
             flexShrink: 0,
           }}
         >
           <span
+            aria-hidden
+            style={{
+              width: "var(--v2-s-2)",
+              height: "var(--v2-s-2)",
+              borderRadius: "var(--v2-r-pill)",
+              background: levelBadge.color,
+              flexShrink: 0,
+            }}
+          />
+          <span
             className="v2-mono-label"
             style={{
               fontSize: "var(--v2-t-eyebrow)",
               letterSpacing: "0.12em",
-              color: levelBadge.color,
+              color: "var(--v2-ink-2)",
               textTransform: "uppercase",
             }}
           >
@@ -553,7 +571,7 @@ export function ProgramDetailSheet({
         </V2SecondaryBtn>
       )}
       {isCustom && onDelete && (
-        <V2SecondaryBtn full tone="danger" onClick={onDelete}>
+        <V2SecondaryBtn full tone="danger" icon="delete" onClick={onDelete}>
           {locale === "ko" ? "커스텀 프로그램 삭제" : "Delete Custom Program"}
         </V2SecondaryBtn>
       )}

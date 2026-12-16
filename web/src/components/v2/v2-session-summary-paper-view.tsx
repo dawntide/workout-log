@@ -472,12 +472,16 @@ export function PaperSessionSummaryBody({
                         width: 32,
                         height: 32,
                         borderRadius: "var(--v2-r-1)",
+                        // PR 번호 칸: 의미색 유리 위 본문색 숫자, PR 표시는 안쪽 테두리 색이 맡는다.
+                        // 일반 칸은 카드 안 보조 버튼 막이라 ink-3 대신 ink-2(4.5:1).
                         background: isPr
-                          ? "color-mix(in srgb, var(--v2-c-pr) 16%, var(--v2-paper))"
+                          ? v2TintedGlass(
+                              "var(--v2-c-pr)",
+                              "color-mix(in srgb, var(--v2-c-pr) 16%, var(--v2-paper))",
+                            )
                           : "var(--v2-glass-btn, var(--v2-paper-2))",
-                        color: isPr
-                          ? "var(--v2-c-pr)"
-                          : "var(--v2-ink-3)",
+                        boxShadow: isPr ? "inset 0 0 0 2px var(--v2-c-pr)" : undefined,
+                        color: isPr ? "var(--v2-ink)" : "var(--v2-ink-2)",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",

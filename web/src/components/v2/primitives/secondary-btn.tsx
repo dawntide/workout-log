@@ -30,7 +30,8 @@ type AnchorProps = CommonProps & {
 
 export function V2SecondaryBtn(props: ButtonProps | AnchorProps) {
   const { children, icon, full = false, style, className, tone = "neutral" } = props;
-  const fg = tone === "danger" ? "var(--v2-c-danger)" : "var(--v2-ink)";
+  // 위험 버튼은 유리 화면에서 본문색 글자 + 위험색 아이콘(v2-primitives.css), 그 밖에서는 기존처럼 위험색 글자.
+  const fg = tone === "danger" ? "var(--v2-glass-danger-ink, var(--v2-c-danger))" : "var(--v2-ink)";
   const baseStyle: CSSProperties = {
     display: "inline-flex",
     alignItems: "center",
@@ -61,7 +62,13 @@ export function V2SecondaryBtn(props: ButtonProps | AnchorProps) {
   const inner = (
     <>
       {icon && (
-        <V2Icon name={icon} style={{ fontSize: "var(--v2-t-18)" }} />
+        <V2Icon
+          name={icon}
+          style={{
+            fontSize: "var(--v2-t-18)",
+            color: tone === "danger" ? "var(--v2-c-danger)" : undefined,
+          }}
+        />
       )}
       {children}
     </>

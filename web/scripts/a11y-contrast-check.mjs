@@ -218,7 +218,22 @@ const tintedGlassTones = ["--v2-accent", "--v2-c-danger", "--v2-c-success"];
 // 틴트 유리 카드(v2TintedGlass·상태 블록)가 깔고 앉은 막 위에 의미색을 이 농도로 한 겹 더 깐다.
 const washTint = Number(layoutCss.match(/--v2-glass-wash:\s*([\d.]+)%/)?.[1]) / 100;
 if (!Number.isFinite(washTint)) failures.push("--v2-glass-wash not found in layout.css");
-const washTones = ["--v2-accent", "--v2-c-danger", "--v2-c-success", "--v2-c-pr", "--v2-c-warning"];
+const washTones = [
+  "--v2-accent",
+  "--v2-c-danger",
+  "--v2-c-success",
+  "--v2-c-pr",
+  "--v2-c-warning",
+  "--v2-c-reps",
+  "--v2-c-weight",
+  "--v2-c-volume",
+  "--v2-c-onerm",
+  "--v2-c-info",
+];
+// 작은 의미색 면(완료·실패 세트 줄, 칩, 배지, 아이콘 타일, 레벨 배지, 위험 보조 버튼)은 같은 틴트 유리를 쓰되
+// 의미색은 글자가 아니라 띠·점·아이콘으로 옮긴다. 그래서 그 위 글자(ink, ink-2)는 4.5:1, 의미색 표시는
+// 글자 아닌 요소 기준 3:1을 넘어야 한다. 위험 보조 버튼은 hover·눌림에서 덧칠을 2배·3배로 짙게 한다.
+const stateSurfaceTones = washTones;
 // 카드 안 보조 버튼·비활성 칩은 글자색을 8% 깐다(--v2-glass-btn, 카드 안 범위).
 const inCardBtnTint = Number(
   layoutCss.match(/--v2-glass-btn:\s*color-mix\(in srgb, var\(--v2-ink\) ([\d.]+)%/)?.[1],
@@ -327,6 +342,50 @@ for (const themeName of expectedThemes) {
               failures.push(
                 `${themeName}: ${token} on ${tone} ${where} tinted glass card ${washed} is ${ratio.toFixed(2)}:1`,
               );
+            }
+          }
+        }
+      }
+    }
+    // 작은 의미색 면: 본문 글자 4.5:1, 의미색 띠·점·아이콘 3:1. 완료·실패 세트 줄은 그 위에 입력 칸 막을
+    // 한 겹 더 깔고 열 색(중량·반복·RPE) 글자를 쓴다.
+    {
+      const pageSheetA =
+        Number(override?.match(/--v2-glass-tinted-alpha:\s*([\d.]+)%/)?.[1] ?? NaN) / 100 ||
+        tintedAlpha[dark ? "dark" : "light"];
+      const mix = (top, amount, base) => base.map((value, index) => top[index] * amount + value * (1 - amount));
+      const pageBases = [orb, cardRgb, hexToRgb(tokens["--v2-bg"])].map((backdrop) => mix(veil, pageSheetA, backdrop));
+      const bases = [
+        ...pageBases.map((base) => ["page", base]),
+        ["in-card", mix(veil, pageSheetA, cardRgb)],
+        ...pageBases.map((base) => ["in-sheet", mix(veil, pageSheetA, base)]),
+      ];
+      for (const tone of stateSurfaceTones) {
+        const toneRgb = hexToRgb(tokens[tone]);
+        for (const [where, base] of bases) {
+          const strengths = tone === "--v2-c-danger" ? [1, 2, 3] : [1];
+          for (const strength of strengths) {
+            const surface = toHex(mix(toneRgb, washTint * strength, base));
+            // hover·눌림 상태는 위험 버튼 글자(ink)만 놓인다.
+            for (const token of strength === 1 ? ["--v2-ink", "--v2-ink-2"] : ["--v2-ink"]) {
+              const ratio = contrastRatio(tokens[token], surface);
+              if (ratio < 4.5) {
+                failures.push(`${themeName}: ${token} on ${tone} x${strength} ${where} state surface ${surface} is ${ratio.toFixed(2)}:1`);
+              }
+            }
+            const markRatio = contrastRatio(tokens[tone], surface);
+            if (markRatio < 3) {
+              failures.push(`${themeName}: ${tone} mark on ${where} state surface ${surface} is ${markRatio.toFixed(2)}:1`);
+            }
+          }
+        }
+        if (tone === "--v2-c-reps" || tone === "--v2-c-danger") {
+          const row = mix(toneRgb, washTint, mix(veil, pageSheetA, cardRgb));
+          const cell = toHex(mix(veil, controlTint["--v2-glass-field-veil"], row));
+          for (const token of ["--v2-ink", "--v2-c-weight", "--v2-c-reps", "--v2-c-warning"]) {
+            const ratio = contrastRatio(tokens[token], cell);
+            if (ratio < 4.5) {
+              failures.push(`${themeName}: ${token} on ${tone} set row cell ${cell} is ${ratio.toFixed(2)}:1`);
             }
           }
         }

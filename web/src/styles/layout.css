@@ -123,6 +123,9 @@ body:has(.app-shell > .v2-action-dock) > .mobile-bottom-sheet {
   --v2-glass-track: color-mix(in srgb, var(--v2-ink) 22%, transparent);
   --v2-glass-wash-tint: var(--v2-glass-wash);
   --v2-glass-tinted: color-mix(in srgb, var(--v2-glass-veil) var(--v2-glass-tinted-alpha), transparent);
+  /* 의미색 칩 글자: 유리 화면에서는 본문색, 의미색은 칩 앞 점·아이콘이 맡는다(V2Chip). */
+  --v2-glass-chip-ink: var(--v2-ink-2);
+  --v2-glass-danger-ink: var(--v2-ink);
   /*
    * 틴트 유리 버튼: 주 버튼(V2PrimaryBtn)·위험 버튼·기록 저장 버튼. 의미색을 옅게 깔고 블러,
    * 위쪽 반사광, 의미색 테두리와 그림자로 다른 컨트롤보다 눈에 띄게 한다. 흰 글자는 의미색이

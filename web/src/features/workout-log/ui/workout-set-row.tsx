@@ -27,6 +27,7 @@ import {
   toStoredIntensity,
 } from "@workout/core/settings/intensity";
 import { SetTypeSheet } from "./set-type-sheet";
+import { v2TintedGlass } from "@/components/v2/primitives/glass-surface";
 
 /**
  * 태그는 세트 번호 자리를 대신한다 — 열을 늘리지 않는 것이 중요하다. 5열 그리드가
@@ -260,12 +261,14 @@ export function WorkoutSetRow({
       ? `${setIndex + 1}세트 타입 지정`
       : `Set ${setIndex + 1} type`;
 
-  // 유리 화면에서 대기 세트 줄은 카드 막 한 겹(--v2-glass-field)이다. 완료·실패 줄은 반투명 막에
-  // 의미색을 섞으면 다크 테마 일부에서 글자 대비가 떨어져 불투명 그대로 둔다(decisions 2026-12-16).
+  // 유리 화면에서 대기 세트 줄은 카드 막 한 겹(--v2-glass-field)이다. 완료·실패 줄은 의미색 유리
+  // (짙은 막 + 의미색 덧칠)이고, 상태색은 글자가 아니라 왼쪽 띠와 완료 아이콘이 맡는다
+  // (decisions 2026-12-16 "작은 의미색 면"). 유리 변수가 없는 화면에서는 기존 불투명 색이다.
+  const rowTone = isComplete ? "var(--v2-c-reps)" : isFailure ? "var(--v2-c-danger)" : null;
   const rowBackground = isComplete
-    ? "color-mix(in srgb, var(--v2-c-reps) 10%, var(--v2-paper))"
+    ? v2TintedGlass("var(--v2-c-reps)", "color-mix(in srgb, var(--v2-c-reps) 10%, var(--v2-paper))")
     : isFailure
-      ? "color-mix(in srgb, var(--v2-c-danger) 12%, var(--v2-paper))"
+      ? v2TintedGlass("var(--v2-c-danger)", "color-mix(in srgb, var(--v2-c-danger) 12%, var(--v2-paper))")
       : "var(--v2-glass-field, var(--v2-paper))";
 
   return (
@@ -278,6 +281,7 @@ export function WorkoutSetRow({
         padding: "var(--v2-s-1) var(--v2-s-2)",
         borderRadius: "var(--v2-r-1)",
         background: rowBackground,
+        boxShadow: rowTone ? `inset var(--v2-s-1) 0 0 ${rowTone}` : undefined,
         minHeight: "var(--v2-touch)",
       }}
     >

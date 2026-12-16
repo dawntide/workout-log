@@ -518,6 +518,7 @@ export function RestTimerPageContent({
               <V2SecondaryBtn
                 full
                 tone="danger"
+                icon="delete"
                 onClick={() => void deletePreset()}
                 disabled={presetsSetting.pending}
               >
