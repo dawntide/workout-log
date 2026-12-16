@@ -106,13 +106,15 @@
 .app-shell:has(> .v2-action-dock),
 body:has(.app-shell > .v2-action-dock) > .mobile-bottom-sheet {
   isolation: isolate;
-  --v2-glass-card:
-    linear-gradient(160deg, var(--v2-glass-sheen), transparent 46%),
-    color-mix(in srgb, var(--v2-glass-veil) var(--v2-glass-alpha), transparent);
+  /*
+   * 콘텐츠 카드는 블러 + 반투명만 두고 위쪽 광택·하이라이트 선은 넣지 않는다.
+   * Apple HIG Materials: 콘텐츠 층은 일반 재질(블러), Liquid Glass(광택·하이라이트)는 컨트롤·내비게이션 층에만.
+   * 광택·하이라이트 선은 버튼(--v2-glass-btn-shadow, 틴트 버튼)과 시트 패널에만 남는다.
+   */
+  --v2-glass-card: color-mix(in srgb, var(--v2-glass-veil) var(--v2-glass-alpha), transparent);
   --v2-glass-inset: var(--v2-glass-card);
   --v2-glass-row: var(--v2-glass-card);
   --v2-glass-card-shadow:
-    inset 0 1px 0 var(--v2-glass-shine),
     inset 0 0 0 1px var(--v2-glass-edge),
     var(--v2-elev-2);
   --v2-glass-inset-shadow: var(--v2-glass-card-shadow);

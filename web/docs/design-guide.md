@@ -206,7 +206,7 @@ surface-container-highest → 최상위 강조 칩, inactive 탭
 ### 1-6. Glass & Gradient 규칙
 
 - **Glassmorphism**:
-  - 바깥 카드(`V2Card` tone paper·inset, `.calendar-month-card`)는 반투명 + `blur(22px)`를 쓴다. 카드 안 타일·중첩 카드는 블러 없이 `--v2-paper-2` 72% 반투명, 카드 안 `V2NavRow`는 투명이다.
+  - 바깥 카드(`V2Card` tone paper·inset, `.calendar-month-card`)는 반투명 + `blur(22px)`를 쓴다. 콘텐츠 카드·타일·줄에는 위쪽 광택 그라데이션과 위쪽 흰 하이라이트 선을 넣지 않는다(가장자리 1px와 그림자만). 광택·하이라이트는 버튼·시트 패널 같은 컨트롤·내비게이션 층에만 쓴다(2026-12-16, Apple HIG Materials: 콘텐츠 층은 일반 재질, Liquid Glass는 컨트롤 층). 카드 안 타일·중첩 카드는 블러 없이 `--v2-paper-2` 72% 반투명, 카드 안 `V2NavRow`는 투명이다.
   - 반복되는 긴 목록 카드(플랜 카드, 운동 기록 카드)는 `V2Card surface="list"`, 스토어 목록 카드는 CSS 변수만 써서 블러 없이 반투명이다.
   - 떠 있는 레이어(내비게이션 독·운동 중 저장 바·바텀 시트·토스트)에도 배경 블러를 쓴다.
   - 카드 안 컨트롤도 유리 변수를 쓴다(2026-12-16). 입력 칸·셀렉트 줄·검색 칸·세그먼트 트랙·기록 화면 칩·대기 세트 줄은 `--v2-glass-field`(카드 막 `--v2-glass-veil`을 40% 한 겹 더: 라이트는 더 하얗게, 다크는 더 깊게), 포커스는 `--v2-glass-field-focus`(paper 88%) + accent 2px 링, 보조 버튼은 `--v2-glass-btn`(글자색 8%, 눌림 16%), 토글 꺼짐 트랙은 `--v2-glass-track`(글자색 22%). 의미 톤(accent/danger/success)은 기존 색을 유지한다. `prefers-reduced-transparency`와 `prefers-contrast: more`(iOS Safari는 앞의 것을 지원하지 않아 아이폰에선 '대비 증가'만 걸린다)에서는 불투명한 표면을 쓴다.
