@@ -290,7 +290,7 @@ export function ProgramListCard({
                   background:
                     index <= intensityFill
                       ? "var(--v2-accent)"
-                      : "var(--v2-paper-4)",
+                      : "var(--v2-glass-track, var(--v2-paper-4))",
                 }}
               />
             ))}

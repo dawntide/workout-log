@@ -333,6 +333,7 @@ export function MinimumPlatePageContent({ initialSnapshot, initialExercises }: M
               <V2SecondaryBtn
                 full
                 tone="danger"
+                icon="delete"
                 onClick={() => void deleteRule()}
                 disabled={rulesSetting.pending}
               >

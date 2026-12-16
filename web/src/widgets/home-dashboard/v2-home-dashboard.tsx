@@ -11,7 +11,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { APP_ROUTES } from "@/lib/app-routes";
-import { V2Hairline } from "@/components/v2/primitives";
+import { V2Hairline, v2TintedGlass } from "@/components/v2/primitives";
 import { resolveStartHref } from "@/lib/workout/start-href";
 import { useLocale } from "@/components/locale-provider";
 import type { AppCopy, AppLocale } from "@/lib/i18n/messages";
@@ -196,7 +196,7 @@ function TodayDeck({
           {/* 운동 목록 */}
           {hasPlan && today.plannedExercises.length > 0 && (
             <div
-              style={{ background: "var(--v2-paper-2)", padding: "var(--v2-s-4) var(--v2-s-5)" }}
+              style={{ background: "var(--v2-glass-field, var(--v2-paper-2))", padding: "var(--v2-s-4) var(--v2-s-5)" }}
             >
               {today.plannedExercises.map((ex, i, arr) => (
                 <Fragment key={`${ex.name}-${i}`}>
@@ -217,7 +217,7 @@ function TodayDeck({
                         background:
                           ex.role === "MAIN"
                             ? "var(--v2-glass-primary, var(--v2-accent))"
-                            : "var(--v2-paper-3)",
+                            : "var(--v2-glass-btn, var(--v2-paper-3))",
                         color:
                           ex.role === "MAIN"
                             ? "var(--v2-glass-primary-ink, var(--v2-ink-on-accent))"
@@ -325,7 +325,7 @@ function TodayDeck({
                   borderRadius: "var(--v2-r-pill)",
                   background: d.hasWorkout
                     ? "var(--v2-c-pr)"
-                    : "var(--v2-paper-3)",
+                    : "var(--v2-glass-track, var(--v2-paper-3))",
                   outline: d.isToday
                     ? "2px solid var(--v2-accent)"
                     : undefined,
@@ -383,7 +383,7 @@ function TodayDeck({
                   background:
                     i < Math.min(5, weekly.sessionCount)
                       ? "var(--v2-c-progress)"
-                      : "var(--v2-paper-3)",
+                      : "var(--v2-glass-track, var(--v2-paper-3))",
                 }}
               />
             ))}
@@ -452,9 +452,16 @@ function TodayDeck({
                         width: "var(--v2-s-8)",
                         height: "var(--v2-s-8)",
                         borderRadius: "var(--v2-r-2)",
+                        // 아이콘 타일: 의미색 유리 + 의미색 아이콘(글자가 아니라 3:1 기준).
                         background: isPr
-                          ? "color-mix(in srgb, var(--v2-c-pr) 16%, var(--v2-paper))"
-                          : "color-mix(in srgb, var(--v2-c-weight) 16%, var(--v2-paper))",
+                          ? v2TintedGlass(
+                              "var(--v2-c-pr)",
+                              "color-mix(in srgb, var(--v2-c-pr) 16%, var(--v2-paper))",
+                            )
+                          : v2TintedGlass(
+                              "var(--v2-c-weight)",
+                              "color-mix(in srgb, var(--v2-c-weight) 16%, var(--v2-paper))",
+                            ),
                         color: isPr
                           ? "var(--v2-c-pr)"
                           : "var(--v2-c-weight)",

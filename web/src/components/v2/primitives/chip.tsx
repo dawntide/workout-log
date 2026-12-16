@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { V2Icon } from "./v2-icon";
+import { v2TintedGlass } from "./glass-surface";
 
 export type V2ChipTone =
   | "neutral"
@@ -17,7 +18,7 @@ export type V2ChipTone =
   | "info";
 
 const CHIP_TONES: Record<V2ChipTone, { fg: string; bg: string }> = {
-  neutral: { fg: "var(--v2-ink-2)", bg: "var(--v2-paper-2)" },
+  neutral: { fg: "var(--v2-ink-2)", bg: "var(--v2-glass-btn, var(--v2-paper-2))" },
   accent: { fg: "var(--v2-accent-ink)", bg: "var(--v2-accent-weak)" },
   weight: {
     fg: "var(--v2-c-weight)",
@@ -69,9 +70,15 @@ export function V2Chip({
   children: ReactNode;
 }) {
   const t = CHIP_TONES[tone];
+  // 의미색 칩(neutral·accent 밖)은 유리 화면에서 의미색 유리(짙은 막 + 의미색 덧칠) 위에 본문색 글자를 쓰고,
+  // 의미색은 앞의 점이나 아이콘이 맡는다. accent는 선택 표시로도 쓰여 그대로 둔다(#810 결정).
+  // 유리 변수가 없는 화면에서는 기존 색(의미색 글자 + 불투명 바탕)이다.
+  const glassTone = !solid && tone !== "neutral" && tone !== "accent";
+  const markColor = glassTone ? t.fg : undefined;
   return (
     <span
       className="v2-chip v2-font-display"
+      data-tone={tone}
       style={{
         display: "inline-flex",
         alignItems: "center",
@@ -81,13 +88,29 @@ export function V2Chip({
         fontSize: "var(--v2-t-label)",
         fontWeight: 700,
         letterSpacing: "0.04em",
-        background: solid ? t.fg : t.bg,
-        color: solid ? "var(--v2-ink-on-accent)" : t.fg,
+        background: solid ? t.fg : glassTone ? v2TintedGlass(t.fg, t.bg) : t.bg,
+        color: solid
+          ? "var(--v2-ink-on-accent)"
+          : glassTone
+            ? `var(--v2-glass-chip-ink, ${t.fg})`
+            : t.fg,
       }}
     >
-      {icon && (
-        <V2Icon name={icon} style={{ fontSize: "var(--v2-t-small)" }} />
-      )}
+      {icon ? (
+        <V2Icon name={icon} style={{ fontSize: "var(--v2-t-small)", color: markColor }} />
+      ) : glassTone ? (
+        <span
+          aria-hidden
+          className="v2-chip-dot"
+          style={{
+            width: "var(--v2-s-2)",
+            height: "var(--v2-s-2)",
+            borderRadius: "var(--v2-r-pill)",
+            background: markColor,
+            flexShrink: 0,
+          }}
+        />
+      ) : null}
       {children}
     </span>
   );

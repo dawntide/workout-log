@@ -414,6 +414,7 @@ export default function SettingsDataExportPage() {
           <V2SecondaryBtn
             full
             tone="danger"
+            icon="warning"
             style={{ marginTop: "var(--v2-s-2)" }}
             onClick={() => {
               void runReplace();

@@ -281,7 +281,7 @@ const ProgramExerciseEditorRow = memo(function ProgramExerciseEditorRow({
         boxShadow: highlighted ? "inset 0 0 0 2px var(--v2-accent)" : "none",
         borderRadius: "var(--v2-r-3)",
         padding: "var(--v2-s-4)",
-        background: highlighted ? "var(--v2-accent-weak)" : "var(--v2-paper-2)",
+        background: highlighted ? "var(--v2-accent-weak)" : "var(--v2-glass-field, var(--v2-paper-2))",
         display: "flex",
         flexDirection: "column",
         gap: "var(--v2-s-3)",
@@ -453,7 +453,7 @@ const ProgramExerciseEditorRow = memo(function ProgramExerciseEditorRow({
                       height: "24px",
                       minHeight: "24px",
                       borderRadius: "999px",
-                      background: "var(--v2-paper-3)",
+                      background: "var(--v2-glass-btn, var(--v2-paper-3))",
                       color: "var(--v2-ink-2)",
                       display: "inline-flex",
                       alignItems: "center",
@@ -809,7 +809,7 @@ function ChipButton({
       : tone === "accent"
         ? "var(--v2-accent-ink)"
         : "var(--v2-ink)";
-  const bg = tone === "accent" ? "var(--v2-accent-weak)" : "var(--v2-paper-3)";
+  const bg = tone === "accent" ? "var(--v2-accent-weak)" : "var(--v2-glass-btn, var(--v2-paper-3))";
   return (
     <button
       type="button"

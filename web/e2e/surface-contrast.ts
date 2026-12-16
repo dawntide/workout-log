@@ -64,7 +64,8 @@ export const SURFACE_LADDER_TOKENS: readonly string[] = [
 export const MIN_SEMANTIC_TINT_DELTA_E = 3.0;
 
 /**
- * `V2Card`의 의미 톤 배경식. **프리미티브의 `CARD_BG`와 같은 식이어야 한다** —
+ * `V2Card`의 의미 톤 배경식(유리 변수가 없을 때의 값, `v2TintedGlass`의 fallback).
+ * **프리미티브의 `CARD_BG` fallback과 같은 식이어야 한다** —
  * 여기 값을 따로 적으면 프리미티브가 바뀌어도 이 게이트가 옛 값을 재게 된다.
  */
 export const SEMANTIC_TONE_BG: Record<string, string> = {

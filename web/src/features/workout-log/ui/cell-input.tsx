@@ -30,7 +30,7 @@ export const CellInput = forwardRef<HTMLInputElement, CellInputProps>(
       onKeyDown,
       allowDecimal,
       readOnly = false,
-      bg = "var(--v2-paper-2)",
+      bg = "var(--v2-glass-field, var(--v2-paper-2))",
       focusRing = "var(--v2-accent)",
       onBlur,
     },

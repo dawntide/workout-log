@@ -60,7 +60,8 @@ export function V2SelectableRow({
         minHeight: "var(--v2-s-9)",
         padding: "var(--v2-s-4)",
         borderRadius: "var(--v2-r-3)",
-        background: selected ? "var(--v2-accent-weak)" : "var(--v2-paper)",
+        // 선택 상태는 불투명 강조색 유지(2026-12-16 결정), 미선택 줄만 유리 화면의 입력 칸 막.
+        background: selected ? "var(--v2-accent-weak)" : "var(--v2-glass-field, var(--v2-paper))",
         boxShadow: selected
           ? "inset 0 0 0 2px var(--v2-accent)"
           : "var(--v2-elev-1)",

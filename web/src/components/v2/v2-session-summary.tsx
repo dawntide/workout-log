@@ -9,7 +9,7 @@
 
 import { useMemo } from "react";
 import { useLocale } from "@/components/locale-provider";
-import { V2Card, V2Chip } from "./primitives";
+import { V2Card, V2Chip, v2TintedGlass } from "./primitives";
 import {
   buildSummaryData,
   formatDurationLong,
@@ -85,8 +85,10 @@ export function V2PRCard({
       <V2Card
         padding="var(--v2-s-5)"
         style={{
-          background:
+          background: v2TintedGlass(
+            "var(--v2-c-pr)",
             "color-mix(in srgb, var(--v2-c-pr) 12%, var(--v2-paper))",
+          ),
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: "var(--v2-s-3)" }}>

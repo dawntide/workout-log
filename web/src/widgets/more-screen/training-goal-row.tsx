@@ -183,7 +183,7 @@ export function TrainingGoalRow({
                         borderRadius: "var(--v2-r-pill)",
                         background: active
                           ? "var(--v2-accent-weak)"
-                          : "var(--v2-paper-2)",
+                          : "var(--v2-glass-btn, var(--v2-paper-2))",
                         color: active
                           ? "var(--v2-accent-ink)"
                           : "var(--v2-ink)",

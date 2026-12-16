@@ -25,12 +25,18 @@ export type SurfaceSample = { stack: string[]; label: string; tone?: string };
 
 /**
  * 사다리 톤(paper·inset)은 화면에서 반투명 유리로 바뀌어 토큰 색과 같지 않다 — `data-tone`으로
- * 판별한다. 의미 톤은 색 자체가 의미라 계속 색으로 대조한다.
+ * 판별한다. 의미 톤(accent·danger·success)도 유리 화면에서는 유리 막에 의미색을 옅게 섞은
+ * 색이라(2026-12-16, `v2TintedGlass`) 토큰 색과 다르다. 그래서 유리 화면에서는 `data-tone`으로,
+ * 유리 변수가 없는 화면(오브 없는 화면 등)에서는 지금처럼 색으로 대조한다. 의미색이 실제로
+ * 보이는지는 아래 ΔE 검사(카드 대 뒷배경)와 color-themes의 틴트 검사가 본다.
  */
 const GLASS_TONES = new Set(["paper", "inset"]);
+const SEMANTIC_GLASS_TONES = new Set(["accent", "danger", "success"]);
 
 function rendersTone(surface: SurfaceSample, tone: string, color: string) {
-  return GLASS_TONES.has(tone) ? surface.tone === tone : sameColor(surface.stack[0], color);
+  if (GLASS_TONES.has(tone)) return surface.tone === tone;
+  if (SEMANTIC_GLASS_TONES.has(tone) && surface.tone === tone) return true;
+  return sameColor(surface.stack[0], color);
 }
 
 const CONTEXT_DESTROYED = /Execution context was destroyed/i;

@@ -633,7 +633,8 @@ export default function SettingsAccountPage() {
                   padding: "var(--v2-s-3) var(--v2-s-3)",
                   borderRadius: "var(--v2-r-2)",
                   border: "none",
-                  background: "var(--v2-paper-2)",
+                  background: "var(--v2-glass-field, var(--v2-paper-2))",
+                  boxShadow: "var(--v2-glass-field-shadow, none)",
                   color: "var(--v2-ink)",
                   fontFamily: "inherit",
                   fontSize: "var(--v2-t-16)",
@@ -663,7 +664,8 @@ export default function SettingsAccountPage() {
                   padding: "var(--v2-s-3) var(--v2-s-3)",
                   borderRadius: "var(--v2-r-2)",
                   border: "none",
-                  background: "var(--v2-paper-2)",
+                  background: "var(--v2-glass-field, var(--v2-paper-2))",
+                  boxShadow: "var(--v2-glass-field-shadow, none)",
                   color: "var(--v2-ink)",
                   fontFamily: "inherit",
                   fontSize: "var(--v2-t-16)",
@@ -823,7 +825,8 @@ export default function SettingsAccountPage() {
               padding: "var(--v2-s-3) var(--v2-s-3)",
               borderRadius: "var(--v2-r-2)",
               border: "none",
-              background: "var(--v2-paper-2)",
+              background: "var(--v2-glass-field, var(--v2-paper-2))",
+              boxShadow: "var(--v2-glass-field-shadow, none)",
               color: "var(--v2-ink)",
               fontFamily: "inherit",
               fontSize: "var(--v2-t-16)",
@@ -834,6 +837,7 @@ export default function SettingsAccountPage() {
         <V2SecondaryBtn
           full
           tone="danger"
+          icon="person_remove"
           style={{ marginTop: "var(--v2-s-2)" }}
           onClick={() => {
             void runDeleteAccount();
