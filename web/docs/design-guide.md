@@ -211,7 +211,8 @@ surface-container-highest → 최상위 강조 칩, inactive 탭
   - 떠 있는 레이어(내비게이션 독·운동 중 저장 바·바텀 시트·토스트)에도 배경 블러를 쓴다.
   - 카드 안 컨트롤도 유리 변수를 쓴다(2026-12-16). 입력 칸·셀렉트 줄·검색 칸·세그먼트 트랙·기록 화면 칩·대기 세트 줄은 `--v2-glass-field`(카드 막 `--v2-glass-veil`을 40% 한 겹 더: 라이트는 더 하얗게, 다크는 더 깊게), 포커스는 `--v2-glass-field-focus`(paper 88%) + accent 2px 링, 보조 버튼은 `--v2-glass-btn`(글자색 8%, 눌림 16%), 토글 꺼짐 트랙은 `--v2-glass-track`(글자색 22%). 변수가 없는 바텀 시트 안은 예전 불투명 값으로 돌아간다. 의미 톤(accent/danger/success)은 기존 색을 유지한다. `prefers-reduced-transparency`에서는 불투명한 표면을 쓴다.
   - 배경 오브는 `oklch(from 테마색 고정명도 고정채도 h)`로 hue만 테마에서 받는다(`color-mix` 농도 방식은 테마별 대비 한계 차이가 커서 쓰지 않는다). 배경 위에 바로 놓인 글자는 `--v2-ink-3` 대신 `--v2-ink-2`를 쓴다(`.app-main`에서 변수 재정의).
-  - 가드: `test:a11y:contrast`가 `layout.css` 값을 읽어 14개 테마에서 유리 카드·카드 안 컨트롤(입력 칸·눌린 보조 버튼)·배경 위 글자 4.5:1을 검사한다. 근거: `docs/decisions.md` 2026-12-15 전면 글래스.
+  - 유리 화면의 `body` 배경은 바탕색에 맨 위 오브(accent hue) 색을 30% 섞는다(2026-12-16). iOS 홈 화면 앱이 이 색으로 상태바 뒤를 칠해 검은 띠가 생기던 것을 줄이려는 것이다. 상단 고정 띠는 쓰지 않는다([Safari 상태바 메모](safari-status-bar-guide.md)).
+  - 가드: `test:a11y:contrast`가 `layout.css` 값을 읽어 14개 테마에서 유리 카드·카드 안 컨트롤(입력 칸·눌린 보조 버튼)·배경·body 바탕 위 글자 4.5:1을 검사한다. 근거: `docs/decisions.md` 2026-12-15 전면 글래스.
 - **Gradient CTA**: 주요 액션 버튼(`V2PrimaryBtn`)은 `var(--v2-accent) → var(--v2-accent-2)`, 135° 선형 그라디언트.
 
 ### 1-7. 시맨틱 색상 (도메인 전용)

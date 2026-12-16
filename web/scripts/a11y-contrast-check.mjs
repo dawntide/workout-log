@@ -166,9 +166,18 @@ function readGlassTokens(block) {
   return values;
 }
 
-const glassLight = readGlassTokens(layoutCss.match(/^\.app-shell \{([\s\S]*?)\}/m)?.[1]);
+// 오브 명도·채도는 :root에, 유리 농도는 .app-shell에 있다(body 배경도 오브를 쓰기 때문).
+const glassLight = readGlassTokens(
+  [
+    layoutCss.match(/^:root \{([\s\S]*?)\}/m)?.[1],
+    layoutCss.match(/^\.app-shell \{([\s\S]*?)\}/m)?.[1],
+  ].join("\n"),
+);
 const glassDark = readGlassTokens(
-  layoutCss.match(/^:root:is\([\s\S]*?\) \.app-shell \{([\s\S]*?)\}/m)?.[1],
+  [
+    layoutCss.match(/^:root:is\([^{]*?\) \{([\s\S]*?)\}/m)?.[1],
+    layoutCss.match(/^:root:is\([^{]*?\) \.app-shell \{([\s\S]*?)\}/m)?.[1],
+  ].join("\n"),
 );
 for (const [name, values] of Object.entries({ glassLight, glassDark })) {
   for (const token of glassTokens) {
@@ -184,6 +193,11 @@ for (const token of ["--v2-glass-field-veil", "--v2-glass-press-tint"]) {
   if (match) controlTint[token] = Number(match[1]) / 100;
   else failures.push(`${token} not found in layout.css`);
 }
+
+// 유리 화면의 body 배경: 바탕색에 맨 위 오브(accent hue)를 섞는다. 배경 위 글자를 검사한다.
+const bodyOrbMatch = layoutCss.match(/--v2-body-orb-mix:\s*([\d.]+)%/);
+const bodyOrbMix = bodyOrbMatch ? Number(bodyOrbMatch[1]) / 100 : undefined;
+if (bodyOrbMix === undefined) failures.push("--v2-body-orb-mix not found in layout.css");
 
 function toHex(rgb) {
   return `#${rgb
@@ -222,14 +236,26 @@ for (const themeName of expectedThemes) {
   const tokens = themes.get(themeName);
   if (!tokens || requiredTokens.some((token) => !tokens[token])) continue;
   const dark = luminance(tokens["--v2-bg"]) < 0.2;
-  const override = layoutCss.match(
-    new RegExp(`:root\\[data-color-theme="${themeName}"\\] \\.app-shell \\{([^}]*)\\}`),
-  )?.[1];
+  const override = [
+    layoutCss.match(new RegExp(`:root\\[data-color-theme="${themeName}"\\] \\{([^}]*)\\}`))?.[1],
+    layoutCss.match(
+      new RegExp(`:root\\[data-color-theme="${themeName}"\\] \\.app-shell \\{([^}]*)\\}`),
+    )?.[1],
+  ].join("\n");
   const glass = { ...(dark ? glassDark : glassLight), ...readGlassTokens(override) };
   const veil = hexToRgb(dark ? tokens["--v2-paper"] : "#ffffff");
   const alpha = glass["--v2-glass-alpha"] / 100;
   const accentHue = oklchHue(tokens["--v2-accent"]);
   const orbHues = [accentHue, oklchHue(tokens["--v2-c-info"]), accentHue + (69 * Math.PI) / 180];
+  const bodyOrb = oklchToRgb(glass["--v2-orb-l"], glass["--v2-orb-c"], accentHue);
+  const bg = hexToRgb(tokens["--v2-bg"]);
+  const bodyBase = toHex(bg.map((value, index) => bodyOrb[index] * bodyOrbMix + value * (1 - bodyOrbMix)));
+  for (const token of ["--v2-ink", "--v2-ink-2"]) {
+    const ratio = contrastRatio(tokens[token], bodyBase);
+    if (ratio < 4.5) {
+      failures.push(`${themeName}: ${token} on body backdrop ${bodyBase} is ${ratio.toFixed(2)}:1`);
+    }
+  }
   for (const hue of orbHues) {
     const orb = oklchToRgb(glass["--v2-orb-l"], glass["--v2-orb-c"], hue);
     const card = toHex(orb.map((value, index) => veil[index] * alpha + value * (1 - alpha)));

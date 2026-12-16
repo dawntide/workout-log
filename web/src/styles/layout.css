@@ -1,11 +1,40 @@
 /* App Shell Layout */
 
+/*
+ * 배경 오브: 색상(hue)만 테마에서 받고 명도는 고정해 14개 테마의 글자 대비를 지킨다.
+ * 유리 화면의 body 배경도 오브 색을 섞어 쓰므로(아래 "상태바 뒤 바탕") 앱 셸이 아닌 :root에 둔다.
+ */
+:root {
+  --v2-orb-l: 0.88;
+  --v2-orb-c: 0.06;
+}
+
+:root:is(
+  [data-theme-preference="dark"],
+  [data-color-theme="obsidian"],
+  [data-color-theme="github-dark"],
+  [data-color-theme="solarized-dark"],
+  [data-color-theme="catppuccin-mocha"],
+  [data-color-theme="tokyo-night"],
+  [data-color-theme="gruvbox-dark"],
+  [data-color-theme="kanagawa-wave"]
+) {
+  --v2-orb-l: 0.36;
+  --v2-orb-c: 0.11;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme-preference="light"]) {
+    --v2-orb-l: 0.36;
+    --v2-orb-c: 0.11;
+  }
+}
+
+:root[data-color-theme="paper"] { --v2-orb-l: 0.84; --v2-orb-c: 0.065; }
+
 .app-shell {
   --v2-dock-side-width: calc(var(--v2-s-9) + var(--v2-s-2));
   --v2-dock-bottom: max(var(--v2-s-3), calc(env(safe-area-inset-bottom) - var(--v2-s-2)));
-  /* 배경 오브: 색상(hue)만 테마에서 받고 명도는 고정해 14개 테마의 글자 대비를 지킨다. */
-  --v2-orb-l: 0.88;
-  --v2-orb-c: 0.06;
   --v2-glass-veil: white;
   --v2-glass-alpha: 48%;
   --v2-glass-sheen: rgba(255, 255, 255, 0.2);
@@ -31,8 +60,6 @@
   [data-color-theme="gruvbox-dark"],
   [data-color-theme="kanagawa-wave"]
 ) .app-shell {
-  --v2-orb-l: 0.36;
-  --v2-orb-c: 0.11;
   --v2-glass-veil: var(--v2-paper);
   --v2-glass-alpha: 60%;
   --v2-glass-sheen: rgba(255, 255, 255, 0.05);
@@ -44,8 +71,6 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme-preference="light"]) .app-shell {
-    --v2-orb-l: 0.36;
-    --v2-orb-c: 0.11;
     --v2-glass-veil: var(--v2-paper);
     --v2-glass-alpha: 60%;
     --v2-glass-sheen: rgba(255, 255, 255, 0.05);
@@ -57,7 +82,6 @@
 }
 
 /* 의미색 대비 여유가 작은 테마는 유리를 덜 투명하게 한다(test:a11y:contrast가 검사). */
-:root[data-color-theme="paper"] .app-shell { --v2-orb-l: 0.84; --v2-orb-c: 0.065; }
 :root[data-color-theme="solarized-light"] .app-shell { --v2-glass-alpha: 58%; }
 :root[data-color-theme="kanagawa-lotus"] .app-shell { --v2-glass-alpha: 54%; }
 :root[data-color-theme="catppuccin-latte"] .app-shell { --v2-glass-alpha: 69%; }
@@ -160,6 +184,23 @@
   }
 }
 
+/*
+ * 상태바 뒤 바탕: iOS 26 이후 홈 화면 앱은 theme-color 대신 body 배경색으로 상태바 뒤를
+ * 흐리게 칠하는 것으로 알려져 있다(실기기 확인 필요). 다크 바탕색이 거의 검정이라 위쪽
+ * 오브를 덮는 검은 띠로 보였다. 상단 fixed 레이어는 safari-status-bar-guide.md가 금지하므로
+ * 유리 화면에서만 body 배경을 바탕색과 맨 위 오브(accent hue) 색을 섞은 색으로 둔다.
+ * 테마 스크립트가 body에 인라인 배경을 넣어서 !important가 필요하다.
+ * 섞는 농도는 test:a11y:contrast가 읽어 배경 위 글자 대비를 검사한다.
+ */
+body:has(.app-shell > .v2-action-dock) {
+  --v2-body-orb-mix: 30%;
+  background-color: color-mix(
+    in srgb,
+    oklch(from var(--v2-accent) var(--v2-orb-l) var(--v2-orb-c) h) var(--v2-body-orb-mix),
+    var(--v2-bg)
+  ) !important;
+}
+
 @media (prefers-reduced-transparency: reduce) {
   :root .app-shell.app-shell {
     --v2-glass-sheet: var(--v2-paper);
@@ -183,6 +224,9 @@
   }
   .app-shell:has(> .v2-action-dock)::before {
     content: none;
+  }
+  body:has(.app-shell > .v2-action-dock) {
+    background-color: var(--v2-bg) !important;
   }
 }
 
