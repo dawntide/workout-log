@@ -154,11 +154,14 @@ function TodayCard({
               minHeight: "var(--v2-s-8)",
               padding: "var(--v2-s-4) var(--v2-s-6)",
               borderRadius: "var(--v2-r-3)",
-              background: "var(--v2-accent)",
-              color: "var(--v2-ink-on-accent)",
+              // V2PrimaryBtn과 같은 틴트 유리(유리 화면 밖에서는 불투명 강조색).
+              background: "var(--v2-glass-primary, var(--v2-accent))",
+              color: "var(--v2-glass-primary-ink, var(--v2-ink-on-accent))",
+              WebkitBackdropFilter: "var(--v2-glass-primary-blur, none)",
+              backdropFilter: "var(--v2-glass-primary-blur, none)",
               fontWeight: 700,
               letterSpacing: "-0.01em",
-              boxShadow: "var(--v2-elev-2)",
+              boxShadow: "var(--v2-glass-primary-shadow, var(--v2-elev-2))",
               marginTop: "var(--v2-s-4)",
             }}
           >

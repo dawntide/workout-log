@@ -40,11 +40,15 @@ export function V2PrimaryBtn(props: ButtonProps | AnchorProps) {
     minHeight: "var(--v2-s-8)",
     padding: "var(--v2-s-4) var(--v2-s-6)",
     borderRadius: "var(--v2-r-3)",
+    // 유리 화면에서는 틴트 유리(layout.css --v2-glass-primary 등), 그 밖(바텀 시트·로그인·
+    // 투명도 줄이기)에서는 예전 불투명 배경을 쓴다.
     background:
       tone === "danger"
-        ? "var(--v2-c-danger)"
-        : "linear-gradient(135deg, var(--v2-accent) 0%, var(--v2-accent-2) 100%)",
-    color: "var(--v2-ink-on-accent)",
+        ? "var(--v2-glass-danger, var(--v2-c-danger))"
+        : "var(--v2-glass-primary, linear-gradient(135deg, var(--v2-accent) 0%, var(--v2-accent-2) 100%))",
+    color: "var(--v2-glass-primary-ink, var(--v2-ink-on-accent))",
+    WebkitBackdropFilter: "var(--v2-glass-primary-blur, none)",
+    backdropFilter: "var(--v2-glass-primary-blur, none)",
     border: "none",
     cursor: "pointer",
     fontWeight: 700,
@@ -52,7 +56,9 @@ export function V2PrimaryBtn(props: ButtonProps | AnchorProps) {
     letterSpacing: "-0.01em",
     textDecoration: "none",
     boxShadow:
-      "inset 0 1px 0 var(--v2-glass-shine, rgba(255, 255, 255, 0.25)), var(--v2-elev-2)",
+      tone === "danger"
+        ? "var(--v2-glass-danger-shadow, inset 0 1px 0 var(--v2-glass-shine, rgba(255, 255, 255, 0.25)), var(--v2-elev-2))"
+        : "var(--v2-glass-primary-shadow, inset 0 1px 0 var(--v2-glass-shine, rgba(255, 255, 255, 0.25)), var(--v2-elev-2))",
     transition:
       "transform var(--v2-d-1) var(--v2-e-out), box-shadow var(--v2-d-1) var(--v2-e-out)",
     ...style,

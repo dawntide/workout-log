@@ -156,7 +156,7 @@ export function PrHistoryScreen({
                         letterSpacing: "0.04em",
                         background: active
                           ? "var(--v2-accent)"
-                          : "var(--v2-paper-2)",
+                          : "var(--v2-glass-btn, var(--v2-paper-2))",
                         color: active
                           ? "var(--v2-ink-on-accent)"
                           : "var(--v2-ink-2)",
@@ -199,7 +199,7 @@ export function PrHistoryScreen({
                     background:
                       selected.exerciseId === null
                         ? "var(--v2-accent)"
-                        : "var(--v2-paper-2)",
+                        : "var(--v2-glass-btn, var(--v2-paper-2))",
                     color:
                       selected.exerciseId === null
                         ? "var(--v2-ink-on-accent)"
@@ -231,7 +231,7 @@ export function PrHistoryScreen({
                         letterSpacing: "0.04em",
                         background: active
                           ? "var(--v2-accent)"
-                          : "var(--v2-paper-2)",
+                          : "var(--v2-glass-btn, var(--v2-paper-2))",
                         color: active
                           ? "var(--v2-ink-on-accent)"
                           : "var(--v2-ink-2)",

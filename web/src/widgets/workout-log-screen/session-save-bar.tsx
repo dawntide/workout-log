@@ -164,8 +164,10 @@ export function SessionSaveBar({
           gap: "var(--v2-s-2)",
           padding: "var(--v2-s-3) var(--v2-s-4)",
           borderRadius: "var(--v2-r-3)",
-          background: saving ? "var(--v2-paper-2)" : "var(--v2-c-success)",
-          color: saving ? "var(--v2-ink-3)" : "var(--v2-ink-on-accent)",
+          // 저장 중이 아니면 성공색 틴트 유리(유리 화면 밖·투명도 줄이기에서는 불투명 성공색).
+          background: saving ? "var(--v2-paper-2)" : "var(--v2-glass-success, var(--v2-c-success))",
+          color: saving ? "var(--v2-ink-3)" : "var(--v2-glass-primary-ink, var(--v2-ink-on-accent))",
+          boxShadow: saving ? "none" : "var(--v2-glass-success-shadow, none)",
           border: "none",
           cursor: saving ? "not-allowed" : "pointer",
           fontWeight: 700,

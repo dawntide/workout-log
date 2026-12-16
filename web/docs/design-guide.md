@@ -213,7 +213,7 @@ surface-container-highest → 최상위 강조 칩, inactive 탭
   - 배경 오브는 `oklch(from 테마색 고정명도 고정채도 h)`로 hue만 테마에서 받는다(`color-mix` 농도 방식은 테마별 대비 한계 차이가 커서 쓰지 않는다). 배경 위에 바로 놓인 글자는 `--v2-ink-3` 대신 `--v2-ink-2`를 쓴다(`.app-main`에서 변수 재정의).
   - 배경 오브 레이어는 상단 안전영역 아래부터 그리고, 위 끝은 `안전영역 + 96px`만큼 바탕색 그라데이션으로 덮는다(`top: env(safe-area-inset-top)`, 배경 첫 겹). iOS 홈 화면 앱(`statusBarStyle: "default"`)에선 `env(safe-area-inset-top)`이 0이라 길이를 env()만으로 잡으면 효과가 없다. 상태바 영역까지 덮는 fixed 레이어는 iOS 상태바에 단색 띠를 만든다([Safari 상태바 메모](safari-status-bar-guide.md)).
   - 가드: `test:a11y:contrast`가 `layout.css` 값을 읽어 14개 테마에서 유리 카드·카드 안 컨트롤(입력 칸·눌린 보조 버튼)·배경 위 글자 4.5:1을 검사한다. 근거: `docs/decisions.md` 2026-12-15 전면 글래스.
-- **Gradient CTA**: 주요 액션 버튼(`V2PrimaryBtn`)은 `var(--v2-accent) → var(--v2-accent-2)`, 135° 선형 그라디언트.
+- **틴트 유리 CTA**(2026-12-16): 유리 화면의 주 버튼(`V2PrimaryBtn`, 세션 카드 버튼, 독의 재생 버튼 활성, 위험·기록 저장 버튼)은 의미색을 `--v2-glass-primary-tint`(기본 24%, 테마별 12~24%)만 깐 반투명 + `blur(20px) saturate(160%)` + 위쪽 반사광 + 의미색 48% 안쪽 테두리 + 의미색 그림자를 쓰고, 글자는 `--v2-ink`다(`--v2-glass-primary`·`-danger`·`-success`). 흰 글자는 의미색이 90% 넘게 깔려야 4.5:1을 넘어 사실상 불투명이라 쓰지 않는다. 변수가 없는 바텀 시트·로그인·온보딩 같은 오브 없는 화면과 투명도 줄이기에서는 예전 불투명 배경(`accent → accent-2` 135° 그라디언트, 흰 글자)을 쓴다. 선택 상태(달력 선택일·필터 칩 선택·플레이트 선택), 토글 켜짐 트랙, 진행 막대·주간 점은 상태·데이터 표시라 불투명 의미색을 유지한다. 가드: `test:a11y:contrast`가 카드·오브·바탕색 위 세 의미색 틴트에서 `--v2-ink` 4.5:1을 검사한다.
 
 ### 1-7. 시맨틱 색상 (도메인 전용)
 

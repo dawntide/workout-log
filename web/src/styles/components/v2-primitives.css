@@ -400,8 +400,10 @@
 }
 
 .v2-action-dock__item[data-primary][data-active] .v2-action-dock__icon-box {
-  color: var(--v2-ink-on-accent);
-  background: var(--v2-accent);
+  /* 유리 화면에서는 주 버튼과 같은 틴트 유리(layout.css), 그 밖에서는 불투명 강조색. */
+  color: var(--v2-glass-primary-ink, var(--v2-ink-on-accent));
+  background: var(--v2-glass-primary, var(--v2-accent));
+  box-shadow: var(--v2-glass-primary-shadow, none);
 }
 
 .v2-action-dock__label {
