@@ -18,7 +18,6 @@
 - `html`, `body` 배경색
 - 서버 첫 렌더 테마와 클라이언트에서 다시 적용되는 테마가 다르면 Safari가 상단 tint를 다시 샘플링할 수 있음
 - 현재는 [`app/layout.tsx`](../src/app/layout.tsx)에서 early theme bootstrap 스크립트로 첫 페인트 전에 테마를 맞춤
-- iOS 26 이후 홈 화면 앱은 theme-color 대신 상단 고정 요소의 배경색, 없으면 `body` 배경색으로 상태바 뒤를 칠하는 것으로 알려져 있다(2026-12 실기기 미확인). 다크 바탕색이 거의 검정이라 유리 화면 위쪽에 검은 띠가 보여, 유리 화면(`.app-shell > .v2-action-dock`이 있는 화면)에서만 `body` 배경을 바탕색 70% + 맨 위 오브 색 30%로 둔다([`styles/layout.css`](../src/styles/layout.css) "상태바 뒤 바탕"). 테마 스크립트의 인라인 배경을 이기려고 `!important`를 쓴다. 투명도 줄이기에서는 바탕색으로 돌아간다.
 
 3. 전역 스크롤 락
 - `html/body/app-shell`에 `overflow: hidden`, `position: fixed`, `touch-action: none` 등을 걸면 상단 상태바 tint가 다시 생길 수 있음
@@ -66,6 +65,12 @@
 - 인디케이터는 상단 `fixed`가 아니라 `.app-shell` 기준 `absolute`로 렌더
 - 당김 transform은 safe-area를 포함한 `.app-main`이 아니라 `.app-shell__content`에만 적용
 - 임계값 직전 취소 후에도 상태바가 solid tint로 다시 샘플링되지 않도록 상단 레이어를 유지
+
+5. 글래스 배경 오브 safe-area 분리 (2026-12-16)
+- [`styles/layout.css`](../src/styles/layout.css)의 `.app-shell:has(> .v2-action-dock)::before`
+- 오브 레이어는 `fixed`지만 `inset: env(safe-area-inset-top, 0px) 0 0 0`으로 상태바 영역을 비운다
+- #797에서 `inset: 0`으로 넣자 iOS 홈 화면 앱 상태바에 단색 띠가 다시 생겼다. body 배경색을 오브 색으로 바꾸는 시도(#803)는 띠 색만 바꿨고 되돌렸다
+- 가드: [`scripts/status-bar-fixed-layer-guard.test.mjs`](../scripts/status-bar-fixed-layer-guard.test.mjs)가 `src/styles`의 CSS에서 상단 가장자리가 0인 `position: fixed` 규칙을 막는다(`test:unit`). TSX 인라인 스타일은 검사하지 않는다
 
 ## 수정할 때 체크리스트
 
