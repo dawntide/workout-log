@@ -386,7 +386,7 @@
   }
 }
 
-@media (prefers-reduced-transparency: reduce) {
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .app-sticky-action.workout-session-active {
     background: var(--v2-paper);
     -webkit-backdrop-filter: none;

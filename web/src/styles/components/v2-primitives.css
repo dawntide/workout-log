@@ -411,16 +411,13 @@
   font-variation-settings: 'FILL' 1, 'wght' 600;
 }
 
+/*
+ * 기록 탭은 아이콘만 강조색으로 칠한다. 색을 입힌 바탕은 화면의 주 버튼 하나에만 쓴다
+ * (Apple HIG Liquid Glass color: 탭 바는 선택 항목의 기호에 색, 여러 컨트롤 바탕에 색 금지).
+ * 선택 상태는 다른 탭과 같은 선택 알약(.v2-action-dock__selection)이 보여 준다.
+ */
 .v2-action-dock__item[data-primary] .v2-action-dock__icon-box {
   color: var(--v2-accent-ink);
-  background: var(--v2-accent-weak);
-}
-
-.v2-action-dock__item[data-primary][data-active] .v2-action-dock__icon-box {
-  /* 유리 화면에서는 주 버튼과 같은 틴트 유리(layout.css), 그 밖에서는 불투명 강조색. */
-  color: var(--v2-glass-primary-ink, var(--v2-ink-on-accent));
-  background: var(--v2-glass-primary, var(--v2-accent));
-  box-shadow: var(--v2-glass-primary-shadow, none);
 }
 
 .v2-action-dock__label {
@@ -502,7 +499,7 @@
   backdrop-filter: blur(18px) saturate(160%);
 }
 
-@media (prefers-reduced-transparency: reduce) {
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .app-shell:has(> .v2-action-dock) .app-main :is(.v2-card--glass, .calendar-month-card) {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;

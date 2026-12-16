@@ -8,6 +8,9 @@ import { V2Icon } from "@/components/v2/primitives/v2-icon";
 import { BottomSheetActionHeader, type BottomSheetPrimaryAction } from "./bottom-sheet-action-header";
 
 const SHEET_STACK_EVENT = "mobile-bottom-sheet-stack-change";
+// 패널이 시트 틀 높이의 이 비율 이상이면 '큰 시트'로 보고 막을 불투명하게 한다.
+// Apple HIG: 반쯤 열린 시트는 유리, 전체 높이로 펼친 시트는 더 불투명.
+const TALL_SHEET_RATIO = 0.75;
 const sheetStack: string[] = [];
 
 function writeSheetStack(stack: string[]) {
@@ -112,6 +115,8 @@ export function BottomSheet({
   const [present, setPresent] = useState(open);
   const [isTopSheet, setIsTopSheet] = useState(false);
   const [mounted, setMounted] = useState(false);
+  // 시트가 화면 대부분을 덮으면 true. CSS가 막을 불투명하게 바꾼다(bottom-sheet.css data-tall).
+  const [isTall, setIsTall] = useState(false);
   const sheetRef = useRef<HTMLDivElement | null>(null);
   const panelRef = useRef<HTMLElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
@@ -306,6 +311,25 @@ export function BottomSheet({
       onClose();
     }, closeAnimationMs);
   }, [isInteractiveSheet, onClose, closeAnimationMs]);
+
+  // 큰 시트 불투명 전환: 패널 높이가 시트 틀(화면에서 상단 안전영역을 뺀 칸)의 일정 비율을 넘으면
+  // data-tall을 단다. 내용이 늘거나 화면이 돌아가도 다시 잰다. 드래그는 transform이라 높이가 안 바뀐다.
+  useEffect(() => {
+    if (!present) return;
+    const panel = panelRef.current;
+    const frame = panel?.parentElement;
+    if (!panel || !frame || typeof ResizeObserver === "undefined") return;
+
+    const measure = () => {
+      const frameHeight = frame.clientHeight;
+      setIsTall(frameHeight > 0 && panel.offsetHeight >= frameHeight * TALL_SHEET_RATIO);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(panel);
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, [present]);
 
   useEffect(() => {
     if (!isInteractiveSheet) return;
@@ -530,6 +554,7 @@ export function BottomSheet({
           tabIndex={-1}
           className={panelClasses}
           style={panelStyle}
+          data-tall={isTall ? "" : undefined}
         >
           <div
             className={`mobile-bottom-sheet-drag-handle${
