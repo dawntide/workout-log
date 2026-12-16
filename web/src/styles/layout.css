@@ -149,10 +149,11 @@
   /*
    * 위 끝을 안전영역 높이의 2배만큼 투명에서 서서히 드러낸다. 상태바는 body 바탕색이라
    * 오브가 경계에서 바로 시작하면 잘린 선이 보인다. 안전영역이 없는 기기는 페이드 길이가 0이다.
+   * env()를 사용자 정의 속성(var)에 담지 않고 직접 쓴다. 한 단계라도 해석에 실패하면
+   * 선언 전체가 무효가 되어 마스크 없이 그려진다.
    */
-  --v2-orb-top-fade: calc(env(safe-area-inset-top, 0px) * 2);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0px, black var(--v2-orb-top-fade));
-  mask-image: linear-gradient(to bottom, transparent 0px, black var(--v2-orb-top-fade));
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0px, black calc(env(safe-area-inset-top, 0px) * 2));
+  mask-image: linear-gradient(to bottom, transparent 0px, black calc(env(safe-area-inset-top, 0px) * 2));
   /* 경계가 보여야 유리 안에서 흐려지는 차이가 드러난다. */
   background:
     radial-gradient(circle at 8% 20%, var(--v2-orb-a) 0 120px, transparent 190px),
