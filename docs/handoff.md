@@ -1,5 +1,5 @@
 # 인계 문서 (덮어쓰기)
-- 갱신: 2026-12-16 14:40 / 브랜치: claude/status-bar-orb-safe-area-179739901214720 / 기준: 6760b302(#803) / 작성 도구: Claude Code
+- 갱신: 2026-12-16 14:45 / 브랜치: claude/status-bar-orb-fade-1797399558 / 기준: 1e2d10db(#804) / 작성 도구: Claude Code
 
 작업을 마치거나 중단할 때 이 문서를 **덮어써서** 갱신한다. 이력은 `docs/decisions.md`와 git에 있다. "현재 상태"는 2026-12-15에 운영 DB(Dev 계정, 읽기 전용)로 다시 확인했다(마지막 세션 12/14, rev 69). "다음 할 일 / 열린 항목"은 2026-11-03 메모리 이전분이라 검증하지 않은 항목이 섞여 있다.
 
@@ -15,7 +15,7 @@
 ## 진행 중
 
 - **카드 안 컨트롤 유리화(12/16, #803 병합·운영 배포)**: 입력 칸·셀렉트·검색·세그먼트·토글 트랙·카드 안 보조 버튼·기록 화면 칩·대기 세트 줄이 `--v2-glass-field`·`-field-focus`·`-field-shadow`·`-track`·글자색 기반 `--v2-glass-btn`을 쓴다. `test:a11y:contrast`가 농도를 읽어 14테마 4.5:1 검사. [미확인] 화면 캡처·E2E 로컬 실행(Playwright 브라우저 다운로드 차단), CI E2E는 통과.
-- **iOS 홈 화면 앱 상태바 단색 띠(12/16, 글래스 작업 회귀)**: #797의 배경 오브 `.app-shell::before { position: fixed; inset: 0 }`가 상태바 영역까지 덮어 `safari-status-bar-guide.md`의 금지 패턴이 다시 들어온 것으로 봤다(추정). 오브를 `inset: env(safe-area-inset-top, 0px) 0 0 0`으로 바꾸고, #803의 body 배경 변경(효과 없었음)을 되돌리고, `scripts/status-bar-fixed-layer-guard.test.mjs`를 추가했다. **[미확인] 실기기에서 띠가 사라졌는지** — 남으면 다른 원인(카드 `backdrop-filter`가 상태바 아래로 스크롤되는 경우 등)을 실기기 화면으로 좁힌다. 메타 변경 없음, 앱 재설치 불필요(추정).
+- **iOS 홈 화면 앱 상태바 단색 띠(12/16, 글래스 작업 회귀)**: #797의 배경 오브 `.app-shell::before { position: fixed; inset: 0 }`가 상태바 영역까지 덮어 `safari-status-bar-guide.md`의 금지 패턴이 다시 들어온 것으로 봤다(추정). #804에서 오브를 `inset: env(safe-area-inset-top, 0px) 0 0 0`으로 바꾸고, #803의 body 배경 변경을 되돌리고, `scripts/status-bar-fixed-layer-guard.test.mjs`를 추가했다. 실기기에서 상태바는 body 바탕색으로 돌아왔지만 오브가 안전영역 경계에서 잘린 선으로 보여, 위 끝에 안전영역 2배 길이의 `mask-image` 페이드를 넣었다(12/16). **[미확인] 페이드 후 실기기 화면.** 메타 변경 없음, 앱 재설치 불필요(추정).
 
 - **라이트 A안 구현·Codex 독립 검증 통과**(12/16, 기준 `3572b758`). `web/src/styles/layout.css`에서 라이트 기본 `--v2-glass-alpha` 62%→48%·`--v2-glass-sheen` 0.4→0.2 및 테마별 불투명도(`solarized-light` 58%·`kanagawa-lotus` 54%·`catppuccin-latte` 69%·`github-light` 82%, `paper`/`tokyo-night-day`/`gruvbox-light` 기본 48%)를 적용하고 내부 타일 72%·다크·`--v2-glass-shine`·투명도 줄이기를 유지했다.
   - agy 통과: `a11y-contrast-check`(14테마 AA 통과, 계산상 카드 최저 대비 Paper 4.82:1 / GitHub Light 4.56:1, 보조 버튼 기본·hover·active 최저 5.22:1), `design-lint`, `eslint`, `tsc --noEmit`, `run-unit-tests`(45 + 255), `DB_MIGRATE_ENABLED=0` `next build --turbopack`(54/54), Chrome 읽기 전용 E2E 130건(`glass-ui-layout`, `design-harmonization`, `a11y-runtime`, `color-themes`), Chrome 390×844·1440×960 전후 캡처(Paper 홈·운동 관리·통계), 라이트 6종·Obsidian·`prefers-reduced-transparency: reduce` 회귀 확인. 12/16 배포 승인. PR 검사 후 운영 배포와 적용 CSS를 확인한다.

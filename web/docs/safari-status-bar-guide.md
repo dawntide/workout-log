@@ -69,6 +69,7 @@
 5. 글래스 배경 오브 safe-area 분리 (2026-12-16)
 - [`styles/layout.css`](../src/styles/layout.css)의 `.app-shell:has(> .v2-action-dock)::before`
 - 오브 레이어는 `fixed`지만 `inset: env(safe-area-inset-top, 0px) 0 0 0`으로 상태바 영역을 비운다
+- 위 끝은 `mask-image`로 안전영역 높이의 2배만큼 투명에서 서서히 드러낸다. 상태바는 body 바탕색이라 오브가 경계에서 바로 시작하면 잘린 선이 보였다(#804 실기기). 페이드는 레이어 안쪽 일이라 상태바 영역을 덮지 않는다
 - #797에서 `inset: 0`으로 넣자 iOS 홈 화면 앱 상태바에 단색 띠가 다시 생겼다. body 배경색을 오브 색으로 바꾸는 시도(#803)는 띠 색만 바꿨고 되돌렸다
 - 가드: [`scripts/status-bar-fixed-layer-guard.test.mjs`](../scripts/status-bar-fixed-layer-guard.test.mjs)가 `src/styles`의 CSS에서 상단 가장자리가 0인 `position: fixed` 규칙을 막는다(`test:unit`). TSX 인라인 스타일은 검사하지 않는다
 

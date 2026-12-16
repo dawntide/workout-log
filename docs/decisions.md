@@ -231,3 +231,10 @@ Paper의 흰색 불투명도 48%, 면 반사광 최대 20%, 블러 22px를 선�
 재발 방지: `web/scripts/status-bar-fixed-layer-guard.test.mjs`(`test:unit`)가 `src/styles` CSS의 상단 0 fixed 규칙을 막는다. TSX 인라인 스타일(인증·온보딩 화면의 `inset: 0` 오버레이)은 범위 밖으로 남겼다.
 대안과 버린 이유: ① 오브를 `position: absolute`로 바꿔 스크롤과 함께 움직이게 하기(오브가 스크롤에 따라 사라져 유리 효과가 줄고, 스플래시·바텀시트와 같은 안전영역 분리 방식이 이미 검증돼 있음), ② body 배경색 조정(#803, 효과 없음).
 
+### 2026-12-16 배경 오브 위 끝 페이드
+
+**(2026-12-16) #804 후 실기기 화면: 상태바는 body 바탕색(거의 검정)으로 돌아왔지만, 오브가 안전영역 경계에서 잘린 듯 시작해 선이 또렷했다. 사용자가 "페이드 넣고 병합해"로 승인.**
+결정: `.app-shell:has(> .v2-action-dock)::before`에 `mask-image: linear-gradient(to bottom, transparent 0px, black calc(env(safe-area-inset-top) * 2))`(+ `-webkit-` 접두)를 넣는다.
+이유: 레이어 위치(안전영역 아래)는 그대로라 상태바 규칙과 `status-bar-fixed-layer-guard`를 지킨다. 페이드 길이를 안전영역에 비례시켜 안전영역이 없는 기기·데스크톱은 길이 0으로 변화가 없다. 투명도 줄이기에서는 오브 자체가 `content: none`이라 영향 없다.
+대안과 버린 이유: ① 고정 길이 페이드(데스크톱 상단 오브까지 흐려짐), ② body 배경을 오브 색으로(#803에서 효과 없음), ③ 오브를 상태바까지 다시 덮기(띠 회귀).
+
