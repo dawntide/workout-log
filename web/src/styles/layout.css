@@ -34,6 +34,11 @@
   --v2-glass-sheet: color-mix(in srgb, var(--v2-glass-veil) var(--v2-glass-sheet-alpha), transparent);
   /* 틴트 유리 버튼의 의미색 농도. 테마별 값은 아래 덮어쓰기에 있고 test:a11y:contrast가 읽는다. */
   --v2-glass-primary-tint: 24%;
+  /*
+   * 틴트 유리 버튼 1px 안쪽 테두리의 의미색 농도. 라이트 바탕에선 48%면 옅은 틴트 위에 진한
+   * 선이 따로 떠 외곽선처럼 보여(운영 화면 확대 확인) 낮추고, 다크는 테두리가 있어야 버튼 윤곽이 서서 48%.
+   */
+  --v2-glass-primary-ring: 20%;
 }
 
 :root:is(
@@ -55,6 +60,7 @@
   --v2-glass-edge: rgba(255, 255, 255, 0.10);
   --v2-glass-dock: color-mix(in srgb, var(--v2-paper) 76%, transparent);
   --v2-glass-sheet-alpha: 80%;
+  --v2-glass-primary-ring: 48%;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -68,6 +74,7 @@
     --v2-glass-edge: rgba(255, 255, 255, 0.10);
     --v2-glass-dock: color-mix(in srgb, var(--v2-paper) 76%, transparent);
     --v2-glass-sheet-alpha: 80%;
+    --v2-glass-primary-ring: 48%;
   }
 }
 
@@ -114,7 +121,7 @@ body:has(.app-shell > .v2-action-dock) > .mobile-bottom-sheet {
   --v2-glass-track: color-mix(in srgb, var(--v2-ink) 22%, transparent);
   /*
    * 틴트 유리 버튼: 주 버튼(V2PrimaryBtn)·위험 버튼·기록 저장 버튼. 의미색을 옅게 깔고 블러,
-   * 위쪽 반사광, 의미색 테두리와 그림자로 다른 컨트롤보다 눈에 띄게 한다. 흰 글자는 의미색이
+   * 위쪽 반사광, 의미색 테두리(농도는 --v2-glass-primary-ring)와 그림자로 다른 컨트롤보다 눈에 띄게 한다. 흰 글자는 의미색이
    * 90% 넘게 깔려야 4.5:1을 넘어 사실상 불투명이 되므로 글자는 본문색(--v2-ink)을 쓴다.
    * 이 변수가 없는 곳(로그인 같은 오브 없는 화면과 그 위 바텀 시트·투명도 줄이기)은 컴포넌트의
    * 불투명 fallback을 쓴다.
@@ -124,21 +131,21 @@ body:has(.app-shell > .v2-action-dock) > .mobile-bottom-sheet {
     color-mix(in srgb, var(--v2-accent) var(--v2-glass-primary-tint), transparent);
   --v2-glass-primary-shadow:
     inset 0 1px 0 var(--v2-glass-shine),
-    inset 0 0 0 1px color-mix(in srgb, var(--v2-accent) 48%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--v2-accent) var(--v2-glass-primary-ring), transparent),
     0 6px 18px color-mix(in srgb, var(--v2-accent) 24%, transparent);
   --v2-glass-danger:
     linear-gradient(180deg, var(--v2-glass-sheen), transparent 56%),
     color-mix(in srgb, var(--v2-c-danger) var(--v2-glass-primary-tint), transparent);
   --v2-glass-danger-shadow:
     inset 0 1px 0 var(--v2-glass-shine),
-    inset 0 0 0 1px color-mix(in srgb, var(--v2-c-danger) 48%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--v2-c-danger) var(--v2-glass-primary-ring), transparent),
     0 6px 18px color-mix(in srgb, var(--v2-c-danger) 24%, transparent);
   --v2-glass-success:
     linear-gradient(180deg, var(--v2-glass-sheen), transparent 56%),
     color-mix(in srgb, var(--v2-c-success) var(--v2-glass-primary-tint), transparent);
   --v2-glass-success-shadow:
     inset 0 1px 0 var(--v2-glass-shine),
-    inset 0 0 0 1px color-mix(in srgb, var(--v2-c-success) 48%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--v2-c-success) var(--v2-glass-primary-ring), transparent),
     0 6px 18px color-mix(in srgb, var(--v2-c-success) 24%, transparent);
   --v2-glass-primary-ink: var(--v2-ink);
   --v2-glass-primary-blur: blur(20px) saturate(160%);
