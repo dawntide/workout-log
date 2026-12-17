@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { homeSetCountLabel, isHomeWorkoutComplete } from "./home-status";
+import { homeCardExercises, homeSetCountLabel, isHomeWorkoutComplete } from "./home-status";
 
 test("saved REF5 workout is complete when no preview set count exists", () => {
   assert.equal(
@@ -62,4 +62,30 @@ test("플랜이 없거나 셀 세트가 없으면 표기 없음", () => {
     homeSetCountLabel({ hasPlan: true, completedSets: 0, loggedExercises: [], totalPlannedSets: 0 }, false, "ko"),
     null,
   );
+});
+
+test("오늘 기록이 있으면 다음 세션 처방이 아니라 오늘 한 운동을 보여준다", () => {
+  const items = homeCardExercises({
+    loggedExercises: [
+      { name: "High-Bar Back Squat", bestSet: "52.5 kg × 5" },
+      { name: "Overhead Press", bestSet: "50 kg × 5" },
+    ],
+    plannedExercises: [
+      { name: "Bench Press", exerciseId: null, role: "MAIN", totalSets: 3, summary: "3 × 5 @ 52.5kg" },
+    ],
+  });
+  assert.deepEqual(items, [
+    { name: "High-Bar Back Squat", summary: "52.5 kg × 5" },
+    { name: "Overhead Press", summary: "50 kg × 5" },
+  ]);
+});
+
+test("오늘 기록이 없으면 처방 목록(역할 포함)", () => {
+  const items = homeCardExercises({
+    loggedExercises: [],
+    plannedExercises: [
+      { name: "Bench Press", exerciseId: null, role: "MAIN", totalSets: 3, summary: "3 × 5 @ 52.5kg" },
+    ],
+  });
+  assert.deepEqual(items, [{ name: "Bench Press", role: "MAIN", summary: "3 × 5 @ 52.5kg", totalSets: 3 }]);
 });

@@ -21,7 +21,7 @@ import type {
   HomeTodaySummary,
   HomeWeeklySummary,
 } from "@/lib/home/home-data-source";
-import { homeSetCountLabel, isHomeWorkoutComplete } from "./home-status";
+import { homeCardExercises, homeSetCountLabel, isHomeWorkoutComplete } from "./home-status";
 import {
   V2Card,
   V2Chip,
@@ -85,6 +85,7 @@ function TodayDeck({
   const greetingName = copy.home.welcome?.active ?? "";
   void greetingName;
   const setCountLabel = homeSetCountLabel({ ...today, hasPlan }, isComplete, locale === "ko" ? "ko" : "en");
+  const cardExercises = homeCardExercises(today);
 
   const ctaLabel = isComplete
     ? copy.home.protocol.logMore
@@ -194,11 +195,11 @@ function TodayDeck({
           </div>
 
           {/* 운동 목록 */}
-          {hasPlan && today.plannedExercises.length > 0 && (
+          {hasPlan && cardExercises.length > 0 && (
             <div
               style={{ background: "var(--v2-glass-field, var(--v2-paper-2))", padding: "var(--v2-s-4) var(--v2-s-5)" }}
             >
-              {today.plannedExercises.map((ex, i, arr) => (
+              {cardExercises.map((ex, i, arr) => (
                 <Fragment key={`${ex.name}-${i}`}>
                   <div
                     style={{
@@ -243,7 +244,7 @@ function TodayDeck({
                         className="v2-mono-label"
                         style={{ color: "var(--v2-ink-3)", marginTop: 2 }}
                       >
-                        {ex.summary || `${ex.totalSets} ${locale === "ko" ? "세트" : "sets"}`}
+                        {ex.summary || `${ex.totalSets ?? 0} ${locale === "ko" ? "세트" : "sets"}`}
                       </div>
                     </div>
                     {ex.role === "MAIN" && (

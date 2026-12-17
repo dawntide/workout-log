@@ -38,3 +38,33 @@ export function homeSetCountLabel(
   }
   return null;
 }
+
+export type HomeCardExercise = {
+  name: string;
+  summary: string;
+  /** 처방 목록에서만 온다. 기록 목록은 역할이 없어 "메인" 표시를 하지 않는다. */
+  role?: string;
+  /** 처방 목록에서만 온다. summary가 비었을 때 세트 수로 대신 쓴다. */
+  totalSets?: number;
+};
+
+/**
+ * 오늘 카드의 운동 목록.
+ *
+ * 저장 후 처방(`plannedExercises`)은 이미 다음 세션의 것이다(위 `homeSetCountLabel`과 같은 이유).
+ * 그래서 오늘 기록이 있으면 오늘 한 운동(종목·최고 세트)을 보여주고, 기록이 없을 때만 처방을 쓴다.
+ * 2026-03-29 디자인 개편(c563e032)에서 이 분기가 빠져 저장 뒤 다음 세션 목록이 나왔다.
+ */
+export function homeCardExercises(
+  today: Pick<HomeTodaySummary, "loggedExercises" | "plannedExercises">,
+): HomeCardExercise[] {
+  if (today.loggedExercises.length > 0) {
+    return today.loggedExercises.map((ex) => ({ name: ex.name, summary: ex.bestSet }));
+  }
+  return today.plannedExercises.map((ex) => ({
+    name: ex.name,
+    role: ex.role,
+    summary: ex.summary,
+    totalSets: ex.totalSets,
+  }));
+}
