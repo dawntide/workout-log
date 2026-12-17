@@ -50,7 +50,8 @@ export function addDaysToDateKey(dateKey: string, delta: number): string | null 
 }
 
 /**
- * 시작된 REF5 세션의 이름("하드 스쿼트 · 벤치 집중"). 시작 때 동결된 스냅샷의 결정에서 읽는다.
+ * REF5 세션의 이름("하드 스쿼트 · 벤치 집중"). 기록 화면은 시작 때 동결된 스냅샷의 결정, 홈은
+ * 미리보기 결정에서 읽는다.
  * `focus`는 마이크로 세션에서도 **다음 집중 차례**를 담으므로 세션형을 먼저 본다.
  */
 export function deriveRef5SessionTitle(
