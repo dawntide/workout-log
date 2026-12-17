@@ -1,5 +1,5 @@
 # 인계 문서 (덮어쓰기)
-- 갱신: 2026-12-17 11:35 KST / 브랜치: claude/home-card-logged-exercises-1797474241 / 기준: d060099e(#818) / 작성 도구: Claude Code
+- 갱신: 2026-12-17 17:49 KST / 브랜치: fix/font-weight-inheritance / 기준: c0f49293(#819) / 작성 도구: Claude Code
 
 작업을 마치거나 중단할 때 이 문서를 **덮어써서** 갱신한다. 이력은 `docs/decisions.md`와 git에 있다. "현재 상태"는 2026-12-15에 운영 DB(Dev 계정, 읽기 전용)로 다시 확인했다(마지막 세션 12/14, rev 69). "다음 할 일 / 열린 항목"은 2026-11-03 메모리 이전분이라 검증하지 않은 항목이 섞여 있다.
 
@@ -14,7 +14,10 @@
 
 ## 진행 중
 
-- **홈 카드 저장 후 목록(12/17, draft PR, 병합 승인 대기)**: 저장 뒤 홈 "오늘의 운동 요약"이 "7세트 완료"인데 목록은 다음 세션(스쿼트·벤치·로우)이었다. 원인(코드·git으로 확인): 홈 처방 스냅샷은 진행 상태가 넘어간 다음 세션 것이고, 예전 홈은 오늘 기록이 있으면 `today.loggedExercises`(종목·최고 세트)를 보였는데 2026-03-29 디자인 개편(c563e032)에서 그 분기가 빠졌다. `homeCardExercises`(home-status.ts)로 되살렸다: 기록이 있으면 기록 목록(메인 표시 없음), 없으면 처방. 통과: web typecheck·lint·lint:design·test:unit(47+266), `next build --turbopack`(더미 DB). [미확인] 운영 화면(병합·배포 후 테스트 계정 12/17 기록으로 확인 예정).
+- **글자 굵기 무시 수정(12/17, draft PR, 병합 승인 대기)**: `web/src/styles/base.css`의 `font-variation-settings: "wght" 400`이 상속돼 `font-weight`를 덮었다(2026-04-02 `960a6749`부터). 8개 화면 390px에서 500 이상으로 지정한 글자 423개 중 357개가 400으로 그려졌고, 그 줄과 `--fvs-normal` 토큰을 지워 0개가 됐다. 8개 화면(라이트·다크 390px, 라이트 320·1280px)에서 넘침·새 잘림·아이콘 굵기 변화 없음, 320px에서 긴 프로그램명 5개만 한 줄 늘었다. 통과: lint·lint:design·typecheck·대비·유닛(47+266)·E2E 81건(`glass-ui-layout`·`design-harmonization`, 로컬 dev 서버, 설치된 Chrome). [미확인] iOS 실기기, prod 빌드(CI에서 확인), 세트 기록이 있는 화면.
+  - 디자인 작업 회고에서 남은 제안(사용자 결정 전): 홈·운동 기록을 기준 화면으로 확정한 뒤 나머지에 일괄 적용, 기준 화면과 나란히 놓은 캡처를 배포 조건으로 두기, 화면마다 다른 제목 위치·검색창 모양 통일.
+
+- **홈 카드 저장 후 목록(12/17, #819 병합)**: 저장 뒤 홈 "오늘의 운동 요약"이 "7세트 완료"인데 목록은 다음 세션(스쿼트·벤치·로우)이었다. 원인(코드·git으로 확인): 홈 처방 스냅샷은 진행 상태가 넘어간 다음 세션 것이고, 예전 홈은 오늘 기록이 있으면 `today.loggedExercises`(종목·최고 세트)를 보였는데 2026-03-29 디자인 개편(c563e032)에서 그 분기가 빠졌다. `homeCardExercises`(home-status.ts)로 되살렸다: 기록이 있으면 기록 목록(메인 표시 없음), 없으면 처방. 통과: web typecheck·lint·lint:design·test:unit(47+266), `next build --turbopack`(더미 DB). [미확인] 운영 화면(병합·배포 후 테스트 계정 12/17 기록으로 확인 예정).
 - **운영 검수 버그 5건 + 라이트 시트 입력칸(12/17, #817·#818 병합, 운영 배포 vd060099)**: 운영(#816)을 테스트 계정(Greyskull LP, 12/16 운동 1회)으로 검수해 찾은 것. 고친 것과 원인(코드로 확인):
   1. PULL 종목 오표시: 판정 문구·사이클 개요 칩·플랜 상세가 PULL을 프로그램과 상관없이 "풀업"(플랜 상세는 맨몸 취급 "(체중)")으로 썼다. Greyskull·PPL의 PULL은 바벨 로우다. 판정 문구는 이벤트에 실린 실제 종목명(`decision.target`), 사이클 개요는 미리보기 세션의 PULL 종목(한 가지일 때), 플랜 상세는 progression-state의 새 additive 필드 `targetExerciseNames`(정의에서 읽음, `progression/target-exercise-names.ts`)를 쓴다. 종목을 모르면 예전 라벨 그대로.
   2. 통계 주간 볼륨 "최근 4주 0kg, -100%": 시리즈에는 기록이 있는 주만 오는데 행 개수로 반을 갈라 이번 주가 "전반"으로 갔다. 달력 주(UTC 월요일 기준)로 가른다(`weekly-volume-split.ts`).
@@ -38,7 +41,7 @@
 - **iOS 홈 화면 앱 상태바 아래 오브 경계선(12/16, 글래스 작업 회귀)**: #797 배경 오브 뒤로 상태바 띠 바로 아래에서 파란 오브가 직선으로 시작한다. #804(오브 `inset: env(safe-area-inset-top)`, 가드 테스트), #805·#806(mask 페이드), #807(`--v2-bg`→투명 덧칠)은 모두 병합·배포됐지만 실기기 캡처의 오브 영역 픽셀이 #803 때부터 같다. **원인(픽셀 근거, 확인)**: `statusBarStyle: "default"` 홈 화면 앱은 상태바 칸을 iOS가 body 바탕색으로 칠하고, 웹 화면 안의 `env(safe-area-inset-top)`이 0이다. 그래서 env() 길이를 쓴 수정이 전부 길이 0이었다. 새 CSS는 기기에 도달했고(#803·#804 띠 색 변화), 운영 빌드 CSS에도 덧칠이 들어 있다. 다른 오브 요소는 없다. #808에서 덧칠 길이를 `env() + 96px`로 바꿨고, 실기기 캡처(다크·라이트)에서 경계선이 사라진 것을 확인했다(완료). 메타 변경 없음.
 
 - **라이트 A안 구현·Codex 독립 검증 통과**(12/16, 기준 `3572b758`). `web/src/styles/layout.css`에서 라이트 기본 `--v2-glass-alpha` 62%→48%·`--v2-glass-sheen` 0.4→0.2 및 테마별 불투명도(`solarized-light` 58%·`kanagawa-lotus` 54%·`catppuccin-latte` 69%·`github-light` 82%, `paper`/`tokyo-night-day`/`gruvbox-light` 기본 48%)를 적용하고 내부 타일 72%·다크·`--v2-glass-shine`·투명도 줄이기를 유지했다.
-  - agy 통과: `a11y-contrast-check`(14테마 AA 통과, 계산상 카드 최저 대비 Paper 4.82:1 / GitHub Light 4.56:1, 보조 버튼 기본·hover·active 최저 5.22:1), `design-lint`, `eslint`, `tsc --noEmit`, `run-unit-tests`(45 + 255), `DB_MIGRATE_ENABLED=0` `next build --turbopack`(54/54), Chrome 읽기 전용 E2E 130건(`glass-ui-layout`, `design-harmonization`, `a11y-runtime`, `color-themes`), Chrome 390×844·1440×960 전후 캡처(Paper 홈·운동 관리·통계), 라이트 6종·Obsidian·`prefers-reduced-transparency: reduce` 회귀 확인. 12/16 배포 승인. PR 검사 후 운영 배포와 적용 CSS를 확인한다.
+  - agy 통과: `a11y-contrast-check`(14테마 AA 통과, 계산상 카드 최저 대비 Paper 4.82:1 / GitHub Light 4.56:1, 보조 버튼 기본·hover·active 최저 5.22:1), `design-lint`, `eslint`, `tsc --noEmit`, `run-unit-tests`(45 + 255), `DB_MIGRATE_ENABLED=0` `next build --turbopack`(54/54), Chrome 읽기 전용 E2E 130건(`glass-ui-layout`, `design-harmonization`, `a11y-runtime`, `color-themes`), Chrome 390×844·1440×960 전후 캡처(Paper 홈·운동 관리·통계), 라이트 6종·Obsidian·`prefers-reduced-transparency: reduce` 회귀 확인. 12/16 #802 검사 10건 통과, 운영 배포 READY 및 deploy 성공. 운영 HTTP 200과 CSS 기본 48%·반사광 20% 확인.
   - Codex 확인 — diff·14테마 대비·디자인 린트 통과. Chrome Paper 홈·운동 관리·통계 390×844 및 1440×960 가로 넘침 없음. 라이트 7종·Obsidian 계산값, Paper 보조 버튼 3상태와 CDP 투명도 줄이기 확인. 통계는 로컬 0세션 상태였다.
   - [미확인] iOS Safari 실기기, OS 투명도 줄이기 실토글, 기록 중 저장 바, 전체 여정 E2E.
 
