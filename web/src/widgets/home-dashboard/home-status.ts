@@ -39,6 +39,17 @@ export function homeSetCountLabel(
   return null;
 }
 
+/**
+ * 처방 한 줄(`3 × 3 @ 100kg (+20)`, core `formatPlannedGroups`)을 세트×반복과 무게로 나눈다.
+ * 홈 카드가 무게를 오른쪽에 크게 보이기 위해 쓴다. 무게가 하나가 아닌 처방(`… (max 100kg)`)이나
+ * 기록 문구(`100kg × 3 × 3`)는 나누지 않고 통째로 둔다.
+ */
+export function splitPlannedSummary(summary: string): { scheme: string; weightKg: string | null } {
+  const match = /^(\d+ × \d+) @ ([\d.]+)kg(?: (\(.+\)))?$/.exec(summary);
+  if (!match) return { scheme: summary, weightKg: null };
+  return { scheme: match[3] ? `${match[1]} ${match[3]}` : match[1]!, weightKg: match[2]! };
+}
+
 export type HomeCardExercise = {
   name: string;
   summary: string;

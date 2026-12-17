@@ -21,10 +21,14 @@ import type {
   HomeTodaySummary,
   HomeWeeklySummary,
 } from "@/lib/home/home-data-source";
-import { homeCardExercises, homeSetCountLabel, isHomeWorkoutComplete } from "./home-status";
+import {
+  homeCardExercises,
+  homeSetCountLabel,
+  isHomeWorkoutComplete,
+  splitPlannedSummary,
+} from "./home-status";
 import {
   V2Card,
-  V2Chip,
   V2PrimaryBtn,
 } from "@/components/v2/primitives";
 import { useV2BottomDockTabs } from "@/components/v2/v2-bottom-dock-context";
@@ -82,8 +86,6 @@ function TodayDeck({
   hasPlan: boolean;
   ref5Status: HomeData["ref5Status"];
 }) {
-  const greetingName = copy.home.welcome?.active ?? "";
-  void greetingName;
   const setCountLabel = homeSetCountLabel({ ...today, hasPlan }, isComplete, locale === "ko" ? "ko" : "en");
   const cardExercises = homeCardExercises(today);
 
@@ -95,31 +97,10 @@ function TodayDeck({
         ? copy.home.protocol.start
         : copy.home.protocol.chooseProgram;
 
-  const completedDays = weekly.days.filter((d) => d.hasWorkout).length;
-
-  // 헤더: 카드/하단 스트릭과 겹치지 않도록 시간대 인사말 + 오늘 상태 한 줄로 구성한다.
-  const hour = new Date().getHours();
-  const greeting =
-    locale === "ko"
-      ? hour < 5
-        ? "늦은 밤이에요"
-        : hour < 12
-          ? "좋은 아침이에요"
-          : hour < 18
-            ? "좋은 오후예요"
-            : "좋은 저녁이에요"
-      : hour < 5
-        ? "Still up"
-        : hour < 12
-          ? "Good morning"
-          : hour < 18
-            ? "Good afternoon"
-            : "Good evening";
-
   const weekText =
     locale === "ko"
-      ? `이번 주 ${weekly.activeDays}일째`
-      : `${weekly.activeDays} day${weekly.activeDays === 1 ? "" : "s"} this week`;
+      ? `이번 주 ${weekly.activeDays}일 운동했어요`
+      : `${weekly.activeDays} day${weekly.activeDays === 1 ? "" : "s"} trained this week`;
 
   const statusLine = !hasPlan
     ? locale === "ko"
@@ -134,9 +115,7 @@ function TodayDeck({
           ? `운동 진행 중 · ${weekText}`
           : `Workout in progress · ${weekText}`
         : weekly.activeDays > 0
-          ? locale === "ko"
-            ? `오늘도 가볼까요 · ${weekText}`
-            : `Let's keep it going · ${weekText}`
+          ? weekText
           : locale === "ko"
             ? "오늘 첫 세트를 시작해보세요"
             : "Start your first set today";
@@ -147,7 +126,7 @@ function TodayDeck({
       <div style={{ padding: "0px 0px var(--v2-s-2)" }}>
         <p className="v2-eyebrow">{formatDateEyebrow(locale)}</p>
         <h1 className="v2-h1" style={{ marginTop: "var(--v2-s-1)" }}>
-          {greeting}
+          {locale === "ko" ? "오늘의 운동" : "Today's Workout"}
         </h1>
         <p
           className="v2-small"
@@ -160,105 +139,83 @@ function TodayDeck({
       {/* hero card — 오늘의 세션 */}
       <div style={{ padding: "var(--v2-s-4) 0px 0px" }}>
         <V2Card padding={0} radius="var(--v2-r-4)">
-          <div style={{ padding: "var(--v2-s-5) var(--v2-s-5) var(--v2-s-4)" }}>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "var(--v2-s-2)",
-                marginBottom: "var(--v2-s-3)",
-              }}
-            >
-              {today.programName ? (
-                <V2Chip tone="accent" icon="bolt">
-                  {today.programName}
-                </V2Chip>
-              ) : (
-                <V2Chip tone="neutral">
-                  {copy.home.protocol.noProgram}
-                </V2Chip>
-              )}
-              {setCountLabel && (
-                <span
-                  className="v2-mono-label"
-                  style={{ color: "var(--v2-ink-3)" }}
-                >
-                  {setCountLabel}
-                </span>
-              )}
-            </div>
-            <h2 className="v2-h2" style={{ margin: 0, letterSpacing: "-0.025em" }}>
-              {hasPlan
-                ? today.headline
-                : copy.home.protocol.selectProgram}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "baseline",
+              justifyContent: "space-between",
+              gap: "var(--v2-s-3)",
+              padding: "var(--v2-s-5) var(--v2-s-5) var(--v2-s-2)",
+            }}
+          >
+            <h2 className="v2-h2" style={{ margin: 0, minWidth: 0, overflowWrap: "anywhere" }}>
+              {hasPlan ? today.programName : copy.home.protocol.selectProgram}
             </h2>
+            {setCountLabel ? (
+              <span
+                className="v2-mono-label"
+                style={{ flexShrink: 0, color: "var(--v2-ink-3)" }}
+              >
+                {setCountLabel}
+              </span>
+            ) : null}
           </div>
 
           {/* 운동 목록 */}
           {hasPlan && cardExercises.length > 0 && (
-            <div
-              style={{ background: "var(--v2-glass-field, var(--v2-paper-2))", padding: "var(--v2-s-4) var(--v2-s-5)" }}
-            >
-              {cardExercises.map((ex, i, arr) => (
-                <Fragment key={`${ex.name}-${i}`}>
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "var(--v2-s-3)",
-                      padding: "var(--v2-s-3) 0px",
-                    }}
-                  >
+            <div style={{ padding: "0 var(--v2-s-5)" }}>
+              {cardExercises.map((ex, i, arr) => {
+                const { scheme, weightKg } = splitPlannedSummary(ex.summary);
+                const detail = [
+                  ex.role === "MAIN" ? (locale === "ko" ? "메인" : "MAIN") : null,
+                  scheme || `${ex.totalSets ?? 0} ${locale === "ko" ? "세트" : "sets"}`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ");
+                return (
+                  <Fragment key={`${ex.name}-${i}`}>
                     <div
-                      className="v2-mono-label"
                       style={{
-                        width: "var(--v2-s-7)",
-                        height: "var(--v2-s-7)",
-                        borderRadius: "var(--v2-r-1)",
-                        // 색을 입힌 바탕은 화면의 주 버튼 하나에만 쓴다(Apple HIG Liquid Glass color).
-                        // MAIN 종목 번호는 무색 바탕에 강조색 테두리와 본문색 글자로 구분한다.
-                        background: "var(--v2-glass-btn, var(--v2-paper-3))",
-                        boxShadow: ex.role === "MAIN" ? "inset 0 0 0 2px var(--v2-accent)" : undefined,
-                        color: ex.role === "MAIN" ? "var(--v2-ink)" : "var(--v2-ink-3)",
                         display: "flex",
                         alignItems: "center",
-                        justifyContent: "center",
-                        flexShrink: 0,
+                        gap: "var(--v2-s-3)",
+                        padding: "var(--v2-s-3) 0",
                       }}
                     >
-                      {i + 1}
-                    </div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div
-                        className="v2-body"
-                        style={{
-                          fontWeight: 700,
-                          whiteSpace: "nowrap",
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                        }}
-                      >
-                        {ex.name}
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div
+                          className="v2-body"
+                          style={{
+                            fontWeight: 700,
+                            whiteSpace: "nowrap",
+                            overflow: "hidden",
+                            textOverflow: "ellipsis",
+                          }}
+                        >
+                          {ex.name}
+                        </div>
+                        <div
+                          className="v2-mono-label"
+                          style={{ color: "var(--v2-ink-3)", marginTop: 2 }}
+                        >
+                          {detail}
+                        </div>
                       </div>
-                      <div
-                        className="v2-mono-label"
-                        style={{ color: "var(--v2-ink-3)", marginTop: 2 }}
-                      >
-                        {ex.summary || `${ex.totalSets ?? 0} ${locale === "ko" ? "세트" : "sets"}`}
-                      </div>
+                      {weightKg ? (
+                        <span style={{ flexShrink: 0, whiteSpace: "nowrap" }}>
+                          <span className="v2-num-md" style={{ fontSize: "var(--v2-t-h2)" }}>
+                            {weightKg}
+                          </span>{" "}
+                          <span className="v2-small" style={{ color: "var(--v2-ink-3)" }}>
+                            kg
+                          </span>
+                        </span>
+                      ) : null}
                     </div>
-                    {ex.role === "MAIN" && (
-                      <span
-                        className="v2-mono-label"
-                        style={{ color: "var(--v2-accent)" }}
-                      >
-                        {locale === "ko" ? "메인" : "MAIN"}
-                      </span>
-                    )}
-                  </div>
-                  {i < arr.length - 1 ? <V2Hairline /> : null}
-                </Fragment>
-              ))}
+                    {i < arr.length - 1 ? <V2Hairline /> : null}
+                  </Fragment>
+                );
+              })}
             </div>
           )}
 
@@ -285,114 +242,84 @@ function TodayDeck({
         </div>
       ) : null}
 
-      {/* 보조 카드: 스트릭 + 이번 주 */}
-      <div
-        style={{
-          padding: "var(--v2-s-4) 0px 0px",
-          display: "grid",
-          gridTemplateColumns: "1fr 1fr",
-          gap: "var(--v2-s-3)",
-        }}
-      >
-        <V2Card>
-          <div className="v2-label">
-            {locale === "ko" ? "스트릭" : "Streak"}
-          </div>
+      {/* 이번 주 — 요일별 운동 여부와 세션·세트 합계 */}
+      <div style={{ padding: "var(--v2-s-4) 0 0" }}>
+        <V2Card radius="var(--v2-r-4)">
           <div
             style={{
               display: "flex",
+              flexWrap: "wrap",
               alignItems: "baseline",
-              gap: "var(--v2-s-1)",
-              marginTop: "var(--v2-s-2)",
+              justifyContent: "space-between",
+              gap: "var(--v2-s-1) var(--v2-s-2)",
             }}
           >
-            <span className="v2-num-md" style={{ color: "var(--v2-c-pr)" }}>
-              {weekly.activeDays}
+            <h2 className="v2-h3" style={{ margin: 0 }}>
+              {locale === "ko" ? "이번 주" : "This week"}
+            </h2>
+            <span className="v2-mono-label" style={{ color: "var(--v2-ink-3)" }}>
+              {locale === "ko"
+                ? `${weekly.sessionCount}회 · ${weekly.completedSets}세트 완료`
+                : `${weekly.sessionCount} session${weekly.sessionCount === 1 ? "" : "s"} · ${weekly.completedSets} sets done`}
             </span>
-            <span className="v2-small" style={{ color: "var(--v2-ink-3)" }}>
-              {locale === "ko" ? "일" : "d"}
-            </span>
-          </div>
-          <div style={{ display: "flex", gap: "var(--v2-s-1)", marginTop: "var(--v2-s-3)" }}>
-            {weekly.days.map((d) => (
-              <div
-                key={d.key}
-                style={{
-                  flex: 1,
-                  height: "var(--v2-s-2)",
-                  borderRadius: "var(--v2-r-pill)",
-                  background: d.hasWorkout
-                    ? "var(--v2-c-pr)"
-                    : "var(--v2-glass-track, var(--v2-paper-3))",
-                  outline: d.isToday
-                    ? "2px solid var(--v2-accent)"
-                    : undefined,
-                  outlineOffset: 1,
-                }}
-              />
-            ))}
           </div>
           <div
-            className="v2-mono-label"
-            style={{ color: "var(--v2-ink-3)", marginTop: "var(--v2-s-2)" }}
-          >
-            {locale === "ko"
-              ? `이번 주 ${completedDays}/${weekly.days.length}`
-              : `This week ${completedDays}/${weekly.days.length}`}
-          </div>
-        </V2Card>
-
-        <V2Card>
-          <div className="v2-label">
-            {locale === "ko" ? "주간 세션" : "Sessions"}
-          </div>
-          <div
+            role="list"
             style={{
-              display: "flex",
-              alignItems: "baseline",
+              display: "grid",
+              gridTemplateColumns: "repeat(7, minmax(0, 1fr))",
               gap: "var(--v2-s-1)",
-              marginTop: "var(--v2-s-2)",
+              marginTop: "var(--v2-s-4)",
             }}
           >
-            <span
-              className="v2-num-md"
-              style={{ color: "var(--v2-c-progress)" }}
-            >
-              {weekly.sessionCount}
-            </span>
-            <span className="v2-small" style={{ color: "var(--v2-ink-3)" }}>
-              {locale === "ko" ? "회" : ""}
-            </span>
-          </div>
-          <div
-            style={{
-              display: "flex",
-              gap: "var(--v2-s-1)",
-              marginTop: "var(--v2-s-3)",
-            }}
-          >
-            {Array.from({ length: 5 }).map((_, i) => (
+            {weekly.days.map((day) => (
               <div
-                key={i}
-                style={{
-                  flex: 1,
-                  height: "var(--v2-s-2)",
-                  borderRadius: "var(--v2-r-pill)",
-                  background:
-                    i < Math.min(5, weekly.sessionCount)
-                      ? "var(--v2-c-progress)"
-                      : "var(--v2-glass-track, var(--v2-paper-3))",
-                }}
-              />
+                key={day.key}
+                role="listitem"
+                aria-label={`${day.dateLabel} ${
+                  day.hasWorkout
+                    ? locale === "ko" ? "운동함" : "trained"
+                    : locale === "ko" ? "기록 없음" : "no workout"
+                }`}
+                style={{ display: "grid", justifyItems: "center", gap: "var(--v2-s-2)" }}
+              >
+                <span
+                  className="v2-mono-label"
+                  style={{
+                    color: day.isToday ? "var(--v2-ink)" : "var(--v2-ink-3)",
+                    fontWeight: day.isToday ? 700 : undefined,
+                  }}
+                >
+                  {day.shortLabel}
+                </span>
+                <span
+                  style={{
+                    display: "grid",
+                    placeItems: "center",
+                    width: "var(--v2-s-6)",
+                    height: "var(--v2-s-6)",
+                    borderRadius: "var(--v2-r-pill)",
+                    background: day.hasWorkout
+                      ? "var(--v2-accent)"
+                      : "var(--v2-glass-btn, var(--v2-paper-3))",
+                    boxShadow:
+                      day.isToday && !day.hasWorkout
+                        ? "inset 0 0 0 2px var(--v2-accent)"
+                        : undefined,
+                  }}
+                >
+                  {day.hasWorkout ? (
+                    <span
+                      className="material-symbols-outlined"
+                      aria-hidden
+                      style={{ fontSize: "var(--v2-t-16)", color: "var(--v2-ink-on-accent)" }}
+                    >
+                      check
+                    </span>
+                  ) : null}
+                </span>
+              </div>
             ))}
-          </div>
-          <div
-            className="v2-mono-label"
-            style={{ color: "var(--v2-ink-3)", marginTop: "var(--v2-s-2)" }}
-          >
-            {locale === "ko"
-              ? `${weekly.completedSets} 세트 완료`
-              : `${weekly.completedSets} sets done`}
           </div>
         </V2Card>
       </div>

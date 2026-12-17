@@ -26,8 +26,10 @@ import { useBodyweightCheck } from "@/features/workout-log/model/use-bodyweight-
 import { useRef5SessionCancel } from "@/features/workout-log/model/use-ref5-session-cancel";
 import {
   addDaysToDateKey,
+  deriveRef5SessionTitle,
   deriveSessionLabel,
   deriveSessionTypeLabel,
+  formatDateLong,
 } from "@/features/workout-log/model/session-labels";
 import { applyWorkoutLogWeightRulesToDraft } from "@/lib/workout-record/weight-rules";
 import { migrateWorkoutRecordDraft } from "@/entities/workout-record";
@@ -50,7 +52,7 @@ import {
 } from "@/features/workout-log/ui/workout-log-stacked-list";
 import { WorkoutLogSummarySheet } from "@/features/workout-log/ui/workout-log-summary-sheet";
 import { AppPage } from "@/components/ui/page-layout";
-import { V2SectionHeader, V2Textarea } from "@/components/v2/primitives";
+import { V2SecondaryBtn, V2SectionHeader, V2Textarea } from "@/components/v2/primitives";
 import type {
   WorkoutLogInitialContext,
   WorkoutLogPageBootstrap,
@@ -370,6 +372,10 @@ function WorkoutLogScreenContent({
       day: draft?.session.day ?? null,
     });
   const sessionLabel = deriveSessionLabel(draft?.session.sessionKey);
+  // 저장된 기록을 고칠 때는 플랜 이름을 그대로 보인다(이름이 없으면 null).
+  const ref5SessionTitle = isEditingExistingLog
+    ? null
+    : deriveRef5SessionTitle(draft?.session.ref5?.snapshot, locale);
   const coachSession = draft?.session.coach ?? null;
   const sessionTypeLabel = deriveSessionTypeLabel({
     // 스냅샷의 "COACH"는 언어 중립 코드다. 화면에는 번역해 보인다.
@@ -425,7 +431,7 @@ function WorkoutLogScreenContent({
       <EmptyStateRows className="v2-font-display" when={noPlan} label={copy.workoutLog.noPlans} />
 
       {!noPlan && ref5StartContext ? (
-        <AppPage>
+        <AppPage className="workout-log-page">
           <V2SectionHeader
             level="h1"
             eyebrow={locale === "ko" ? "오늘의 운동" : "TODAY"}
@@ -459,11 +465,17 @@ function WorkoutLogScreenContent({
       ) : null}
 
       {!noPlan && !ref5StartContext && ((isDraftLoaded && draft) || blockedMessage) ? (
-        <AppPage>
+        <AppPage className="workout-log-page">
           <V2SectionHeader
             level="h1"
             eyebrow={
-              (locale === "ko" ? "오늘의 운동" : "TODAY") +
+              // 시작된 REF5 세션은 날짜·플랜을 바꿀 수 없어 이동 줄을 숨긴다. 어느 날, 어느
+              // 플랜의 기록인지는 여기서 보인다.
+              ref5SessionTitle
+                ? [formatDateLong(navDateKey, locale), selectedPlan?.name]
+                    .filter(Boolean)
+                    .join(" · ")
+                : (locale === "ko" ? "오늘의 운동" : "TODAY") +
               (sessionTypeLabel ? ` · ${sessionTypeLabel}` : "")
             }
             title={
@@ -471,7 +483,7 @@ function WorkoutLogScreenContent({
               // 그 플랜의 기록으로 오인된다(이 화면이 실제로 오진을 만들었다).
               isEditingExistingLog && !draft?.session.planId
                 ? copy.workoutLog.noProgramForLog
-                : selectedPlan?.name ?? ""
+                : ref5SessionTitle ?? selectedPlan?.name ?? ""
             }
             description={
               isEditingExistingLog
@@ -514,23 +526,20 @@ function WorkoutLogScreenContent({
             />
           ) : null}
 
-          <SessionToolbar
-            dateKey={navDateKey}
-            locale={locale}
-            copy={copy.workoutLog}
-            onShiftDate={shiftDate}
-            onPickDate={handleDateChange}
-            dateDisabled={isStartedRef5Session}
-            sessionLabel={sessionLabel}
-            canCancelSession={canCancelRef5Session}
-            cancelling={cancellingRef5Session}
-            onCancelSession={() => {
-              void handleCancelRef5Session();
-            }}
-            onOpenSummary={
-              isStartedRef5Session ? null : () => setSummaryOpen(true)
-            }
-          />
+          {ref5SessionTitle ? null : (
+            <SessionToolbar
+              dateKey={navDateKey}
+              locale={locale}
+              copy={copy.workoutLog}
+              onShiftDate={shiftDate}
+              onPickDate={handleDateChange}
+              dateDisabled={isStartedRef5Session}
+              sessionLabel={sessionLabel}
+              onOpenSummary={
+                isStartedRef5Session ? null : () => setSummaryOpen(true)
+              }
+            />
+          )}
 
           {!draft ? (
             <NoticeStateRows
@@ -587,6 +596,26 @@ function WorkoutLogScreenContent({
                   onSkip: restTimer.skip,
                 }}
               />
+
+              {/* 세트를 채우는 동안 실수로 누르지 않도록 화면 맨 끝에 둔다. */}
+              {canCancelRef5Session ? (
+                <V2SecondaryBtn
+                  tone="danger"
+                  icon="close"
+                  disabled={cancellingRef5Session}
+                  onClick={() => {
+                    void handleCancelRef5Session();
+                  }}
+                >
+                  {cancellingRef5Session
+                    ? locale === "ko"
+                      ? "취소 중"
+                      : "Cancelling"
+                    : locale === "ko"
+                      ? "세션 취소"
+                      : "Cancel session"}
+                </V2SecondaryBtn>
+              ) : null}
             </>
           )}
         </AppPage>

@@ -1,10 +1,9 @@
-import { V2SecondaryBtn } from "@/components/v2/primitives";
 import type { AppLocale } from "@/lib/i18n/messages";
 import { formatDateFriendly } from "@/lib/workout-record/last-session-summary";
 
 import { DateNav } from "./date-nav";
 
-/** 날짜 이동 + (REF5) 세션 취소 + 오늘의 운동 열기 버튼을 한 줄에 놓는 세션 툴바. */
+/** 날짜 이동 + 오늘의 운동 열기 버튼을 한 줄에 놓는 세션 툴바. */
 export function SessionToolbar({
   dateKey,
   locale,
@@ -13,9 +12,6 @@ export function SessionToolbar({
   onPickDate,
   dateDisabled,
   sessionLabel,
-  canCancelSession,
-  cancelling,
-  onCancelSession,
   onOpenSummary,
 }: {
   dateKey: string;
@@ -29,9 +25,6 @@ export function SessionToolbar({
   onPickDate: (dateKey: string) => void;
   dateDisabled: boolean;
   sessionLabel: string | null;
-  canCancelSession: boolean;
-  cancelling: boolean;
-  onCancelSession: () => void;
   /** null이면 요약 버튼을 렌더하지 않는다(시작된 REF5 세션). */
   onOpenSummary: (() => void) | null;
 }) {
@@ -55,22 +48,6 @@ export function SessionToolbar({
         disabled={dateDisabled}
         style={{ flex: 1, minWidth: 0 }}
       />
-      {canCancelSession ? (
-        <V2SecondaryBtn
-          tone="danger"
-          icon="close"
-          disabled={cancelling}
-          onClick={onCancelSession}
-        >
-          {cancelling
-            ? locale === "ko"
-              ? "취소 중"
-              : "Cancelling"
-            : locale === "ko"
-              ? "세션 취소"
-              : "Cancel"}
-        </V2SecondaryBtn>
-      ) : null}
       {onOpenSummary ? (
         <button
           type="button"

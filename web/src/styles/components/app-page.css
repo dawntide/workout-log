@@ -21,6 +21,15 @@
   gap: var(--v2-s-5);
 }
 
+/* 운동 기록: 제목 높이를 홈(위 여백 s-4)과 맞추고, 제목 아래는 페이지 간격만 쓴다. */
+.workout-log-page {
+  padding-top: var(--v2-s-4);
+}
+
+.workout-log-page > .v2-section-header {
+  margin-bottom: 0 !important;
+}
+
 .app-page--compact {
   gap: var(--v2-s-6);
 }
@@ -373,7 +382,8 @@
 
 .app-sticky-action.workout-session-active {
   padding: var(--v2-s-3);
-  background: var(--v2-glass-dock);
+  /* 독보다 불투명하게: 바 바로 뒤로 운동 이름·무게가 지나가 비치면 저장 버튼 글자와 겹쳐 보인다. */
+  background: color-mix(in srgb, var(--v2-paper) 94%, transparent);
   border-radius: var(--v2-r-3);
   box-shadow: var(--v2-glass-shadow);
   -webkit-backdrop-filter: blur(20px) saturate(160%);

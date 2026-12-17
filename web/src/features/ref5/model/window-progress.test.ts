@@ -50,6 +50,23 @@ test("REF5 window rows surface the §18 gain rate and ↑/→ flow", () => {
   assert.equal(bp.flow, "");
 });
 
+test("REF5 window rows carry a short label and the direct standard of that lift", () => {
+  const state = createInitialRef5State();
+  const status = buildRef5Status(state);
+  const rows = buildRef5WindowProgressRows(status, "ko");
+  assert.deepEqual(rows.map((row) => row.shortLabel), ["스쿼트", "벤치", "풀업", "데드", "OHP"]);
+  assert.deepEqual(
+    rows.map((row) => row.standardKg),
+    [
+      status.directStandardsKg.sqH3Kg,
+      status.directStandardsKg.bpFocusKg,
+      status.directStandardsKg.pullFocusTotalKg,
+      status.directStandardsKg.deadliftKg,
+      status.directStandardsKg.ohpKg,
+    ],
+  );
+});
+
 test("REF5 window guidance defines hard and focus plus the volume-fail exception", () => {
   const description = getRef5WindowProgressDescription("ko");
 
