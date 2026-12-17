@@ -330,6 +330,7 @@ pnpm --dir web run test:async-ux:stats-1rm
 - **서버 컴포넌트 `redirect()` 셤은 URL 안정으로 기다릴 수 없다.** Next 16은 이 리다이렉트를 200 + `NEXT_REDIRECT` RSC 페이로드로 내려 클라이언트가 실행하므로, 리다이렉트가 시작되기도 전에 URL이 "안정"으로 보인다. 도착지를 선언하고 `waitForURL`로 기다린다(`design-harmonization.targets.ts`의 `redirectsTo`). `next.config` redirects(308)는 HTTP라 무해하다.
 - **에러를 삼키는 클라이언트 fetch에 걸린 UI는 단언 전에 응답 도착을 잠근다.** role 의존 UI는 `/api/auth/me` 실패를 삼켜 "권한 없음"처럼 보인다. `gotoWithRole()`([`web/e2e/auth-state.ts`](../e2e/auth-state.ts))이 앵커다. 앵커는 페이지가 스스로 낸 응답을 센다 — `page.request`는 별도 컨텍스트라 `page.on("response")`에 잡히지 않는다. 존재 단언에도 앵커를 단다.
 - **UI 측정은 기대 상태까지 다시 잰다.** 시트가 열리는 동안 카드가 0높이거나 `[inert]` 안이라 한 번의 샘플링에서 빠진다. 마지막에 단언하므로 진짜 실패는 그대로 잡힌다.
+- **바텀 시트는 `inert`가 풀린 뒤 입력한다.** 시트는 열린 직후 두 프레임 동안 `inert`인데 Playwright는 이를 조작 불가로 보지 않아 `fill`한 글자가 조용히 버려진다. `.mobile-bottom-sheet:not([inert])` 안의 입력칸이 보이는지 먼저 단언한다(`api-tokens.spec.ts`).
 - **오래 걸리는 요청(시드 등)을 부르는 테스트는 `test.slow()`를 단다.** 기본 30초를 넘기면 `Target page, context or browser has been closed`로 실패해 타임아웃이 아니라 브라우저 사고처럼 보인다.
 
 ### 8-3. 단언이 조용히 무력해지는 경우

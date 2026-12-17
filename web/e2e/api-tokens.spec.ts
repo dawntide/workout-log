@@ -52,7 +52,11 @@ async function issueTokenThroughUi(
 
   await page.getByRole("button", { name: "새 토큰 발급" }).click();
   const sheet = page.getByRole("dialog", { name: "액세스 토큰 발급" });
-  await expect(sheet).toBeVisible();
+  // 시트는 열리고 두 프레임 동안 inert다. Playwright는 inert를 조작 불가로 보지 않아 그 사이의
+  // fill은 포커스를 못 잡고 글자가 버려진다(발급 버튼이 계속 비활성).
+  await expect(
+    page.locator(".mobile-bottom-sheet:not([inert])").getByLabel("이름"),
+  ).toBeVisible();
 
   await sheet.getByLabel("이름").fill(name);
   if (scope === "읽기+쓰기") {

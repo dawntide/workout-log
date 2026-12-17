@@ -1,5 +1,5 @@
 # 인계 문서 (덮어쓰기)
-- 갱신: 2026-12-17 18:41 KST / 브랜치: feat/home-log-reference-design / 기준: 7be650a3(#820) / 작성 도구: Claude Code
+- 갱신: 2026-12-17 22:27 KST / 브랜치: fix/nightly-glass-ui-layout / 기준: 11acfbf8(#821) / 작성 도구: Claude Code
 
 작업을 마치거나 중단할 때 이 문서를 **덮어써서** 갱신한다. 이력은 `docs/decisions.md`와 git에 있다. "현재 상태"는 2026-12-15에 운영 DB(Dev 계정, 읽기 전용)로 다시 확인했다(마지막 세션 12/14, rev 69). "다음 할 일 / 열린 항목"은 2026-11-03 메모리 이전분이라 검증하지 않은 항목이 섞여 있다.
 
@@ -14,8 +14,9 @@
 
 ## 진행 중
 
-- **홈·운동 기록 기준 화면(12/17, 브랜치 `feat/home-log-reference-design`, draft PR, 병합 승인 대기)**: 승인된 시안대로 배경·카드 타일·판정창·홈 카드·기록 화면 제목/취소 위치를 바꿨다. 내용과 버린 대안은 `decisions.md` 2026-12-17 "홈·운동 기록 기준 화면". 배경·타일은 공통 스타일이라 모든 화면에 적용된다. 통과: lint·lint:design·typecheck·대비(14테마)·유닛(47+271)·E2E 81건(`glass-ui-layout`·`design-harmonization`, 로컬 dev, 설치된 Chrome). 세션 시작·저장 여정 E2E는 로컬 DB가 원격이라 돌리지 않았다(CI에서 확인, `ref5-user-journey`의 "판정 완료 1회"는 펼친 뒤 확인하도록 고침). [미확인] prod 빌드, iOS 실기기.
+- **홈·운동 기록 기준 화면(12/17, #821 병합, 운영 배포)**: 승인된 시안대로 배경·카드 타일·판정창·홈 카드·기록 화면 제목/취소 위치를 바꿨다. 내용과 버린 대안은 `decisions.md` 2026-12-17 "홈·운동 기록 기준 화면". 배경·타일은 공통 스타일이라 모든 화면에 적용된다. 통과: lint·lint:design·typecheck·대비(14테마)·유닛(47+271)·E2E 81건(`glass-ui-layout`·`design-harmonization`, 로컬 dev, 설치된 Chrome). PR CI 통과. nightly(브랜치 실행 50032028827)는 270 통과·4 실패이고 `ref5-user-journey`는 통과. [미확인] iOS 실기기.
   - 사용자 결정 대기: 홈에 REF5 오늘 운동 목록·세션 이름 보이기. REF5 처방은 정확한 시작 시각이 있어야 나와(`buildRef5PlanSession`) 홈 스냅샷이 늘 비고, 홈에는 원래도 REF5 목록이 없었다(코드·로컬 로그 `snapshotStatus: fallback`으로 확인). 하려면 "지금 시작한다면"으로 계산하는 미리보기와 홈 응답 필드가 필요하다.
+  - nightly 상시 실패 4건(`glass-ui-layout` 2·4·6·7, 12/16 main부터 확인) 수정(draft PR, 병합 승인 대기). 앱 버그가 아니라 테스트가 CI 조건을 몰랐던 것: 통계 2건은 기록 없는 계정이 `/onboarding`으로 이동, REF5 패널은 `/program-store` 이동 전에 URL을 판정, 운동 관리는 쿠키 없는 폴백 계정이 프록시 모드 apps/api에서 401. REF5 패널 측정은 `e2e/ref5-start-panel.ts`로 빼서 `ref5-user-journey`(가입 계정)에서도 잰다(CI에서 건너뛰는 자리를 메움). nightly와 같은 조건(로컬 임시 Postgres, prod 빌드, 프록시)에서 재현 후 통과 확인. nightly 실행 50064633166에서 4건은 풀렸고(6번은 재시도로 통과), 간헐 실패하던 `api-tokens` 발급 테스트가 최종 실패했다. 원인: 시트가 열린 직후 `inert`인 사이에 `fill`하면 글자가 버려진다(trace로 확인, 앱 버그 아님). 시트가 조작 가능해진 뒤 입력하고, 터치 영역은 자리가 잡힐 때까지 다시 재도록 고쳤다. [미확인] 이 두 수정 뒤의 nightly.
   - 남은 것: 다른 화면 제목 높이(16~40px)와 검색창 모서리 통일.
 
 - **글자 굵기 무시 수정(12/17, #820 병합, 운영 배포)**: `web/src/styles/base.css`의 `font-variation-settings: "wght" 400`이 상속돼 `font-weight`를 덮었다(2026-04-02 `960a6749`부터). 8개 화면 390px에서 500 이상으로 지정한 글자 423개 중 357개가 400으로 그려졌고, 그 줄과 `--fvs-normal` 토큰을 지워 0개가 됐다. 8개 화면(라이트·다크 390px, 라이트 320·1280px)에서 넘침·새 잘림·아이콘 굵기 변화 없음, 320px에서 긴 프로그램명 5개만 한 줄 늘었다. 통과: lint·lint:design·typecheck·대비·유닛(47+266)·E2E 81건(`glass-ui-layout`·`design-harmonization`, 로컬 dev 서버, 설치된 Chrome). [미확인] iOS 실기기, prod 빌드(CI에서 확인), 세트 기록이 있는 화면.
