@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { homeCardExercises, homeSetCountLabel, isHomeWorkoutComplete } from "./home-status";
+import { formatPlannedGroups } from "@workout/core/workout-notation/format";
+import {
+  homeCardExercises,
+  homeSetCountLabel,
+  isHomeWorkoutComplete,
+  splitPlannedSummary,
+} from "./home-status";
 
 test("saved REF5 workout is complete when no preview set count exists", () => {
   assert.equal(
@@ -88,4 +94,27 @@ test("오늘 기록이 없으면 처방 목록(역할 포함)", () => {
     ],
   });
   assert.deepEqual(items, [{ name: "Bench Press", role: "MAIN", summary: "3 × 5 @ 52.5kg", totalSets: 3 }]);
+});
+
+test("처방 문구에서 무게만 떼어 낸다(core 표기와 같이 깨지도록 formatPlannedGroups로 만든다)", () => {
+  const single = formatPlannedGroups([{ count: 3, reps: 3, weightKg: 87.5 }]);
+  assert.deepEqual(splitPlannedSummary(single), { scheme: "3 × 3", weightKg: "87.5" });
+
+  const pullUp = formatPlannedGroups([{ count: 3, reps: 3, weightKg: 95 }], {
+    exerciseName: "Weighted Pull-Up",
+    bodyweightKg: 75,
+    locale: "ko",
+  });
+  assert.equal(splitPlannedSummary(pullUp).weightKg, "95");
+  assert.match(splitPlannedSummary(pullUp).scheme, /^3 × 3 \(.*20.*\)$/);
+});
+
+test("무게가 여러 개거나 없거나 기록 문구면 통째로 둔다", () => {
+  const multi = formatPlannedGroups([
+    { count: 1, reps: 5, weightKg: 80 },
+    { count: 1, reps: 3, weightKg: 100 },
+  ]);
+  for (const summary of [multi, "3 × 5", "52.5 kg × 5", "100kg × 3 × 3", ""]) {
+    assert.deepEqual(splitPlannedSummary(summary), { scheme: summary, weightKg: null });
+  }
 });

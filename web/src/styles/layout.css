@@ -49,6 +49,8 @@
   --v2-glass-primary-ring: 20%;
   /* 시트 안 입력 칸에 섞는 글자색 농도(아래 시트 패널 규칙). 다크는 0%. */
   --v2-glass-sheet-field-tint: 4%;
+  /* 카드 안 타일(중첩 카드): 라이트는 흰 막, 다크는 paper-2. 라이트 paper-2는 Paper 테마에서 베이지로 떴다. */
+  --v2-glass-tile: color-mix(in srgb, white 50%, transparent);
 }
 
 :root:is(
@@ -73,6 +75,7 @@
   --v2-glass-tinted-alpha: 86%;
   --v2-glass-primary-ring: 48%;
   --v2-glass-sheet-field-tint: 0%;
+  --v2-glass-tile: color-mix(in srgb, var(--v2-paper-2) 72%, transparent);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -89,11 +92,13 @@
     --v2-glass-tinted-alpha: 86%;
     --v2-glass-primary-ring: 48%;
     --v2-glass-sheet-field-tint: 0%;
+    --v2-glass-tile: color-mix(in srgb, var(--v2-paper-2) 72%, transparent);
   }
 }
 
 /* 의미색 대비 여유가 작은 테마는 유리를 덜 투명하게 한다(test:a11y:contrast가 검사). */
-:root[data-color-theme="paper"] :is(.app-shell, .mobile-bottom-sheet) { --v2-orb-l: 0.84; --v2-orb-c: 0.065; }
+:root[data-color-theme="paper"] :is(.app-shell, .mobile-bottom-sheet) { --v2-orb-l: 0.81; --v2-orb-c: 0.095; }
+:root[data-color-theme="obsidian"] :is(.app-shell, .mobile-bottom-sheet) { --v2-orb-l: 0.40; --v2-orb-c: 0.13; }
 :root[data-color-theme="solarized-light"] :is(.app-shell, .mobile-bottom-sheet) { --v2-glass-alpha: 58%; }
 :root[data-color-theme="kanagawa-lotus"] :is(.app-shell, .mobile-bottom-sheet) { --v2-glass-alpha: 54%; }
 :root[data-color-theme="catppuccin-latte"] :is(.app-shell, .mobile-bottom-sheet) { --v2-glass-alpha: 69%; --v2-glass-primary-tint: 12%; }
@@ -190,8 +195,8 @@ body:has(.app-shell > .v2-action-dock) > .mobile-bottom-sheet {
 
 .app-shell:has(> .v2-action-dock) .app-main :is(.v2-card, .calendar-month-card, .exercise-card) > *,
 body:has(.app-shell > .v2-action-dock) > .mobile-bottom-sheet .mobile-bottom-sheet-panel {
-  /* 바텀 시트 패널 안은 카드 안과 같다(시트 자체가 바깥 유리 막). */
-  --v2-glass-card: color-mix(in srgb, var(--v2-paper-2) 72%, transparent);
+  /* 바텀 시트 패널 안은 타일·입력 칸(아래 규칙)만 빼고 카드 안과 같다(시트 자체가 바깥 유리 막). */
+  --v2-glass-card: var(--v2-glass-tile);
   --v2-glass-inset: var(--v2-glass-card);
   --v2-glass-row: transparent;
   --v2-glass-card-shadow: none;
@@ -219,6 +224,8 @@ body:has(.app-shell > .v2-action-dock) > .mobile-bottom-sheet .mobile-bottom-she
  * 농도는 test:a11y:contrast가 읽는다.
  */
 body:has(.app-shell > .v2-action-dock) > .mobile-bottom-sheet .mobile-bottom-sheet-panel {
+  /* 시트 바탕은 라이트에서 거의 흰색이라 흰 타일이 사라진다. 시트 안 타일은 paper-2를 쓴다. */
+  --v2-glass-card: color-mix(in srgb, var(--v2-paper-2) 72%, transparent);
   --v2-glass-field: color-mix(
     in srgb,
     var(--v2-ink) var(--v2-glass-sheet-field-tint),
@@ -236,7 +243,7 @@ body:has(.app-shell > .v2-action-dock) > .mobile-bottom-sheet .mobile-bottom-she
 .app-shell:has(> .v2-action-dock)::before {
   --v2-orb-a: oklch(from var(--v2-accent) var(--v2-orb-l) var(--v2-orb-c) h);
   --v2-orb-b: oklch(from var(--v2-c-info) var(--v2-orb-l) var(--v2-orb-c) h);
-  --v2-orb-d: oklch(from var(--v2-accent) var(--v2-orb-l) var(--v2-orb-c) calc(h + 69));
+  --v2-orb-d: oklch(from var(--v2-accent) var(--v2-orb-l) var(--v2-orb-c) calc(h - 28));
   content: "";
   position: fixed;
   /*
@@ -254,23 +261,21 @@ body:has(.app-shell > .v2-action-dock) > .mobile-bottom-sheet .mobile-bottom-she
    * 이 모드에선 env(safe-area-inset-top)이 0이라 길이를 env()로 잡으면 아무 효과가 없다
    * (#804~#807 실기기 픽셀 동일). 그래서 고정 길이 + 안전영역을 쓴다.
    */
-  /* 경계가 보여야 유리 안에서 흐려지는 차이가 드러난다. */
+  /* 화면 폭만큼 넓게 번지는 타원 세 개. 또렷한 원(중심 120px 단색)은 얼룩처럼 보여 2026-12-17에 바꿨다. */
   background:
     linear-gradient(to bottom, var(--v2-bg) 0px, transparent calc(env(safe-area-inset-top, 0px) + 96px)),
-    radial-gradient(circle at 8% 20%, var(--v2-orb-a) 0 120px, transparent 190px),
-    radial-gradient(circle at 98% 44%, var(--v2-orb-b) 0 130px, transparent 200px),
-    radial-gradient(circle at 6% 74%, var(--v2-orb-d) 0 120px, transparent 190px),
-    radial-gradient(circle at 92% 98%, var(--v2-orb-a) 0 120px, transparent 190px);
+    radial-gradient(ellipse 98% 40% at -4% 24%, var(--v2-orb-b), transparent 92%),
+    radial-gradient(ellipse 100% 54% at 110% 52%, var(--v2-orb-a), transparent 92%),
+    radial-gradient(ellipse 100% 48% at 12% 106%, var(--v2-orb-d), transparent 94%);
 }
 
 @media (min-width: 768px) {
   .app-shell:has(> .v2-action-dock)::before {
     background:
       linear-gradient(to bottom, var(--v2-bg) 0px, transparent calc(env(safe-area-inset-top, 0px) + 96px)),
-      radial-gradient(ellipse 420px 280px at calc(50% - 260px) 18%, var(--v2-orb-a) 0%, transparent 74%),
-      radial-gradient(ellipse 420px 280px at calc(50% + 340px) 42%, var(--v2-orb-b) 0%, transparent 74%),
-      radial-gradient(ellipse 400px 270px at calc(50% - 280px) 74%, var(--v2-orb-d) 0%, transparent 74%),
-      radial-gradient(ellipse 400px 260px at calc(50% + 320px) 94%, var(--v2-orb-a) 0%, transparent 74%);
+      radial-gradient(ellipse 62% 56% at 8% 24%, var(--v2-orb-b), transparent 92%),
+      radial-gradient(ellipse 62% 66% at 98% 50%, var(--v2-orb-a), transparent 92%),
+      radial-gradient(ellipse 64% 52% at 24% 106%, var(--v2-orb-d), transparent 94%);
   }
 }
 

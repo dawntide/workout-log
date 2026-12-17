@@ -3,8 +3,10 @@ import test from "node:test";
 
 import {
   addDaysToDateKey,
+  deriveRef5SessionTitle,
   deriveSessionLabel,
   deriveSessionTypeLabel,
+  formatDateLong,
 } from "./session-labels";
 
 test("deriveSessionLabel builds a badge from cycle/wave keys", () => {
@@ -58,4 +60,30 @@ test("addDaysToDateKey crosses month and year boundaries", () => {
 test("addDaysToDateKey rejects unusable input", () => {
   assert.equal(addDaysToDateKey("", 1), null);
   assert.equal(addDaysToDateKey("not-a-date", 1), null);
+});
+
+test("deriveRef5SessionTitle names the session from the frozen decision", () => {
+  const title = (decision: Record<string, unknown>, locale: "ko" | "en" = "ko") =>
+    deriveRef5SessionTitle({ decision }, locale);
+  assert.equal(
+    title({ sessionType: "NORMAL", squatPrescription: "H3", focus: "BP" }),
+    "하드 스쿼트 · 벤치 집중",
+  );
+  assert.equal(
+    title({ sessionType: "NORMAL", squatPrescription: "V", focus: "PULL" }),
+    "볼륨 스쿼트 · 풀업 집중",
+  );
+  // 마이크로에서도 focus는 다음 집중 차례를 담는다.
+  assert.equal(title({ sessionType: "MICRO", squatPrescription: "V", focus: "BP" }), "마이크로 세션");
+  assert.equal(
+    title({ sessionType: "NORMAL", squatPrescription: "H2", focus: "BP" }, "en"),
+    "Hard squat · Bench focus",
+  );
+  assert.equal(title({}), null);
+  assert.equal(deriveRef5SessionTitle(null, "ko"), null);
+});
+
+test("formatDateLong writes the header date and keeps bad input", () => {
+  assert.equal(formatDateLong("2026-12-17", "ko"), "12월 17일 목요일");
+  assert.equal(formatDateLong("bad", "ko"), "bad");
 });

@@ -626,6 +626,7 @@ test("REF5 전체 판정창 증가·보조 상한·PULL 체중 잠금", async ({
   await expect(page.getByText(/15 kg \(90 kg total\)/)).toBeVisible();
   await expect(page.getByRole("progressbar", { name: "SQ 하드 0/6" })).toBeVisible();
   await expect(page.getByRole("progressbar", { name: "BP 집중 0/4" })).toBeVisible();
+  await page.getByRole("button", { name: /^기본 판정창/ }).click();
   await expect(page.getByText("판정 완료 1회", { exact: true }).first()).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("ref5-all-windows-closed.png"), fullPage: true });
 

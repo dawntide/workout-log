@@ -222,6 +222,18 @@ const nestedTileAlpha = Number(
   layoutCss.match(/--v2-glass-card:\s*color-mix\(in srgb, var\(--v2-paper-2\) ([\d.]+)%/)?.[1],
 ) / 100;
 if (!Number.isFinite(nestedTileAlpha)) failures.push("nested --v2-glass-card (paper-2) not found in layout.css");
+// 카드 안 타일은 라이트에서 흰색, 다크에서 paper-2를 이 농도로 깐다(--v2-glass-tile).
+const cardTileAlpha = {};
+for (const [name, block, color] of [["light", glassLightBlock, "white"], ["dark", glassDarkBlock, "var\\(--v2-paper-2\\)"]]) {
+  const match = block?.match(new RegExp(`--v2-glass-tile:\\s*color-mix\\(in srgb, ${color} ([\\d.]+)%`));
+  if (match) cardTileAlpha[name] = Number(match[1]) / 100;
+  else failures.push(`${name}: --v2-glass-tile not found in glass defaults`);
+}
+// 세 번째 오브의 hue 차이. 배경 정의에서 읽는다.
+const orbHueShift = Number(
+  layoutCss.match(/--v2-orb-d:[^;]*calc\(h ([+-] [\d.]+)\)/)?.[1]?.replace(" ", ""),
+);
+if (!Number.isFinite(orbHueShift)) failures.push("--v2-orb-d hue shift not found in layout.css");
 const tintedGlassTones = ["--v2-accent", "--v2-c-danger", "--v2-c-success"];
 // 틴트 유리 카드(v2TintedGlass·상태 블록)가 깔고 앉은 막 위에 의미색을 이 농도로 한 겹 더 깐다.
 const washTint = Number(layoutCss.match(/--v2-glass-wash:\s*([\d.]+)%/)?.[1]) / 100;
@@ -292,10 +304,21 @@ for (const themeName of expectedThemes) {
   const veil = hexToRgb(dark ? tokens["--v2-paper"] : "#ffffff");
   const alpha = glass["--v2-glass-alpha"] / 100;
   const accentHue = oklchHue(tokens["--v2-accent"]);
-  const orbHues = [accentHue, oklchHue(tokens["--v2-c-info"]), accentHue + (69 * Math.PI) / 180];
+  const orbHues = [accentHue, oklchHue(tokens["--v2-c-info"]), accentHue + (orbHueShift * Math.PI) / 180];
   for (const hue of orbHues) {
     const orb = oklchToRgb(glass["--v2-orb-l"], glass["--v2-orb-c"], hue);
     const card = toHex(orb.map((value, index) => veil[index] * alpha + value * (1 - alpha)));
+    const tileColor = dark ? hexToRgb(tokens["--v2-paper-2"]) : [255, 255, 255];
+    const tileAlpha = cardTileAlpha[dark ? "dark" : "light"];
+    const tile = toHex(hexToRgb(card).map((value, index) => tileColor[index] * tileAlpha + value * (1 - tileAlpha)));
+    for (const token of paperTextTokens) {
+      const ratio = contrastRatio(tokens[token], tile);
+      // 다크 paper-2는 불투명할 때도 의미색 일부가 4.5:1 아래인 테마가 있다(시트 타일과 같은 기준).
+      const floor = dark ? Math.min(4.5, contrastRatio(tokens[token], tokens["--v2-paper-2"])) : 4.5;
+      if (ratio < floor - 0.005) {
+        failures.push(`${themeName}: ${token} on card tile ${tile} is ${ratio.toFixed(2)}:1`);
+      }
+    }
     for (const token of paperTextTokens) {
       const ratio = contrastRatio(tokens[token], card);
       if (ratio < 4.5) {

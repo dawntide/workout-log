@@ -21,6 +21,20 @@ const WINDOW_LABELS: Record<"ko" | "en", Record<Ref5WindowKey, string>> = {
   },
 };
 
+const WINDOW_SHORT_LABELS: Record<"ko" | "en", Record<Ref5WindowKey, string>> = {
+  ko: { SQ: "스쿼트", BP: "벤치", PULL: "풀업", DL: "데드", OHP: "OHP" },
+  en: { SQ: "Squat", BP: "Bench", PULL: "Pull-up", DL: "Deadlift", OHP: "OHP" },
+};
+
+/** 판정창마다 다음 처방의 기준이 되는 무게. PULL은 체중을 포함한 총중량이다. */
+const WINDOW_STANDARD_KEYS = {
+  SQ: "sqH3Kg",
+  BP: "bpFocusKg",
+  PULL: "pullFocusTotalKg",
+  DL: "deadliftKg",
+  OHP: "ohpKg",
+} as const satisfies Record<Ref5WindowKey, keyof Ref5Status["directStandardsKg"]>;
+
 const WINDOW_DESCRIPTIONS: Record<"ko" | "en", string> = {
   ko: "하드 = INVALID가 아닌 SQ H3(3×3)·H2(3×2), 집중 = 당일 우선 종목으로 배정된 INVALID가 아닌 BP·PULL 3×3입니다. 볼륨 세트는 횟수에서 제외하지만 볼륨 FAIL은 최종 판정에 반영합니다. 기준 횟수에서 자동 판정 후 0부터 다시 집계합니다.",
   en: "Hard means a non-INVALID SQ H3 (3×3) or H2 (3×2); focus means a non-INVALID 3×3 BP/PULL assigned as the session priority. Volume sets do not advance the count, but volume FAILs affect the final judgment. Each window resets after automatic judgment.",
@@ -92,6 +106,8 @@ export function buildRef5WindowProgressRows(
     return {
       key,
       label: WINDOW_LABELS[locale][key],
+      shortLabel: WINDOW_SHORT_LABELS[locale][key],
+      standardKg: status.directStandardsKg[WINDOW_STANDARD_KEYS[key]],
       current: window.current,
       threshold: window.threshold,
       completed: window.completed,

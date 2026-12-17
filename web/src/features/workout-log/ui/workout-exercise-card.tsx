@@ -349,19 +349,13 @@ export function WorkoutExerciseCard({ exerciseId, onExerciseAction }: Props) {
               flex: 1,
               minWidth: 0,
               display: "flex",
+              // 이름이 길면 배지가 아래 줄로 내려간다. 종목 이름은 줄이지 않는다.
+              flexWrap: "wrap",
               alignItems: "center",
-              gap: "var(--v2-s-2)",
+              gap: "var(--v2-s-1) var(--v2-s-2)",
             }}
           >
-            <span
-              className="v2-h3"
-              style={{
-                minWidth: 0,
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
-              }}
-            >
+            <span className="v2-h3" style={{ minWidth: 0, overflowWrap: "anywhere" }}>
               {exercise.exerciseName}
             </span>
             {isUser ? (
@@ -370,11 +364,7 @@ export function WorkoutExerciseCard({ exerciseId, onExerciseAction }: Props) {
               <V2Chip tone="accent" icon="tune">
                 {locale === "ko" ? "수동" : "CUSTOM"}
               </V2Chip>
-            ) : (
-              <V2Chip tone="info" icon="bolt">
-                {locale === "ko" ? "자동" : "AUTO"}
-              </V2Chip>
-            )}
+            ) : null}
             {hasAmrapSet ? <V2Chip tone="accent">AMRAP</V2Chip> : null}
             {/* gzclp 정석(v2): 슬롯 계층(T1/T2/T3)과 현재 강등 단계. stage>0이면 무게를 유지한 채
                 rep 스킴이 하향(5×3→6×2→10×1)됐음을 알려, 유저가 세트 변화를 납득하게 한다. */}
@@ -475,25 +465,27 @@ export function WorkoutExerciseCard({ exerciseId, onExerciseAction }: Props) {
               {totalSets} {setsLabel}
             </span>
           )}
-          {recommendedWeightKg != null && !exercise.ref5 && (
-            <ChipButton
-              onClick={handleApplyRecommendedWeight}
-              icon="restart_alt"
-              tone="accent"
-              size="sm"
-            >
-              {locale === "ko" ? "권장값" : "Target"}
-            </ChipButton>
-          )}
-          {showPlateBreakdown && (
-            <ChipButton
-              onClick={() => setPlateSheetOpen(true)}
-              icon="fitness_center"
-              size="sm"
-            >
-              {locale === "ko" ? "원판" : "Plates"}
-            </ChipButton>
-          )}
+          <div style={{ display: "flex", gap: "var(--v2-s-2)", marginLeft: "auto" }}>
+            {recommendedWeightKg != null && !exercise.ref5 && (
+              <ChipButton
+                onClick={handleApplyRecommendedWeight}
+                icon="restart_alt"
+                tone="accent"
+                size="sm"
+              >
+                {locale === "ko" ? "권장값" : "Target"}
+              </ChipButton>
+            )}
+            {showPlateBreakdown && (
+              <ChipButton
+                onClick={() => setPlateSheetOpen(true)}
+                icon="fitness_center"
+                size="sm"
+              >
+                {locale === "ko" ? "원판" : "Plates"}
+              </ChipButton>
+            )}
+          </div>
         </div>
 
         {/* 사다리 처방에만 보조손 위치를 그린다. 네거티브·프리는 단 위치로 수행하지 않는다. */}
@@ -721,10 +713,14 @@ function ChipButton({
       ? "var(--v2-c-danger)"
       : tone === "accent"
         ? "var(--v2-accent-ink)"
-        : "var(--v2-ink)";
+        : compact
+          ? "var(--v2-ink)"
+          : "var(--v2-ink-2)";
   // 유리 화면: 보조 칩은 카드 안 버튼 막, 강조 칩은 입력 칸 막 위에 강조색을 옅게 깐다.
-  const bg =
-    tone === "accent"
+  // 카드 아래쪽 동작(메모·세트 추가 등)은 입력 칸보다 눈에 띄지 않게 바탕 없이 둔다.
+  const bg = !compact
+    ? "transparent"
+    : tone === "accent"
       ? "color-mix(in srgb, var(--v2-accent) var(--v2-glass-wash-tint, 0%), var(--v2-glass-field, var(--v2-accent-weak)))"
       : "var(--v2-glass-btn, var(--v2-paper-2))";
   return (
@@ -737,14 +733,14 @@ function ChipButton({
         display: "inline-flex",
         alignItems: "center",
         gap: "var(--v2-s-1)",
-        padding: "var(--v2-s-1) var(--v2-s-2)",
-        borderRadius: compact ? "var(--v2-r-0)" : "var(--v2-r-2)",
+        padding: compact ? "var(--v2-s-1) var(--v2-s-3)" : "var(--v2-s-1) var(--v2-s-2)",
+        borderRadius: compact ? "var(--v2-r-pill)" : "var(--v2-r-2)",
         background: bg,
         color: disabled ? "var(--v2-ink-3)" : fg,
         border: "none",
         cursor: disabled ? "not-allowed" : "pointer",
         minHeight: "var(--v2-touch)",
-        fontWeight: compact ? 400 : 700,
+        fontWeight: 600,
         ...style,
       }}
     >
