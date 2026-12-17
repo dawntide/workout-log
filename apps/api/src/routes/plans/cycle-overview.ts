@@ -34,6 +34,7 @@ import {
   readRef5PlanStartConfig,
 } from "@workout/core/program-engine/ref5";
 import { EXERCISE_NAMES } from "@workout/core/exercise/catalog";
+import { mapExerciseNameToTarget } from "@workout/core/strength-engine/target-mapping";
 import { apiError, normalizeTimezone, resolveLocale } from "../../lib/http";
 import { type AppEnv } from "../../auth";
 
@@ -443,6 +444,23 @@ export function registerCycleOverviewRoute(plansRoutes: Hono<AppEnv>) {
             }
           }
         }
+      }
+
+      // PULL 칩 라벨: 같은 타깃이 프로그램마다 다른 종목이라(Operator는 풀업, Greyskull은
+      // 바벨 로우) 고정 라벨 "풀업"이 틀릴 수 있다. 사이클 미리보기에 PULL 종목이 한 가지로만
+      // 나오면 그 종목명을 쓴다. 여러 종목이 섞이거나 미리보기가 없으면 기존 라벨 유지.
+      const pullChip = targets.find((x) => x.progressionTarget === "PULL");
+      if (pullChip) {
+        const pullNames = new Set<string>();
+        for (const s of sessions) {
+          for (const ex of s.exercises) {
+            const target = ex.progressionTarget ?? mapExerciseNameToTarget(ex.exerciseName);
+            if (target === "PULL" && ex.exerciseName.trim()) {
+              pullNames.add(ex.exerciseName.trim());
+            }
+          }
+        }
+        if (pullNames.size === 1) pullChip.label = [...pullNames][0]!;
       }
 
       return c.json({

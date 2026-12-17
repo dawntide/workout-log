@@ -26,6 +26,7 @@ import {
 import { applyManualRuntimeAdjustment } from "@workout/core/progression/autoProgression";
 import { buildProgressionFeedbackFromEvent } from "@workout/core/progression/feedback-catalog";
 import { readJudgmentHistory } from "@workout/core/progression/event-history";
+import { progressionExerciseNamesFromDefinition } from "@workout/core/progression/target-exercise-names";
 import { invalidateStatsCacheForUser } from "@workout/core/stats/cache";
 import {
   extractRef5DomainSnapshot,
@@ -260,6 +261,9 @@ export function registerProgressionRoutes(plansRoutes: Hono<AppEnv>) {
         lastEvent,
         feedback,
         judgmentHistory,
+        // additive: 타깃별 실제 종목명(정의에 한 종목만 있을 때). PULL이 바벨 로우인
+        // 프로그램에서 화면이 "풀업"·맨몸 운동으로 오인하지 않게 한다.
+        targetExerciseNames: progressionExerciseNamesFromDefinition(version.definition),
       });
     } catch (e) {
       return apiError(c, e, locale);

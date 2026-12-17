@@ -47,6 +47,8 @@ export type ProgressionStateApiResponse = {
   targetsLastEvent?: Record<string, TargetLastEvent>;
   /** 누적 판정 이력 — 서버가 카드와 같은 조립기로 만든 행을 그대로 싣는다. */
   judgmentHistory?: JudgmentHistoryEntry[];
+  /** 타깃별 실제 종목명(프로그램 정의에 한 종목만 있을 때). PULL이 바벨 로우인 플랜 구분용. */
+  targetExerciseNames?: Record<string, string>;
   ref5Status?: Ref5Status | null;
 };
 
@@ -110,7 +112,9 @@ export function targetLabelFromKey(key: string) {
   return key;
 }
 
-export function shortTargetLabel(key: string) {
+export function shortTargetLabel(key: string, exerciseNames?: Record<string, string>) {
+  // PULL은 프로그램마다 종목이 다르다(풀업/바벨 로우) — 정의에서 읽은 실제 종목명이 있으면 그것.
+  if (key === "PULL" && exerciseNames?.PULL) return exerciseNames.PULL;
   if (key === "DEADLIFT") return "DL";
   if (TARGET_LABELS[key]) return TARGET_LABELS[key];
   return targetLabelFromKey(key);
@@ -119,9 +123,14 @@ export function shortTargetLabel(key: string) {
 /**
  * 자동 진행 타깃 키를 맨몸 운동 감지용 이름으로 매핑.
  * 카드 라벨("Pull")은 isBodyweightExerciseName과 매칭되지 않으므로 키로 판별한다.
- * PULL → Pull-Up, EX_PULL_UP → "Pull Up" (둘 다 매칭됨).
+ * 정의에서 읽은 종목명이 없을 때 PULL → Pull-Up, EX_PULL_UP → "Pull Up" (둘 다 매칭됨).
  */
-export function bodyweightExerciseNameForTargetKey(key: string): string {
+export function bodyweightExerciseNameForTargetKey(
+  key: string,
+  exerciseNames?: Record<string, string>,
+): string {
+  // 정의에 실제 종목명이 있으면 그것으로 판별한다(Greyskull의 PULL = Barbell Row → 맨몸 아님).
+  if (exerciseNames?.[key]) return exerciseNames[key]!;
   if (key === "PULL") return "Pull-Up";
   return targetLabelFromKey(key);
 }

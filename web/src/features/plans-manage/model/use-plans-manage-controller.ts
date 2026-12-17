@@ -63,6 +63,7 @@ export function usePlansManageController({ initialPlans }: { initialPlans: Plan[
   const [lastEvents, setLastEvents] = useState<Record<string, TargetLastEvent>>({});
   const [ref5Status, setRef5Status] = useState<Ref5Status | null>(null);
   const [judgmentHistory, setJudgmentHistory] = useState<JudgmentHistoryEntry[]>([]);
+  const [targetExerciseNames, setTargetExerciseNames] = useState<Record<string, string>>({});
   // v0.5.1 F4: 라이트 블록(회복) 진행 중 배지 — progression-state의 lightBlockMode 파생.
   const [lightBlockActive, setLightBlockActive] = useState(false);
   const [showStartingBaseline, setShowStartingBaseline] = useState(false);
@@ -99,13 +100,13 @@ export function usePlansManageController({ initialPlans }: { initialPlans: Plan[
   const currentProgressRows = useMemo(() => {
     const rows = Object.entries(incrementDraft).map(([key, entry]) => ({
       key,
-      label: shortTargetLabel(key),
+      label: shortTargetLabel(key, targetExerciseNames),
       weightKg: entry.workKg > 0 ? entry.workKg : null,
       // 맨몸 운동(PULL 등)은 현재 무게(=총부하) 뒤에 추가중량 병기.
       weightSuffix:
         entry.workKg > 0
           ? bodyweightAddedSuffix(
-              bodyweightExerciseNameForTargetKey(key),
+              bodyweightExerciseNameForTargetKey(key, targetExerciseNames),
               entry.workKg,
               bodyweightKg,
               localeKey,
@@ -123,7 +124,7 @@ export function usePlansManageController({ initialPlans }: { initialPlans: Plan[
       return ai - bi;
     });
     return rows;
-  }, [incrementDraft, lastEvents, bodyweightKg, localeKey]);
+  }, [incrementDraft, lastEvents, bodyweightKg, localeKey, targetExerciseNames]);
   const isSettled = useQuerySettled(loadKey, loading);
   const filteredPlans = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -190,6 +191,8 @@ export function usePlansManageController({ initialPlans }: { initialPlans: Plan[
     setProgressPosition(null);
     setLastEvents({});
     setRef5Status(null);
+    setJudgmentHistory([]);
+    setTargetExerciseNames({});
     setLightBlockActive(false);
     setShowStartingBaseline(false);
     setShowIncrementSettings(false);
@@ -219,6 +222,9 @@ export function usePlansManageController({ initialPlans }: { initialPlans: Plan[
         return;
       }
       setRef5Status(null);
+      // 판정 이력은 REF5 전용이 아니다 — 자동 진행 플랜이면 서버가 늘 싣는다.
+      setJudgmentHistory(res.judgmentHistory ?? []);
+      setTargetExerciseNames(res.targetExerciseNames ?? {});
       if (!res.program || !res.effectiveRules) {
         setIncrementDraft({});
         return;
