@@ -15,7 +15,7 @@
 - **폐기는 즉시 적용된다.** 캐시가 없어 다음 요청부터 401이다.
 
 ```bash
-curl -H "Authorization: Bearer wlpat_…" https://workout-log-eight.vercel.app/api/logs
+curl -H "Authorization: Bearer wlpat_…" https://workout-log-two-bice.vercel.app/api/logs
 ```
 
 ## 무엇이 열려 있고 무엇이 아닌가
