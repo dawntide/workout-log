@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "https://workout-log-eight.vercel.app",
+      "url": "https://workout-log-two-bice.vercel.app",
       "description": "프로덕션"
     }
   ],

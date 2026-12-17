@@ -21,7 +21,7 @@ export class WorkoutApiError extends Error {
   }
 }
 
-const DEFAULT_BASE_URL = "https://workout-log-eight.vercel.app";
+const DEFAULT_BASE_URL = "https://workout-log-two-bice.vercel.app";
 
 export function readConfigFromEnv(env: NodeJS.ProcessEnv = process.env): WorkoutApiConfig {
   const token = (env.WORKOUT_LOG_TOKEN ?? "").trim();

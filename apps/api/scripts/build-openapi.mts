@@ -187,7 +187,7 @@ const spec = {
       "어떤 한도와 계약이 걸리는가다.",
     ].join("\n"),
   },
-  servers: [{ url: "https://workout-log-eight.vercel.app", description: "프로덕션" }],
+  servers: [{ url: "https://workout-log-two-bice.vercel.app", description: "프로덕션" }],
   components: {
     securitySchemes: {
       personalAccessToken: {
