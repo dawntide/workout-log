@@ -345,10 +345,6 @@
   /* Legacy font family tokens 제거됨. V2 타이포는 --v2-f-display / --v2-f-text /
      --v2-f-num 사용 (정의: styles/v2-tokens.css). */
 
-  /* font-variation-settings — variable font wght axis 미세 조절 토큰
-     표준 font-weight 사이 값으로 타이포그래피 계층 세분화 */
-  --fvs-normal: "wght" 400;
-
   /* Legacy font composite tokens 제거됨 (Phase 디자인 정합화 완료).
      --font-page-title / --font-section-title / --font-card-title /
      --font-body / --font-secondary / --font-numeric-metric / --font-label /

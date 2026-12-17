@@ -5,8 +5,7 @@ body {
   background-color: var(--v2-bg);
   color: var(--v2-ink);
   font-family: var(--v2-f-text);
-  /* Variable font — wght axis 기본값 (개별 요소에서 --fvs-* 토큰으로 재정의) */
-  font-variation-settings: var(--fvs-normal);
+  /* font-variation-settings로 wght를 지정하지 않는다. 상속되어 하위 요소의 font-weight를 덮는다. */
   /* 동적 뷰포트를 항상 채우도록 설정 */
   min-height: 100vh;
   min-height: 100dvh;
