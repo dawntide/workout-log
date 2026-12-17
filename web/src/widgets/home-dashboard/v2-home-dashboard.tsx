@@ -21,7 +21,7 @@ import type {
   HomeTodaySummary,
   HomeWeeklySummary,
 } from "@/lib/home/home-data-source";
-import { isHomeWorkoutComplete } from "./home-status";
+import { homeSetCountLabel, isHomeWorkoutComplete } from "./home-status";
 import {
   V2Card,
   V2Chip,
@@ -84,6 +84,7 @@ function TodayDeck({
 }) {
   const greetingName = copy.home.welcome?.active ?? "";
   void greetingName;
+  const setCountLabel = homeSetCountLabel({ ...today, hasPlan }, isComplete, locale === "ko" ? "ko" : "en");
 
   const ctaLabel = isComplete
     ? copy.home.protocol.logMore
@@ -176,13 +177,12 @@ function TodayDeck({
                   {copy.home.protocol.noProgram}
                 </V2Chip>
               )}
-              {hasPlan && today.totalPlannedSets > 0 && (
+              {setCountLabel && (
                 <span
                   className="v2-mono-label"
                   style={{ color: "var(--v2-ink-3)" }}
                 >
-                  {today.completedSets}/{today.totalPlannedSets}{" "}
-                  {locale === "ko" ? "세트" : "sets"}
+                  {setCountLabel}
                 </span>
               )}
             </div>

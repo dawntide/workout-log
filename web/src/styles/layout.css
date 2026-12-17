@@ -47,6 +47,8 @@
    * 선이 따로 떠 외곽선처럼 보여(운영 화면 확대 확인) 낮추고, 다크는 테두리가 있어야 버튼 윤곽이 서서 48%.
    */
   --v2-glass-primary-ring: 20%;
+  /* 시트 안 입력 칸에 섞는 글자색 농도(아래 시트 패널 규칙). 다크는 0%. */
+  --v2-glass-sheet-field-tint: 4%;
 }
 
 :root:is(
@@ -70,6 +72,7 @@
   --v2-glass-sheet-alpha: 90%;
   --v2-glass-tinted-alpha: 86%;
   --v2-glass-primary-ring: 48%;
+  --v2-glass-sheet-field-tint: 0%;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -85,6 +88,7 @@
     --v2-glass-sheet-alpha: 90%;
     --v2-glass-tinted-alpha: 86%;
     --v2-glass-primary-ring: 48%;
+    --v2-glass-sheet-field-tint: 0%;
   }
 }
 
@@ -93,7 +97,7 @@
 :root[data-color-theme="solarized-light"] :is(.app-shell, .mobile-bottom-sheet) { --v2-glass-alpha: 58%; }
 :root[data-color-theme="kanagawa-lotus"] :is(.app-shell, .mobile-bottom-sheet) { --v2-glass-alpha: 54%; }
 :root[data-color-theme="catppuccin-latte"] :is(.app-shell, .mobile-bottom-sheet) { --v2-glass-alpha: 69%; --v2-glass-primary-tint: 12%; }
-:root[data-color-theme="github-light"] :is(.app-shell, .mobile-bottom-sheet) { --v2-glass-alpha: 82%; --v2-glass-tinted-alpha: 96%; }
+:root[data-color-theme="github-light"] :is(.app-shell, .mobile-bottom-sheet) { --v2-glass-alpha: 82%; --v2-glass-tinted-alpha: 96%; --v2-glass-sheet-field-tint: 3%; }
 :root[data-color-theme="gruvbox-dark"] :is(.app-shell, .mobile-bottom-sheet) { --v2-glass-alpha: 68%; }
 :root[data-color-theme="kanagawa-wave"] :is(.app-shell, .mobile-bottom-sheet) { --v2-glass-alpha: 74%; }
 :root[data-color-theme="tokyo-night"] :is(.app-shell, .mobile-bottom-sheet) { --v2-glass-primary-tint: 18%; }
@@ -205,6 +209,21 @@ body:has(.app-shell > .v2-action-dock) > .mobile-bottom-sheet .mobile-bottom-she
   --v2-glass-btn-hover: color-mix(in srgb, var(--v2-ink) 12%, transparent);
   --v2-glass-btn-active: color-mix(in srgb, var(--v2-ink) var(--v2-glass-press-tint), transparent);
   --v2-glass-btn-shadow: inset 0 1px 0 var(--v2-glass-shine), inset 0 0 0 1px var(--v2-glass-edge);
+}
+
+/*
+ * 시트 패널 안 입력 칸(플랜 이름·비밀번호 등). 시트 바탕은 막 색(라이트 흰색)을 92%~불투명으로
+ * 깔기 때문에, 막을 한 겹 더 까는 카드 안 규칙을 그대로 쓰면 라이트에서 칸이 바탕과 같은 흰색이
+ * 되어 사라졌다. 라이트에서만 글자색을 옅게 섞어 칸을 세운다(농도 --v2-glass-sheet-field-tint,
+ * 다크는 0%라 그대로). 다크는 막 색이 paper라 칸이 이미 보이고, 글자색을 섞으면 의미색 대비가 4.5:1 아래로 내려간다.
+ * 농도는 test:a11y:contrast가 읽는다.
+ */
+body:has(.app-shell > .v2-action-dock) > .mobile-bottom-sheet .mobile-bottom-sheet-panel {
+  --v2-glass-field: color-mix(
+    in srgb,
+    var(--v2-ink) var(--v2-glass-sheet-field-tint),
+    color-mix(in srgb, var(--v2-glass-veil) var(--v2-glass-field-veil), transparent)
+  );
 }
 
 .app-shell:has(> .v2-action-dock) .app-main .program-list-card > * {

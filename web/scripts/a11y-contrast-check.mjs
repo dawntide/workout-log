@@ -189,6 +189,14 @@ for (const token of ["--v2-glass-field-veil", "--v2-glass-press-tint"]) {
   else failures.push(`${token} not found in layout.css`);
 }
 
+// 시트 안 입력 칸에 섞는 글자색 농도. 라이트·다크 기본값 블록에서 읽는다.
+const sheetFieldTintByMode = {};
+for (const [name, block] of Object.entries({ light: glassLightBlock, dark: glassDarkBlock })) {
+  const match = block?.match(/--v2-glass-sheet-field-tint:\s*([\d.]+)%/);
+  if (match) sheetFieldTintByMode[name] = Number(match[1]) / 100;
+  else failures.push(`--v2-glass-sheet-field-tint not found in glass ${name} defaults`);
+}
+
 // 틴트 유리 버튼(주 버튼·위험 버튼·저장 버튼): 의미색을 옅게 깐 막 위에 본문색 글자를 쓴다.
 // 농도는 layout.css의 --v2-glass-primary-tint(테마별 덮어쓰기 포함)에서 읽는다.
 const primaryTintDefault = Number(glassLightBlock?.match(/--v2-glass-primary-tint:\s*([\d.]+)%/)?.[1]);
@@ -448,9 +456,25 @@ for (const themeName of expectedThemes) {
       const sheetRgb = backdrop.map((value, index) => veil[index] * sheetA + value * (1 - sheetA));
       const onSheet = (rgb, amount) =>
         toHex(sheetRgb.map((value, index) => rgb[index] * amount + value * (1 - amount)));
+      const sheetFieldTint =
+        Number(override?.match(/--v2-glass-sheet-field-tint:\s*([\d.]+)%/)?.[1] ?? NaN) / 100 ||
+        sheetFieldTintByMode[dark ? "dark" : "light"];
+      const fieldVeil = controlTint["--v2-glass-field-veil"];
+      const sheetField = (base) => {
+        const inkRgb = hexToRgb(tokens["--v2-ink"]);
+        const veilShare = (1 - sheetFieldTint) * fieldVeil;
+        return toHex(
+          base.map(
+            (value, index) =>
+              inkRgb[index] * sheetFieldTint + veil[index] * veilShare + value * (1 - sheetFieldTint - veilShare),
+          ),
+        );
+      };
       const sheetChecks = [
         ["sheet", toHex(sheetRgb), paperTextTokens],
-        ["sheet field", onSheet(veil, controlTint["--v2-glass-field-veil"]), paperTextTokens],
+        // 시트 안 입력 칸: 글자색(sheetFieldTint)과 막(field-veil)을 섞은 색을 시트 위에 깐다.
+        // 라이트는 막이 흰색이라 칸이 사라지므로 글자색을 섞고, 다크는 0%라 막만 남는다.
+        ["sheet field", sheetField(sheetRgb), paperTextTokens],
         ["sheet tile", onSheet(hexToRgb(tokens["--v2-paper-2"]), nestedTileAlpha), paperTextTokens],
         ["sheet pressed button", onSheet(hexToRgb(tokens["--v2-ink"]), controlTint["--v2-glass-press-tint"]), ["--v2-ink", "--v2-ink-2"]],
         ...tintedGlassTones.map((tone) => [`sheet ${tone} tinted glass`, onSheet(hexToRgb(tokens[tone]), primaryTint), ["--v2-ink"]]),

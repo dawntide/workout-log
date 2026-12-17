@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { V2Card, V2Chip } from "@/components/v2/primitives";
 import type { VolumeSeriesResult } from "@workout/core/stats/volume-series-service";
+import { splitWeeklyVolume } from "./weekly-volume-split";
 
 const TARGET_WEEKS = 8;
 
@@ -132,25 +133,11 @@ export function WeeklyVolumeSection({
     [data],
   );
 
-  const { recentTotal, priorTotal, deltaPct } = useMemo(() => {
-    if (series.length === 0) {
-      return { recentTotal: 0, priorTotal: 0, deltaPct: null as number | null };
-    }
-    const splitIndex = Math.max(1, Math.floor(series.length / 2));
-    const recent = series.slice(splitIndex);
-    const prior = series.slice(0, splitIndex);
-    const sumTon = (rows: typeof series) =>
-      rows.reduce((acc, row) => acc + row.tonnage, 0);
-    const recentSum = sumTon(recent);
-    const priorSum = sumTon(prior);
-    let pct: number | null = null;
-    if (priorSum > 0) {
-      pct = ((recentSum - priorSum) / priorSum) * 100;
-    } else if (recentSum > 0) {
-      pct = 100;
-    }
-    return { recentTotal: recentSum, priorTotal: priorSum, deltaPct: pct };
-  }, [series]);
+  // 행 개수가 아니라 달력 주로 가른다 — 시리즈에는 기록이 있는 주만 있다.
+  const { recentTotal, priorTotal, deltaPct } = useMemo(
+    () => splitWeeklyVolume(data?.series ?? [], new Date(), TARGET_WEEKS / 2),
+    [data],
+  );
 
   const deltaTone =
     deltaPct == null

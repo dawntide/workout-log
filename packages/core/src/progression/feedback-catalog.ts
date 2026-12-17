@@ -59,8 +59,14 @@ function canonicalTarget(decision: FeedbackDecision): string {
 }
 
 // 표시명: canonical 리프트면 로케일 라벨, 아니면(슬롯 키 등) 이벤트의 display target 그대로.
+// PULL은 예외 — 같은 타깃이 프로그램마다 다른 종목이다(Operator·Asymptote는 풀업,
+// Greyskull·PPL은 바벨 로우). 이벤트에 실제 종목명이 실려 있으면 그것을 쓴다.
 function displayLabel(decision: FeedbackDecision, locale: FeedbackLocale): string {
   const canonical = canonicalTarget(decision);
+  if (canonical === "PULL") {
+    const exerciseName = String(decision.target ?? "").trim();
+    if (exerciseName && exerciseName.toUpperCase() !== "PULL") return exerciseName;
+  }
   const byLift = LIFT_LABEL[locale][canonical];
   if (byLift) return byLift;
   const display = String(decision.target ?? decision.progressionTarget ?? "").trim();

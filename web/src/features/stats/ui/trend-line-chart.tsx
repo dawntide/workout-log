@@ -17,6 +17,61 @@ export type TrendChartPoint = {
   value: number;
 };
 
+/**
+ * y축 범위와 눈금 간격. 눈금 5개(구간 4개)가 표시 자릿수에서 모두 다른 값이 되도록
+ * 간격을 1·2·5×10^k 중 하나로, 표시 자릿수의 최소 단위 이상으로 고른다.
+ *
+ * 예전에는 데이터 최소~최대를 그대로 4등분했다. 값이 한두 개뿐이거나 폭이 1 남짓이면
+ * 간격이 0.25가 되어, 정수로 찍을 때 "105, 105, 105, 104, 104"처럼 겹쳤다.
+ */
+export function niceAxisRange(
+  min: number,
+  max: number,
+  decimals: number,
+  segments = 4,
+): { lo: number; hi: number; step: number } {
+  const unit = 10 ** -Math.max(0, Math.floor(decimals));
+  const tidy = (value: number) => Number(value.toFixed(Math.max(0, Math.floor(decimals)) + 4));
+  const niceAtLeast = (value: number) => {
+    const target = Math.max(value, unit);
+    const exponent = Math.floor(Math.log10(target));
+    for (let k = exponent; k <= exponent + 1; k++) {
+      for (const base of [1, 2, 5]) {
+        const candidate = tidy(base * 10 ** k);
+        if (candidate >= target - 1e-9 && candidate >= unit - 1e-9) return candidate;
+      }
+    }
+    return tidy(10 ** (exponent + 1));
+  };
+  const nextNice = (step: number) => niceAtLeast(tidy(step * 1.0001) + unit / 1000);
+
+  if (max - min < 1e-9) {
+    const step = niceAtLeast(unit);
+    const center = Math.round(min / step) * step;
+    let lo = tidy(center - Math.floor(segments / 2) * step);
+    if (min >= 0 && lo < 0) lo = 0;
+    return { lo, hi: tidy(lo + segments * step), step };
+  }
+
+  let step = niceAtLeast((max - min) / segments);
+  for (let guard = 0; guard < 40; guard++) {
+    let lo = tidy(Math.floor(min / step + 1e-9) * step);
+    let hi = tidy(lo + segments * step);
+    if (hi >= max - 1e-9) {
+      // 남는 칸을 위아래로 나눠 선이 바닥에 붙지 않게 한다.
+      const spare = Math.floor((hi - max) / step + 1e-9);
+      const shift = Math.floor(spare / 2) * step;
+      if (shift > 0 && !(min >= 0 && lo - shift < 0)) {
+        lo = tidy(lo - shift);
+        hi = tidy(hi - shift);
+      }
+      return { lo, hi, step };
+    }
+    step = nextNice(step);
+  }
+  return { lo: min, hi: max, step: (max - min) / segments };
+}
+
 export function clampIndex(index: number, length: number) {
   if (length <= 0) return 0;
   return Math.max(0, Math.min(length - 1, index));
@@ -74,9 +129,10 @@ export function TrendLineChart({
     }
 
     const values = points.map((point) => point.value);
-    const min = Math.min(...values);
-    const max = Math.max(...values);
-    const span = Math.max(1, max - min);
+    const axis = niceAxisRange(Math.min(...values), Math.max(...values), guideDecimals);
+    const min = axis.lo;
+    const max = axis.hi;
+    const span = Math.max(1e-9, max - min);
     const coords = points.map((point, index) => {
       const x =
         padX + (points.length === 1 ? drawWidth / 2 : (index * drawWidth) / (points.length - 1));
@@ -94,7 +150,7 @@ export function TrendLineChart({
         : "";
 
     return { max, span, coords, linePath, areaPath };
-  }, [drawHeight, drawWidth, height, padX, padY, points]);
+  }, [drawHeight, drawWidth, guideDecimals, height, padX, padY, points]);
 
   const selectedCoord = chartGeometry.coords[activeIndex];
   const yGuides = [0, 0.25, 0.5, 0.75, 1];

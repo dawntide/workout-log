@@ -234,6 +234,22 @@ test("greyskull: AMRAP 구간별 증량과 실패 1/2를 설명", () => {
   );
 });
 
+test("PULL 타깃은 이벤트에 실린 실제 종목명으로 표시 (Greyskull의 Pull은 바벨 로우)", () => {
+  assert.equal(
+    buildCatalogRow(
+      "greyskull-lp",
+      { progressionTarget: "PULL", target: "Barbell Row", eventType: "INCREASE", reason: "increase:amrap-7reps:single:+2.5kg", before: { workKg: 50 }, after: { workKg: 52.5 } },
+      "ko",
+    ),
+    "Barbell Row — AMRAP 7렙(5–9) → 1단계 증량 50 → 52.5 (+2.5) · 다음 노출 새 무게 적용",
+  );
+  // 종목명이 없거나 타깃 키 그대로면 기존 로케일 라벨.
+  assert.equal(
+    buildCatalogRow("gzclp", { progressionTarget: "PULL", target: "PULL", eventType: "INCREASE", reason: "increase:amrap>=25:+2.5kg" }, "ko"),
+    "풀업 — AMRAP ≥25렙 달성 → 증량 (+2.5)",
+  );
+});
+
 test("starting-strength/stronglifts: 실패 임계 1/3과 다음 행동을 설명", () => {
   assert.equal(
     buildCatalogRow(
