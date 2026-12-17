@@ -35,6 +35,7 @@ import {
 } from "@workout/core/program-engine/ref5";
 import { EXERCISE_NAMES } from "@workout/core/exercise/catalog";
 import { mapExerciseNameToTarget } from "@workout/core/strength-engine/target-mapping";
+import { progressionExerciseNamesFromDefinition } from "@workout/core/progression/target-exercise-names";
 import { apiError, normalizeTimezone, resolveLocale } from "../../lib/http";
 import { type AppEnv } from "../../auth";
 
@@ -448,7 +449,8 @@ export function registerCycleOverviewRoute(plansRoutes: Hono<AppEnv>) {
 
       // PULL 칩 라벨: 같은 타깃이 프로그램마다 다른 종목이라(Operator는 풀업, Greyskull은
       // 바벨 로우) 고정 라벨 "풀업"이 틀릴 수 있다. 사이클 미리보기에 PULL 종목이 한 가지로만
-      // 나오면 그 종목명을 쓴다. 여러 종목이 섞이거나 미리보기가 없으면 기존 라벨 유지.
+      // 나오면 그 종목명을 쓴다. 미리보기가 비면(수동 플랜 등) 프로그램 정의에서 PULL 종목이
+      // 하나뿐일 때 그 이름을 쓴다. 여러 종목이 섞이면 기존 라벨 유지.
       const pullChip = targets.find((x) => x.progressionTarget === "PULL");
       if (pullChip) {
         const pullNames = new Set<string>();
@@ -460,7 +462,12 @@ export function registerCycleOverviewRoute(plansRoutes: Hono<AppEnv>) {
             }
           }
         }
-        if (pullNames.size === 1) pullChip.label = [...pullNames][0]!;
+        if (pullNames.size === 1) {
+          pullChip.label = [...pullNames][0]!;
+        } else if (pullNames.size === 0) {
+          const fromDefinition = progressionExerciseNamesFromDefinition(definition).PULL;
+          if (fromDefinition) pullChip.label = fromDefinition;
+        }
       }
 
       return c.json({
