@@ -224,9 +224,16 @@ async function waitForFontsAndRender(page: Page) {
 
 /**
  * 요소 중심을 기준으로 세로 44px · 가로 44px 구간을 1px 간격으로 elementFromPoint 검사한다.
- * 부모 overflow:hidden 잘림이나 인접 버튼 겹침이 있으면 즉시 실패한다.
+ * 부모 overflow:hidden 잘림이나 인접 버튼 겹침이 있으면 실패한다. 폼·시트가 막 열린 순간에는
+ * 자리가 잡히지 않으므로 5초까지 다시 재고, 끝내 미달이면 마지막 측정값으로 실패한다.
  */
 async function expectTapTarget44x44(locator: Locator, label: string) {
+  await expect(async () => {
+    await measureTapTarget44x44(locator, label);
+  }).toPass({ timeout: 5_000 });
+}
+
+async function measureTapTarget44x44(locator: Locator, label: string) {
   const result = await locator.evaluate((el) => {
     el.scrollIntoView({ block: "center", inline: "center" });
     const rect = el.getBoundingClientRect();
