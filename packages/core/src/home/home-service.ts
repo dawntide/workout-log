@@ -51,6 +51,9 @@ import {
 import { buildTodayLogHref, toLocalDateKey } from "@workout/core/workout-links";
 import { readActivePlanIdSetting, resolveActivePlan } from "../active-plan";
 import type { AppLocale } from "../locale";
+import { loadHomeRef5Today, type HomeRef5Session, type HomeRef5Today } from "./home-ref5-today";
+
+export type { HomeRef5Session } from "./home-ref5-today";
 
 // ─── Types ──────────────────────────────────────────────────────────
 
@@ -73,6 +76,8 @@ export type HomeTodaySummary = {
   loggedExercises: HomeTodayLoggedExercise[];
   plannedExercises: HomeTodayExercise[];
   totalPlannedSets: number;
+  /** REF5 플랜이고 오늘 기록이 없을 때만 있다. 배포 직후의 옛 캐시에는 없을 수 있다. */
+  ref5Session?: HomeRef5Session | null;
 };
 
 export type HomeTodayLoggedExercise = {
@@ -365,23 +370,43 @@ async function loadHomeData(params: {
   // 타임아웃 시 snapshot=null로 빌드 → 오늘 계획 운동 목록만 비어있고 나머지 홈 데이터는 정상 표시.
   const highlightedPlan = resolveHighlightedPlan(plans, logs, todayKey, activePlanId);
   let snapshot = null;
+  let ref5Today: HomeRef5Today | null = null;
+  const isRef5Plan = Boolean(highlightedPlan && isRef5PlanParams(highlightedPlan.params));
+  // 오늘 기록이 있으면 카드는 기록을 보이므로 다음 REF5 세션을 계산하지 않는다.
+  const loggedToday = logs.some((l) => toLocalDateKey(l.performedAt) === todayKey);
   const ref5StatusPromise: Promise<Ref5Status | null> =
-    highlightedPlan && isRef5PlanParams(highlightedPlan.params)
+    highlightedPlan && isRef5Plan
       ? fetchRef5Status(userId, highlightedPlan.id).catch(() => null)
       : Promise.resolve(null);
   const snapshotStartedAt = Date.now();
-  if (highlightedPlan) {
+  if (highlightedPlan && !(isRef5Plan && loggedToday)) {
     try {
       const timeoutPromise = new Promise<null>((resolve) =>
         setTimeout(() => resolve(null), 1_500),
       );
-      const generatePromise = generateSessionSnapshot({
-        userId,
-        planId: highlightedPlan.id,
-        sessionDate: todayKey,
-        timezone,
-      }).catch(() => null);
-      snapshot = await Promise.race([generatePromise, timeoutPromise]);
+      if (isRef5Plan) {
+        // REF5는 날짜가 아니라 정확한 시작 시각과 체중으로 처방한다.
+        const planTimezone = (highlightedPlan.params as { timezone?: unknown }).timezone;
+        ref5Today = await Promise.race([
+          loadHomeRef5Today({
+            userId,
+            planId: highlightedPlan.id,
+            planTimezone: String(planTimezone ?? "").trim() || "UTC",
+            bodyweightKg,
+            now,
+            locale,
+          }),
+          timeoutPromise,
+        ]);
+      } else {
+        const generatePromise = generateSessionSnapshot({
+          userId,
+          planId: highlightedPlan.id,
+          sessionDate: todayKey,
+          timezone,
+        }).catch(() => null);
+        snapshot = await Promise.race([generatePromise, timeoutPromise]);
+      }
     } catch {
       // ignore
     }
@@ -397,6 +422,7 @@ async function loadHomeData(params: {
     prs,
     volumeSeries,
     snapshot,
+    ref5Today,
     recentLimit,
     locale,
     timezone,
@@ -429,9 +455,11 @@ async function loadHomeData(params: {
     snapshotMs,
     totalMs: Date.now() - startedAt,
     snapshotStatus: highlightedPlan
-      ? snapshot
+      ? snapshot || ref5Today
         ? "ready"
-        : "fallback"
+        : isRef5Plan && loggedToday
+          ? "skipped"
+          : "fallback"
       : "no_plan",
   });
 
@@ -766,6 +794,7 @@ function buildHomeData(params: {
   // 갓 생성된 세션 스냅샷(SnapshotV3 또는 REF5 스냅샷) 또는 타임아웃 시 null.
   // generateSessionSnapshot이 unknown을 반환하므로 여기서도 unknown으로 받고 소비처에서 좁힌다.
   snapshot: unknown;
+  ref5Today: HomeRef5Today | null;
   recentLimit: number;
   locale: AppLocale;
   timezone: string;
@@ -776,12 +805,24 @@ function buildHomeData(params: {
   ref5Status: Ref5Status | null;
   activePlanId: string | null;
 }): HomeData {
-  const { plans, logs, prs, volumeSeries, snapshot, recentLimit, locale, todayKey, goal, goalMetrics, bodyweightKg, ref5Status, activePlanId } = params;
+  const { plans, logs, prs, volumeSeries, snapshot, ref5Today, recentLimit, locale, todayKey, goal, goalMetrics, bodyweightKg, ref5Status, activePlanId } = params;
 
   const { exercises: plannedExercises, totalSets: totalPlannedSets, plannedWeightByExercise } = buildPlannedExercises(snapshot, bodyweightKg, locale);
+  // REF5 처방은 오늘 카드에만 쓴다. 집중일과 볼륨일의 무게가 달라서 메인 리프트나 지난 세션
+  // 증감에 넣으면 무게가 줄어든 것처럼 보인다.
+  const today = buildTodaySummary(
+    plans,
+    logs,
+    ref5Today?.exercises ?? plannedExercises,
+    ref5Today?.totalSets ?? totalPlannedSets,
+    locale,
+    todayKey,
+    bodyweightKg,
+    activePlanId,
+  );
 
   return {
-    today: buildTodaySummary(plans, logs, plannedExercises, totalPlannedSets, locale, todayKey, bodyweightKg, activePlanId),
+    today: { ...today, ref5Session: ref5Today?.session ?? null },
     planOverview: buildPlanOverview(plans, locale, activePlanId),
     weeklySummary: buildWeeklySummary(logs, locale, todayKey),
     recentLimit,

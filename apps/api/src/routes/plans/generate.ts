@@ -1,3 +1,4 @@
+import { invalidateStatsCacheForUser } from "@workout/core/stats/cache";
 import { Hono } from "hono";
 
 import { and, count, desc, eq, inArray, isNotNull, max, or } from "@workout/core/db/ops";
@@ -167,6 +168,9 @@ export function registerGenerateRoute(plansRoutes: Hono<AppEnv>) {
       }
 
       const session = await generateAndSaveSession(generationInput);
+      // 홈 오늘 카드가 시작한 세션을 보인다. 취소(DELETE generated-sessions)와 같이 비우지 않으면
+      // 시작한 뒤에도 최대 90초 동안 시작 전 미리보기가 남는다. 세션은 이미 저장됐으므로 실패는 무시한다.
+      if (ref5) await invalidateStatsCacheForUser(userId).catch(() => {});
       const savedRef5 = toRecord(toRecord(session.snapshot).ref5);
       const resumed = Boolean(
         ref5 && String(savedRef5.startEventId ?? "") !== ref5.startEventId,

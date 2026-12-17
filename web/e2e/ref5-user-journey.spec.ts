@@ -2,7 +2,7 @@ import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { REF5_PROTOCOL_VERSION } from "@workout/core/program-engine/ref5";
 
 import { observeBrowser } from "./browser-failures";
-import { expectRef5StartPanelLayout } from "./ref5-start-panel";
+import { expectNoHorizontalOverflow, expectRef5StartPanelLayout } from "./ref5-start-panel";
 import { expectSurfaceContrast } from "./surface-audit";
 
 /** 반복을 입력하면 휴식이 시작되고, 휴식 줄이 진행률 줄을 대신한다. 진행률을 보려면 먼저 넘긴다. */
@@ -469,6 +469,58 @@ test("REF5 실제 사용자 기본 진입", async ({ page }, testInfo) => {
     body: browserFailures.length > 0 ? browserFailures.join("\n") : "none",
     contentType: "text/plain",
   });
+
+  expect(browserFailures).toEqual([]);
+});
+
+test("REF5 홈 오늘 카드: 미리보기 → 진행 중 → 기록", async ({ page }, testInfo) => {
+  const browserFailures = observeBrowser(page);
+  const planId = await activateRef5ProgramThroughUi(page, "home", testInfo);
+  const setting = await page.request.patch("/api/settings", {
+    data: { key: "prefs.bodyweight.kg", value: 75 },
+  });
+  expect(setting.status()).toBe(200);
+
+  // 화면을 보기 전에 홈 응답이 세션 결정과 세트 수를 싣는지 먼저 본다.
+  const previewResponse = await page.request.get("/api/home?timezone=Asia/Seoul&locale=ko");
+  expect(previewResponse.status()).toBe(200);
+  const preview = (await previewResponse.json()).today;
+  expect(preview.ref5Session).toMatchObject({ source: "preview", focus: "PULL", squatPrescription: "H3" });
+  expect(preview.totalPlannedSets).toBe(10);
+
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "하드 스쿼트 · 풀업 집중" })).toBeVisible({
+    timeout: 20_000,
+  });
+  await expect(page.getByText(/지금 시작 기준/)).toBeVisible();
+  await expect(page.getByRole("button", { name: /운동 시작/ })).toBeVisible();
+  // 풀업은 총중량이 크게, 추가중량이 괄호로 나온다. 추가중량을 총중량 자리에 쓰면 "(체중)"이 된다.
+  await expect(page.getByText(/^메인 · 3 × 3 \(\+[\d.]+\)$/)).toBeVisible();
+  await expect(page.getByText("0/10 세트", { exact: true })).toBeVisible();
+  await expectNoHorizontalOverflow(page, "홈 REF5 미리보기 390px");
+  await page.screenshot({ path: testInfo.outputPath("ref5-home-preview.png"), fullPage: true });
+
+  await openAndPreviewRef5Session(page, planId, {
+    startAt: formatLocalDateTime(new Date()),
+    mode: "NORMAL",
+    squat: "H3",
+    focus: "PULL",
+    setCount: 10,
+  });
+  await startPreviewedRef5Session(page);
+  await page.goto("/");
+  await expect(page.getByText(/ · 진행 중$/)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("heading", { name: "하드 스쿼트 · 풀업 집중" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /이어서 하기/ })).toBeVisible();
+
+  await page.goto(`/workout/log?planId=${encodeURIComponent(planId)}&context=today`);
+  await expect(page.getByLabel("REF5 종료 사유").first()).toBeVisible({ timeout: 20_000 });
+  await fillCurrentRef5Session(page);
+  await saveCurrentRef5Session(page);
+  await page.goto("/");
+  await expect(page.getByText("10세트 완료", { exact: true })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/지금 시작 기준| · 진행 중$/)).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: /벤치 집중|풀업 집중/ })).toHaveCount(0);
 
   expect(browserFailures).toEqual([]);
 });

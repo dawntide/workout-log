@@ -34,6 +34,7 @@ import {
 import { useV2BottomDockTabs } from "@/components/v2/v2-bottom-dock-context";
 import { HomeGoalSection } from "@/widgets/goal-aware/home-goal-section";
 import { PendingWorkoutDrafts } from "./pending-workout-drafts";
+import { deriveRef5SessionTitle } from "@/features/workout-log/model/session-labels";
 import { Ref5WindowProgressPanel } from "@/components/ref5/ref5-window-progress-panel";
 
 const StatsContainer = dynamic(
@@ -89,9 +90,20 @@ function TodayDeck({
   const setCountLabel = homeSetCountLabel({ ...today, hasPlan }, isComplete, locale === "ko" ? "ko" : "en");
   const cardExercises = homeCardExercises(today);
 
+  // REF5는 프로그램 이름보다 오늘 무엇을 하는지(하드/볼륨, 집중 종목)가 먼저다.
+  const ref5Session = isComplete ? null : today.ref5Session ?? null;
+  const ref5Title = ref5Session
+    ? deriveRef5SessionTitle({ decision: ref5Session }, locale === "ko" ? "ko" : "en")
+    : null;
+  const inProgress = !isComplete && (today.completedSets > 0 || ref5Session?.source === "started");
+  const ref5Basis =
+    ref5Session?.source === "started"
+      ? locale === "ko" ? "진행 중" : "In progress"
+      : locale === "ko" ? "지금 시작 기준" : "If started now";
+
   const ctaLabel = isComplete
     ? copy.home.protocol.logMore
-    : today.completedSets > 0
+    : inProgress
       ? copy.home.protocol.continue
       : hasPlan
         ? copy.home.protocol.start
@@ -110,7 +122,7 @@ function TodayDeck({
       ? locale === "ko"
         ? `오늘 운동 완료 · ${weekText}`
         : `Workout done · ${weekText}`
-      : today.completedSets > 0
+      : inProgress
         ? locale === "ko"
           ? `운동 진행 중 · ${weekText}`
           : `Workout in progress · ${weekText}`
@@ -139,17 +151,29 @@ function TodayDeck({
       {/* hero card — 오늘의 세션 */}
       <div style={{ padding: "var(--v2-s-4) 0px 0px" }}>
         <V2Card padding={0} radius="var(--v2-r-4)">
+          {ref5Title ? (
+            <p
+              className="v2-mono-label"
+              style={{
+                margin: 0,
+                padding: "var(--v2-s-5) var(--v2-s-5) 0",
+                color: "var(--v2-ink-3)",
+              }}
+            >
+              {today.programName} · <span style={{ whiteSpace: "nowrap" }}>{ref5Basis}</span>
+            </p>
+          ) : null}
           <div
             style={{
               display: "flex",
               alignItems: "baseline",
               justifyContent: "space-between",
               gap: "var(--v2-s-3)",
-              padding: "var(--v2-s-5) var(--v2-s-5) var(--v2-s-2)",
+              padding: `var(${ref5Title ? "--v2-s-1" : "--v2-s-5"}) var(--v2-s-5) var(--v2-s-2)`,
             }}
           >
             <h2 className="v2-h2" style={{ margin: 0, minWidth: 0, overflowWrap: "anywhere" }}>
-              {hasPlan ? today.programName : copy.home.protocol.selectProgram}
+              {ref5Title ?? (hasPlan ? today.programName : copy.home.protocol.selectProgram)}
             </h2>
             {setCountLabel ? (
               <span
