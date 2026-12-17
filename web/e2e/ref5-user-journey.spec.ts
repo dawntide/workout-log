@@ -2,6 +2,7 @@ import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { REF5_PROTOCOL_VERSION } from "@workout/core/program-engine/ref5";
 
 import { observeBrowser } from "./browser-failures";
+import { expectRef5StartPanelLayout } from "./ref5-start-panel";
 import { expectSurfaceContrast } from "./surface-audit";
 
 /** 반복을 입력하면 휴식이 시작되고, 휴식 줄이 진행률 줄을 대신한다. 진행률을 보려면 먼저 넘긴다. */
@@ -409,6 +410,8 @@ async function runRef5Session(
 test("REF5 실제 사용자 기본 진입", async ({ page }, testInfo) => {
   const browserFailures = observeBrowser(page);
   const planId = await activateRef5ProgramThroughUi(page, "baseline", testInfo, true);
+  await expectRef5StartPanelLayout(page, [320, 340, 350, 360, 375, 390, 768, 1280], "가입 직후");
+  await page.setViewportSize({ width: 390, height: 844 });
 
   const firstStartAt = localDateTimeDaysAgo(60);
   await page.getByLabel("실제 시작 시각").fill(firstStartAt);

@@ -6,6 +6,7 @@ import {
 } from "@workout/core/active-plan";
 import { REF5_PROTOCOL_VERSION } from "@workout/core/program-engine/ref5";
 import { isRef5PlanParams } from "../src/lib/workout-record/ref5-plan";
+import { expectNoHorizontalOverflow, expectRef5StartPanelLayout } from "./ref5-start-panel";
 
 const NAV_TIMEOUT = 30_000;
 const VIEWPORTS = [320, 340, 350, 360, 375, 390, 768, 1280] as const;
@@ -196,6 +197,13 @@ async function dismissOnboardingIfPresent(page: Page) {
   }
 }
 
+/** 홈(`/?deck=stats`)은 기록 없는 계정의 첫 방문을 /onboarding으로 보낸다. 통계만 재려면 끈다. */
+async function suppressOnboardingRedirect(page: Page) {
+  await page.addInitScript(() => {
+    window.localStorage.setItem("workout-log.v2.onboarding.done", "1");
+  });
+}
+
 async function waitForFontsAndRender(page: Page) {
   await page.waitForLoadState("load");
   await expect(page.locator(".app-main")).toBeVisible({ timeout: NAV_TIMEOUT });
@@ -212,19 +220,6 @@ async function waitForFontsAndRender(page: Page) {
   await page.evaluate(async () => {
     await document.fonts.ready;
   });
-}
-
-async function expectNoHorizontalOverflow(page: Page, context: string) {
-  const metrics = await page.evaluate(() => ({
-    scrollWidth: document.documentElement.scrollWidth,
-    clientWidth: document.documentElement.clientWidth,
-    innerWidth: window.innerWidth,
-  }));
-  expect(
-    metrics.scrollWidth,
-    `${context}: document scrollWidth(${metrics.scrollWidth}) > innerWidth(${metrics.innerWidth})`,
-  ).toBeLessThanOrEqual(metrics.innerWidth);
-  expect(metrics.clientWidth).toBe(metrics.innerWidth);
 }
 
 /**
@@ -390,16 +385,6 @@ test.describe("glass UI layout and touch targets", () => {
         await page.goto("/workout/log", { timeout: NAV_TIMEOUT });
       }
 
-      const currentPath = new URL(page.url()).pathname;
-      if (currentPath === "/program-store") {
-        await waitForFontsAndRender(page);
-        test.skip(true, "활성 플랜이 없어 /program-store로 이동됨 (비대상 상태)");
-      }
-      expect(
-        currentPath,
-        `/workout/log 예상 밖 리다이렉트 (${colorScheme}: ${currentPath})`,
-      ).toBe("/workout/log");
-
       await waitForFontsAndRender(page);
 
       // WorkoutLogScreenContent 비동기 부트스트랩/컨텍스트 로딩 스켈레톤 종료 대기
@@ -408,10 +393,6 @@ test.describe("glass UI layout and touch targets", () => {
       const errorState = page.getByText(
         /^(기록 화면 데이터를 불러오지 못했습니다|플랜 목록을 불러오지 못했습니다|Could not load workout log data|Could not load the plans list\.)$/,
       );
-      if (await errorState.isVisible()) {
-        throw new Error(`운동 기록 로드 오류: ${(await errorState.textContent())?.trim()}`);
-      }
-
       const heading = page.getByRole("heading", { name: /^(REF5 세션 결정|REF5 session decision)$/ });
       const noPlansState = page.getByText(
         /^(선택 가능한 플랜이 없습니다|No plans available to select)$/,
@@ -422,6 +403,37 @@ test.describe("glass UI layout and touch targets", () => {
       const blockedNotice = page.locator(
         '[aria-label="기록 안내 상태"], [aria-label="Log notice state"]',
       );
+
+      // 플랜이 없으면 클라이언트가 /program-store로 보낸다. goto 직후 URL은 아직 /workout/log라
+      // 이동했거나 화면이 확정된 뒤에 판정한다.
+      await expect
+        .poll(
+          async () =>
+            new URL(page.url()).pathname !== "/workout/log" ||
+            (await heading
+              .or(noPlansState)
+              .or(exerciseList)
+              .or(blockedNotice)
+              .or(errorState)
+              .first()
+              .isVisible()),
+          { timeout: 15_000, message: `운동 기록 화면이 확정되지 않음 (${colorScheme})` },
+        )
+        .toBe(true);
+
+      if (await errorState.isVisible()) {
+        throw new Error(`운동 기록 로드 오류: ${(await errorState.textContent())?.trim()}`);
+      }
+
+      const currentPath = new URL(page.url()).pathname;
+      if (currentPath === "/program-store") {
+        await waitForFontsAndRender(page);
+        test.skip(true, "활성 플랜이 없어 /program-store로 이동됨 (CI에서는 ref5-user-journey가 같은 패널을 잰다)");
+      }
+      expect(
+        currentPath,
+        `/workout/log 예상 밖 리다이렉트 (${colorScheme}: ${currentPath})`,
+      ).toBe("/workout/log");
 
       let panelFailureMessage = `활성 REF5 시작 전 패널(REF5 세션 결정)이 렌더링되지 않음 (${colorScheme})`;
 
@@ -458,66 +470,11 @@ test.describe("glass UI layout and touch targets", () => {
       // 활성 REF5 시작 전 상태(또는 판별 불가 상태)에서는 비동기 렌더를 기다리고 누락 시 실패한다.
       await expect(heading, panelFailureMessage).toBeVisible({ timeout: 5_000 });
 
-      const card = heading.locator("xpath=ancestor::div[contains(@class,'v2-card')][1]");
-      const widths = colorScheme === "dark" ? VIEWPORTS : [320, 390, 768];
-
-      for (const width of widths) {
-        await page.setViewportSize({ width, height: 800 });
-        await expectNoHorizontalOverflow(page, `/workout/log ${colorScheme} ${width}px`);
-
-        const check = await card.evaluate((cardEl) => {
-          const cardRect = cardEl.getBoundingClientRect();
-          const dtInput = cardEl.querySelector<HTMLInputElement>('input[type="datetime-local"]');
-          const bwInput = cardEl.querySelector<HTMLInputElement>('input[type="number"]');
-          const switchCheckbox = cardEl.querySelector<HTMLInputElement>('input[type="checkbox"]');
-          const switchLabel = switchCheckbox?.closest("label");
-          const buttons = Array.from(cardEl.querySelectorAll<HTMLButtonElement>("button"));
-
-          const elementsToContain: Array<{ name: string; rect: DOMRect }> = [];
-          if (dtInput) elementsToContain.push({ name: "datetime-local", rect: dtInput.getBoundingClientRect() });
-          if (bwInput) elementsToContain.push({ name: "bodyweight", rect: bwInput.getBoundingClientRect() });
-          if (switchLabel) elementsToContain.push({ name: "manualMicroLabel", rect: switchLabel.getBoundingClientRect() });
-          buttons.forEach((btn, i) => {
-            elementsToContain.push({
-              name: btn.textContent?.trim() || `button-${i}`,
-              rect: btn.getBoundingClientRect(),
-            });
-          });
-
-          const outOfCard = elementsToContain
-            .filter(
-              ({ rect }) =>
-                rect.left < cardRect.left - 0.5 || rect.right > cardRect.right + 0.5,
-            )
-            .map(
-              ({ name, rect }) =>
-                `${name}[${rect.left.toFixed(1)},${rect.right.toFixed(1)}] vs card[${cardRect.left.toFixed(1)},${cardRect.right.toFixed(1)}]`,
-            );
-
-          return {
-            cardLeft: cardRect.left,
-            cardRight: cardRect.right,
-            dtStep: dtInput?.getAttribute("step") ?? null,
-            dtWidth: dtInput?.getBoundingClientRect().width ?? 0,
-            switchLabelHeight: switchLabel?.getBoundingClientRect().height ?? 0,
-            buttonHeights: buttons.map((b) => ({
-              text: b.textContent?.trim() ?? "",
-              height: b.getBoundingClientRect().height,
-            })),
-            outOfCard,
-          };
-        });
-
-        expect(check.cardLeft).toBeGreaterThanOrEqual(-0.5);
-        expect(check.cardRight).toBeLessThanOrEqual(width + 0.5);
-        expect(check.outOfCard, `${width}px REF5 카드 밖 넘침`).toEqual([]);
-        expect(check.dtStep).toBe("1");
-        expect(check.dtWidth).toBeGreaterThanOrEqual(180);
-        expect(check.switchLabelHeight).toBeGreaterThanOrEqual(44);
-        for (const btn of check.buttonHeights) {
-          expect(btn.height, `${width}px 버튼 '${btn.text}' 높이`).toBeGreaterThanOrEqual(44);
-        }
-      }
+      await expectRef5StartPanelLayout(
+        page,
+        colorScheme === "dark" ? VIEWPORTS : [320, 390, 768],
+        colorScheme,
+      );
     }
   });
 
@@ -562,6 +519,7 @@ test.describe("glass UI layout and touch targets", () => {
   test("4. 통계: 좁은 폭 종목명 식별성·비겹침·넓은 화면 2열 유지 및 44x44px 터치 영역", async ({
     page,
   }) => {
+    await suppressOnboardingRedirect(page);
     for (const colorScheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme });
       await page.goto("/?deck=stats", { timeout: NAV_TIMEOUT });
@@ -979,6 +937,22 @@ test.describe("glass UI layout and touch targets", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
+    // nightly의 쿠키 없는 폴백 계정은 apps/api에서 401이라 목록이 비고(agent-reference "env 폴백
+    // 비대칭"), 새로 가입한 계정은 관리자가 아니라 편집이 없다. 재는 것은 행의 동작이므로 목록만 고정한다.
+    await page.route(
+      (url) => url.pathname === "/api/exercises",
+      async (route) => {
+        if (route.request().method() !== "GET") return route.abort();
+        await route.fulfill({
+          json: {
+            items: [
+              { id: "layout-squat", name: "Back Squat", category: "Legs", aliases: [] },
+              { id: "layout-bench", name: "Bench Press", category: "Chest", aliases: [] },
+            ],
+          },
+        });
+      },
+    );
     await page.goto("/exercises", { timeout: NAV_TIMEOUT });
     await skipIfUnauthenticated(page);
     await waitForFontsAndRender(page);
@@ -1134,6 +1108,7 @@ test.describe("glass UI layout and touch targets", () => {
   test("7. 통계 기간 지정 달력: 320~390px Paper/Obsidian 토요일 수납·기본 테두리 제거·CUSTOM 적용 및 복귀", async ({
     page,
   }) => {
+    await suppressOnboardingRedirect(page);
     for (const colorScheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme });
       await page.goto("/?deck=stats", { timeout: NAV_TIMEOUT });
