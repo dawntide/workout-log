@@ -119,13 +119,13 @@ export function PlanManageSheet({
             />
             <PlanDetailRow
               label={copy.plansManage.createdAt}
-              value={formatDateTime(managedPlan.createdAt)}
+              value={formatDateTime(managedPlan.createdAt, locale)}
             />
             <PlanDetailRow
               label={copy.plansManage.lastPerformedAt}
               value={
                 managedPlan.lastPerformedAt
-                  ? formatDateTime(managedPlan.lastPerformedAt)
+                  ? formatDateTime(managedPlan.lastPerformedAt, locale)
                   : copy.plansManage.noRecord
               }
             />

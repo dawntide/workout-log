@@ -22,6 +22,7 @@ import {
   type ProgramTemplate,
 } from "@workout/core/program-store/model";
 import { getWendler531VariantPresentation } from "@/features/program-store/model/view";
+import { programTagLabel } from "@/features/program-store/model/tag-labels";
 
 // ─── Local helpers ────────────────────────────────────────────────────────────
 
@@ -435,14 +436,16 @@ export function ProgramDetailSheet({
 
   // ── Level badge metadata ──
   const levelBadge = (() => {
+    // 한국어 화면은 한국어 등급명, 영어 화면만 대문자 약식 배지.
+    const ko = locale === "ko";
     if (difficultyLevel === "초급" || difficultyLevel === "Beginner")
-      return { label: "BEGINNER", color: "var(--v2-c-info)" };
+      return { label: ko ? "초급" : "BEGINNER", color: "var(--v2-c-info)" };
     if (difficultyLevel === "중급" || difficultyLevel === "Intermediate")
-      return { label: "INTERMEDIATE", color: "var(--v2-accent)" };
+      return { label: ko ? "중급" : "INTERMEDIATE", color: "var(--v2-accent)" };
     if (difficultyLevel === "고급" || difficultyLevel === "Advanced")
-      return { label: "ADVANCED", color: "var(--v2-c-warning)" };
-    if (isCustom) return { label: "CUSTOM", color: "var(--v2-c-info)" };
-    return { label: "STANDARD", color: "var(--v2-accent)" };
+      return { label: ko ? "고급" : "ADVANCED", color: "var(--v2-c-warning)" };
+    if (isCustom) return { label: ko ? "직접 만듦" : "CUSTOM", color: "var(--v2-c-info)" };
+    return { label: ko ? "일반" : "STANDARD", color: "var(--v2-accent)" };
   })();
 
   const archItems = buildArchItems(item, locale);
@@ -465,7 +468,7 @@ export function ProgramDetailSheet({
         <div style={{ display: "flex", gap: "var(--v2-s-1)", flexWrap: "wrap" }}>
           {tags.slice(0, 3).map((tag) => (
             <V2Chip key={tag} tone={tagChipTone(tag)}>
-              {tag}
+              {programTagLabel(tag, locale)}
             </V2Chip>
           ))}
         </div>
@@ -499,9 +502,9 @@ export function ProgramDetailSheet({
             className="v2-mono-label"
             style={{
               fontSize: "var(--v2-t-eyebrow)",
-              letterSpacing: "0.12em",
+              letterSpacing: locale === "ko" ? 0 : "0.12em",
               color: "var(--v2-ink-2)",
-              textTransform: "uppercase",
+              textTransform: locale === "ko" ? "none" : "uppercase",
             }}
           >
             {levelBadge.label}
@@ -524,7 +527,7 @@ export function ProgramDetailSheet({
         >
           {tags.slice(3).map((tag) => (
             <V2Chip key={tag} tone={tagChipTone(tag)}>
-              {tag}
+              {programTagLabel(tag, locale)}
             </V2Chip>
           ))}
         </div>

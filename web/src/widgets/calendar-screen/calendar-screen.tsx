@@ -284,7 +284,7 @@ export function CalendarScreen({
         >
           <V2SectionHeader
             level="h1"
-            eyebrow={locale === "ko" ? "캘린더" : "Calendar"}
+            eyebrow={locale === "ko" ? "일정" : "Schedule"}
             title={copy.calendar.title}
             description={
               locale === "ko"

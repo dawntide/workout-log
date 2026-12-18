@@ -1,7 +1,7 @@
 "use client";
 
 import { SearchInput } from "@/components/ui/search-input";
-import { V2PrimaryBtn, V2SecondaryBtn, V2SectionHeader } from "@/components/v2/primitives";
+import { V2SecondaryBtn, V2SectionHeader } from "@/components/v2/primitives";
 import { AppPage, PageSection, StateBlock } from "@/components/ui/page-layout";
 import type {
   ProgramFacetGroup,
@@ -240,9 +240,10 @@ export function ProgramStoreBrowseContent({
               : "Start from an existing program or build a fresh structure from scratch."
           }
           action={(
-            <V2PrimaryBtn full onClick={onOpenCreateSheet}>
+            // 색 버튼은 프로그램 카드의 시작 버튼이 맡는다. 만들기는 제목 옆 버튼과 같은 보조 버튼.
+            <V2SecondaryBtn full icon="add" onClick={onOpenCreateSheet}>
               {locale === "ko" ? "프로그램 만들기" : "Create Program"}
-            </V2PrimaryBtn>
+            </V2SecondaryBtn>
           )}
         />
       </PageSection>

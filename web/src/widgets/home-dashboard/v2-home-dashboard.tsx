@@ -45,8 +45,8 @@ const StatsContainer = dynamic(
   {
     loading: () => (
       <div
+        // 모듈 수준 로더라 로케일을 모른다. 영어 고정 라벨 대신 라벨 없이 busy만 알린다.
         aria-busy="true"
-        aria-label="Loading statistics"
         style={{ minHeight: "50dvh" }}
       />
     ),

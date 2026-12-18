@@ -116,7 +116,8 @@ function MetricCard({
             {value}
           </span>
           {unit ? (
-            <span className="v2-label" style={{ color: "var(--v2-ink-2)" }}>
+            // 단위(kg 등)는 소문자 그대로 — v2-label의 대문자 변환을 끈다("105.0 KG" 방지).
+            <span className="v2-label" style={{ color: "var(--v2-ink-2)", textTransform: "none", letterSpacing: 0 }}>
               {unit}
             </span>
           ) : null}

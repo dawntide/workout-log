@@ -1,4 +1,5 @@
-import { V2Hairline, V2NavRow, V2PrimaryBtn } from "@/components/v2/primitives";
+import { V2Hairline, V2NavRow } from "@/components/v2/primitives";
+import { CalendarOptionsHeader } from "./_components/calendar-options-header";
 import { APP_ROUTES } from "@/lib/app-routes";
 import { getAppCopy, resolveRequestLocale } from "@/lib/i18n/messages";
 
@@ -14,6 +15,13 @@ function toSelectionHref(pathname: string, returnTo: string) {
   const sp = new URLSearchParams();
   sp.set("returnTo", returnTo);
   return `${pathname}?${sp.toString()}`;
+}
+
+// 저장값(month/week)을 화면에 그대로 내보내지 않는다.
+function viewModeLabel(value: string, locale: "ko" | "en") {
+  if (value === "week") return locale === "ko" ? "주간" : "Week";
+  if (value === "month") return locale === "ko" ? "월간" : "Month";
+  return value;
 }
 
 type SettingItem = {
@@ -49,7 +57,7 @@ export default async function CalendarOptionsPage({
       href: toSelectionHref("/calendar/options/select/view-mode", returnTo),
       label: copy.calendarOptions.fields.viewMode.label,
       description: copy.calendarOptions.fields.viewMode.description,
-      currentValue: viewMode,
+      currentValue: viewModeLabel(viewMode, locale),
       iconSymbol: "grid_view",
     },
     {
@@ -80,47 +88,14 @@ export default async function CalendarOptionsPage({
 
   return (
     <div>
-      <div
-        style={{
-          paddingBottom: "var(--v2-s-4)",
-          marginBottom: "var(--v2-s-7)",
-        }}
-      >
-        <p
-          className="v2-eyebrow"
-          style={{ color: "var(--v2-accent)", marginBottom: 4 }}
-        >
-          {copy.calendarOptions.eyebrow}
-        </p>
-        <h1 className="v2-h1" style={{ margin: "0 0 var(--v2-s-2)" }}>
-          {copy.calendarOptions.title}
-        </h1>
-        <p
-          className="v2-small"
-          style={{
-            color: "var(--v2-ink-2)",
-            margin: "0 0 var(--v2-s-4)",
-            lineHeight: 1.5,
-          }}
-        >
-          {copy.calendarOptions.description}
-        </p>
-        <V2PrimaryBtn
-          as="a"
-          href={APP_ROUTES.calendarHome}
-          icon="arrow_back"
-          style={{
-            minHeight: "var(--v2-s-8)",
-            padding: "var(--v2-s-2) var(--v2-s-5)",
-            borderRadius: "var(--v2-r-pill)",
-            fontSize: "var(--v2-t-small)",
-          }}
-        >
-          {copy.calendarOptions.backToCalendar}
-        </V2PrimaryBtn>
-        <div style={{ marginTop: "var(--v2-s-4)" }}>
-          <V2Hairline />
-        </div>
+      <CalendarOptionsHeader
+        eyebrow={copy.calendarOptions.eyebrow}
+        title={copy.calendarOptions.title}
+        description={copy.calendarOptions.description}
+        backLabel={copy.calendarOptions.backToCalendar}
+      />
+      <div style={{ marginBottom: "var(--v2-s-5)" }}>
+        <V2Hairline />
       </div>
 
       <h2 className="v2-label" style={{ margin: "0 0 var(--v2-s-2)" }}>

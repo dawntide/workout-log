@@ -59,8 +59,8 @@ const PrRow = memo(function PrRow({
         gap: "var(--v2-s-2)",
         padding: "var(--v2-s-3) var(--v2-s-3)",
         borderRadius: "var(--v2-r-2)",
-        background: "var(--v2-paper)",
-        boxShadow: "var(--v2-elev-1)",
+        background: "var(--v2-glass-card, var(--v2-paper))",
+        boxShadow: "var(--v2-glass-card-shadow, var(--v2-elev-1))",
         textDecoration: "none",
         transition: "background 0.12s ease",
       }}
@@ -132,7 +132,8 @@ const PrRow = memo(function PrRow({
             letterSpacing: "0.08em",
           }}
         >
-          IMPROVED
+          {/* 90일 안 첫 기록 대비 e1RM 향상폭(kg). 기록이 한 번뿐이면 0.0이 맞는 값이다. */}
+          {locale === "ko" ? "향상 kg" : "IMPROVED KG"}
         </p>
       </div>
       <span

@@ -5,6 +5,7 @@ import type { JudgmentHistoryEntry } from "@workout/core/progression/event-histo
 import type { PlanForManage } from "@/server/services/plans/get-plans-for-manage";
 import { selectDisplayStrengthBaselineKeys } from "@workout/core/program-store/model";
 import type { Ref5Status } from "@workout/core/program-engine/ref5-status";
+import { koreanExerciseLabel } from "@workout/core/exercise/catalog";
 
 export type Plan = PlanForManage;
 export type StrengthBaselineDraft = Record<string, { oneRepMaxKg: number; trainingMaxKg: number }>;
@@ -112,9 +113,26 @@ export function targetLabelFromKey(key: string) {
   return key;
 }
 
-export function shortTargetLabel(key: string, exerciseNames?: Record<string, string>) {
+// 한국어 화면의 현재 진행 상태 라벨 — 판정 이력(feedback-catalog의 LIFT_LABEL)과 같은 말.
+const TARGET_LABELS_KO: Record<string, string> = {
+  SQUAT: "스쿼트",
+  BENCH: "벤치프레스",
+  DEADLIFT: "데드리프트",
+  OHP: "오버헤드프레스",
+  PULL: "풀업",
+};
+
+export function shortTargetLabel(
+  key: string,
+  exerciseNames?: Record<string, string>,
+  locale: "ko" | "en" = "en",
+) {
   // PULL은 프로그램마다 종목이 다르다(풀업/바벨 로우) — 정의에서 읽은 실제 종목명이 있으면 그것.
-  if (key === "PULL" && exerciseNames?.PULL) return exerciseNames.PULL;
+  if (key === "PULL" && exerciseNames?.PULL) {
+    const name = exerciseNames.PULL;
+    return locale === "ko" ? koreanExerciseLabel(name) ?? name : name;
+  }
+  if (locale === "ko" && TARGET_LABELS_KO[key]) return TARGET_LABELS_KO[key];
   if (key === "DEADLIFT") return "DL";
   if (TARGET_LABELS[key]) return TARGET_LABELS[key];
   return targetLabelFromKey(key);
@@ -148,10 +166,15 @@ export function planWithPatchedFields(prevPlan: Plan, updatedPlan: Plan): Plan {
   };
 }
 
-export function formatDateTime(value: string) {
+// 앱 로케일로 표기한다(기기·브라우저 기본 로케일을 따르면 한국어 화면에 "12/16/2026, 8:11 AM"이 섞인다).
+// 시간대는 기기 시간대를 그대로 쓴다.
+export function formatDateTime(value: string, locale: "ko" | "en" = "en") {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "-";
-  return date.toLocaleString();
+  return new Intl.DateTimeFormat(locale === "ko" ? "ko-KR" : "en-US", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(date);
 }
 
 export function daysSince(value: string | null | undefined) {

@@ -241,7 +241,16 @@ test("PULL 타깃은 이벤트에 실린 실제 종목명으로 표시 (Greyskul
       { progressionTarget: "PULL", target: "Barbell Row", eventType: "INCREASE", reason: "increase:amrap-7reps:single:+2.5kg", before: { workKg: 50 }, after: { workKg: 52.5 } },
       "ko",
     ),
-    "Barbell Row — AMRAP 7렙(5–9) → 1단계 증량 50 → 52.5 (+2.5) · 다음 노출 새 무게 적용",
+    "바벨 로우 — AMRAP 7렙(5–9) → 1단계 증량 50 → 52.5 (+2.5) · 다음 노출 새 무게 적용",
+  );
+  // 영어 줄은 카탈로그 이름 그대로.
+  assert.match(
+    buildCatalogRow(
+      "greyskull-lp",
+      { progressionTarget: "PULL", target: "Barbell Row", eventType: "INCREASE", reason: "increase:amrap-7reps:single:+2.5kg", before: { workKg: 50 }, after: { workKg: 52.5 } },
+      "en",
+    ) ?? "",
+    /^Barbell Row — /,
   );
   // 종목명이 없거나 타깃 키 그대로면 기존 로케일 라벨.
   assert.equal(

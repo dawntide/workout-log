@@ -131,9 +131,9 @@ function StrengthCard({
         cursor: onClick ? "pointer" : "default",
         minHeight: "var(--v2-s-9)",
         padding: "var(--v2-s-4)",
-        background: "var(--v2-paper)",
+        background: "var(--v2-glass-card, var(--v2-paper))",
         borderRadius: "var(--v2-r-4)",
-        boxShadow: "var(--v2-elev-1)",
+        boxShadow: "var(--v2-glass-card-shadow, var(--v2-elev-1))",
         color: "var(--v2-c-onerm)",
       }}
     >
