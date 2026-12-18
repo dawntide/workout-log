@@ -391,6 +391,21 @@ export function canonicalExerciseNameForInput(raw: string): string | null {
 }
 
 /**
+ * 한국어 화면에서 쓸 종목 표시명 — 큐레이션 카탈로그의 한글 별칭 중 첫 번째.
+ *
+ * 진행 판정·현재 상태처럼 리프트 라벨("스쿼트")과 실제 종목명("Barbell Row")이 한 줄에
+ * 섞이는 곳에서 쓴다. 한글 별칭이 없거나 카탈로그 밖 종목이면 `null`(호출부가 원래 이름 유지).
+ */
+export function koreanExerciseLabel(exerciseName: string): string | null {
+  const canonical = canonicalExerciseNameForInput(exerciseName);
+  if (!canonical) return null;
+  const item = CURATED_EXERCISE_CATALOG.find((candidate) => candidate.name === canonical);
+  if (!item) return null;
+  const hangul = item.aliases.find((alias) => /[\uAC00-\uD7A3]/.test(alias));
+  return hangul ?? null;
+}
+
+/**
  * 종목 이름(별칭 포함)으로 장비를 해석한다. 카탈로그에 없으면 `"unknown"`.
  *
  * 사용자가 직접 만든 운동은 카탈로그에 없으므로 `"unknown"`이 되고, 플레이트 계산기는

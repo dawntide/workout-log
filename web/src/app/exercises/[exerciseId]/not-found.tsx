@@ -7,8 +7,8 @@ export default function ExerciseDetailNotFound() {
     <div style={{ padding: "var(--v2-s-6)" }}>
       <div
         style={{
-          background: "var(--v2-paper)",
-          boxShadow: "var(--v2-elev-1)",
+          background: "var(--v2-glass-card, var(--v2-paper))",
+          boxShadow: "var(--v2-glass-card-shadow, var(--v2-elev-1))",
           borderRadius: "var(--v2-r-1)",
           padding: "var(--v2-s-5)",
           maxWidth: 480,

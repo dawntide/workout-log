@@ -28,10 +28,10 @@ export const Stats1RMChartSection = memo(function Stats1RMChartSection({
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--v2-s-3)" }}>
       <div
         style={{
-          background: "var(--v2-paper)",
+          background: "var(--v2-glass-card, var(--v2-paper))",
           borderRadius: "var(--v2-r-1)",
           overflow: "hidden",
-          boxShadow: "var(--v2-elev-1)",
+          boxShadow: "var(--v2-glass-card-shadow, var(--v2-elev-1))",
         }}
       >
         <header
@@ -90,15 +90,15 @@ export const Stats1RMChartSection = memo(function Stats1RMChartSection({
 
       <div
         style={{
-          background: "var(--v2-paper)",
+          background: "var(--v2-glass-card, var(--v2-paper))",
           borderRadius: "var(--v2-r-1)",
           padding: "var(--v2-s-4)",
-          boxShadow: "var(--v2-elev-1)",
+          boxShadow: "var(--v2-glass-card-shadow, var(--v2-elev-1))",
         }}
       >
         <div className="metric-1rm" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div>
-            <span className="metric-label" style={{ display: "block", marginBottom: "2px" }}>
+            <span className="metric-label" style={{ display: "block", marginBottom: "2px", textTransform: "none", letterSpacing: 0 }}>
               {locale === "ko" ? "최고 e1RM" : "Best e1RM"}
             </span>
             <span className="v2-small" style={{ color: "var(--v2-ink-2)" }}>

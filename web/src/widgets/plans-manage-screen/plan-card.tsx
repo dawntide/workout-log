@@ -1,7 +1,7 @@
 import {
   V2Card,
   V2Chip,
-  V2PrimaryBtn,
+  V2SecondaryBtn,
   V2Stack,
 } from "@/components/v2/primitives";
 import {
@@ -87,13 +87,14 @@ export function PlanCardV2({
           </p>
         </V2Stack>
 
-        <V2PrimaryBtn
+        {/* 색 버튼은 화면에 하나(위 "프로그램 스토어 둘러보기"). 카드마다 반복되는 관리는 보조 버튼. */}
+        <V2SecondaryBtn
           full
           icon="tune"
           onClick={onManage}
         >
           {copy.plansManage.manage}
-        </V2PrimaryBtn>
+        </V2SecondaryBtn>
       </V2Stack>
     </V2Card>
   );

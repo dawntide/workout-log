@@ -121,11 +121,8 @@ export const CalendarSelectedDateSection = memo(
     );
 
     const isToday = selectedDate === today;
-    const headerLabel = isToday
-      ? locale === "ko"
-        ? "오늘"
-        : "Today"
-      : formatCalendarDay(selectedDate, locale);
+    // 오늘이면 옆에 "오늘" 칩이 붙으므로 제목은 늘 날짜로 둔다(같은 말 두 번 방지).
+    const headerLabel = formatCalendarDay(selectedDate, locale);
 
     return (
       <section>

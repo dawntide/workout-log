@@ -8,6 +8,7 @@
 // summary.ts(저장 직후 한 줄 요약)와 역할 분리: 여기는 판정 카드·세션 배너용 구조화 문구.
 
 import { resolveAutoProgressionProgram } from "./reducer";
+import { koreanExerciseLabel } from "../exercise/catalog";
 
 export type FeedbackLocale = "ko" | "en";
 
@@ -65,7 +66,10 @@ function displayLabel(decision: FeedbackDecision, locale: FeedbackLocale): strin
   const canonical = canonicalTarget(decision);
   if (canonical === "PULL") {
     const exerciseName = String(decision.target ?? "").trim();
-    if (exerciseName && exerciseName.toUpperCase() !== "PULL") return exerciseName;
+    if (exerciseName && exerciseName.toUpperCase() !== "PULL") {
+      // 한국어 줄에서는 다른 리프트 라벨(스쿼트 등)과 맞춰 한글 별칭으로("바벨 로우").
+      return locale === "ko" ? koreanExerciseLabel(exerciseName) ?? exerciseName : exerciseName;
+    }
   }
   const byLift = LIFT_LABEL[locale][canonical];
   if (byLift) return byLift;

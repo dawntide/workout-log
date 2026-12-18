@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 /**
  * 도메인 무관 추이 라인 차트 — e1RM과 체중이 같은 구현을 쓴다.
@@ -112,9 +112,11 @@ export function TrendLineChart({
 
   const width = 1000;
   const height = 400;
-  const padX = 60;
+  // 왼쪽은 y축 라벨 자리라 오른쪽보다 넓다("105.5"가 잘리지 않게).
+  const padX = 84;
+  const padRight = 40;
   const padY = 40;
-  const drawWidth = width - padX * 2;
+  const drawWidth = width - padX - padRight;
   const drawHeight = height - padY * 2;
 
   const chartGeometry = useMemo(() => {
@@ -155,9 +157,30 @@ export function TrendLineChart({
   const selectedCoord = chartGeometry.coords[activeIndex];
   const yGuides = [0, 0.25, 0.5, 0.75, 1];
 
+  // viewBox(1000폭)가 화면 폭(~350–450px)으로 줄어들어 라벨 글자가 6px 남짓으로 작아졌다.
+  // 실제 그려진 폭을 재서, 화면에서 12px이 되도록 viewBox 단위 글자 크기를 정한다.
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [renderedWidth, setRenderedWidth] = useState(0);
+  useEffect(() => {
+    const node = svgRef.current;
+    if (!node || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver((entries) => {
+      const next = entries[0]?.contentRect.width ?? 0;
+      if (next > 0) setRenderedWidth(next);
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+  const AXIS_LABEL_PX = 12;
+  const axisLabelUnits =
+    renderedWidth > 0
+      ? Math.min(40, Math.max(14, (AXIS_LABEL_PX * width) / renderedWidth))
+      : 28;
+
   return (
     <div style={{ position: "relative", width: "100%", overflow: "hidden" }}>
       <svg
+        ref={svgRef}
         viewBox={`0 0 ${width} ${height}`}
         style={{ width: "100%", height: "auto", display: "block", color: colorToken }}
         role="img"
@@ -186,7 +209,7 @@ export function TrendLineChart({
               <line
                 x1={padX}
                 y1={y}
-                x2={width - padX}
+                x2={width - padRight}
                 y2={y}
                 stroke="currentColor"
                 strokeWidth="1"
@@ -198,8 +221,9 @@ export function TrendLineChart({
                 textAnchor="end"
                 dominantBaseline="middle"
                 style={{
-                  fill: "var(--v2-ink-3)",
-                  fontSize: "var(--v2-t-14)",
+                  // ink-3은 다크 유리 카드 위에서 흐려 읽기 어려웠다.
+                  fill: "var(--v2-ink-2)",
+                  fontSize: axisLabelUnits,
                   fontVariantNumeric: "tabular-nums",
                 }}
               >

@@ -28,14 +28,14 @@ const configs: Record<SelectField, FieldConfig> = {
     paramKey: "viewMode",
     defaultValue: "month",
     options: [
-      { value: "month", label: "month", description: "월간 6주 그리드로 표시합니다." },
-      { value: "week", label: "week", description: "1주 집중 그리드로 표시합니다." },
+      { value: "month", label: "월간", description: "월간 6주 그리드로 표시합니다." },
+      { value: "week", label: "주간", description: "1주 집중 그리드로 표시합니다." },
     ],
   },
   "auto-open": {
     title: "열기 동작",
     sectionTitle: "열기 방식",
-    sectionFootnote: "수동 확인이 필요하면 OPEN_ONLY를 권장합니다.",
+    sectionFootnote: "수동 확인이 필요하면 날짜만 열기를 권장합니다.",
     paramKey: "autoOpen",
     defaultValue: "OPEN_ONLY",
     options: [

@@ -127,6 +127,8 @@ body:has(.app-shell > .v2-action-dock) > .mobile-bottom-sheet {
     inset 0 0 0 1px var(--v2-glass-edge),
     var(--v2-elev-2);
   --v2-glass-inset-shadow: var(--v2-glass-card-shadow);
+  /* 세그먼트·범위 칩의 선택된 칸. 불투명 paper(Paper 테마에서 베이지)를 쓰지 않고 막 색을 짙게 깐다. */
+  --v2-glass-selected: color-mix(in srgb, var(--v2-glass-veil) 86%, transparent);
   --v2-glass-btn: color-mix(in srgb, var(--v2-glass-veil) calc(var(--v2-glass-alpha) - 8%), transparent);
   --v2-glass-btn-hover: color-mix(in srgb, var(--v2-glass-veil) calc(var(--v2-glass-alpha) + 6%), transparent);
   --v2-glass-btn-active: color-mix(in srgb, var(--v2-paper-3) 76%, transparent);
@@ -296,6 +298,7 @@ body:has(.app-shell > .v2-action-dock) > .mobile-bottom-sheet .mobile-bottom-she
   body:has(.app-shell > .v2-action-dock) > .mobile-bottom-sheet,
   body:has(.app-shell > .v2-action-dock) > .mobile-bottom-sheet .mobile-bottom-sheet-panel {
     --v2-glass-card: var(--v2-paper);
+    --v2-glass-selected: var(--v2-paper);
     --v2-glass-sheet-solid: var(--v2-paper);
     --v2-glass-inset: var(--v2-paper-2);
     --v2-glass-row: var(--v2-paper);

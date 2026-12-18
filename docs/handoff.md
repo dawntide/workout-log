@@ -1,5 +1,5 @@
 # 인계 문서 (덮어쓰기)
-- 갱신: 2026-12-18 10:50 KST / 브랜치: docs/handoff-2026-12-18 / 기준: 9d8016d0(#826) / 작성 도구: Claude Code
+- 갱신: 2026-12-18 15:30 KST / 브랜치: claude/project-thread-42mycz / 기준: 59cf03d5(#827) / 작성 도구: Claude Code
 
 작업을 마치거나 중단할 때 이 문서를 **덮어써서** 갱신한다. 이력은 `docs/decisions.md`와 git에 있다. "현재 상태"는 2026-12-15에 운영 DB(Dev 계정, 읽기 전용)로 다시 확인했다(마지막 세션 12/14, rev 69). "다음 할 일 / 열린 항목"은 2026-11-03 메모리 이전분이라 검증하지 않은 항목이 섞여 있다.
 
@@ -14,6 +14,17 @@
 
 ## 진행 중
 
+- **운영 빈틈 9건 수정(12/18, draft PR, 병합 승인 대기)**: 운영(v59cf03d)을 테스트 계정으로 점검해 찾은 9건. 내용과 버린 대안은 `decisions.md` 2026-12-18 "운영 빈틈 9건".
+  1. `/stats/prs` 목록이 운영에서 비었다: React Compiler(운영만 켜짐)가 목록 JSX를 안정적인 virtualizer 인스턴스에 묶어 첫 렌더(0행)를 재사용(컴파일 출력으로 확인). 가상화를 빼고 그냥 그린다. [미확인] 운영 화면(배포 후).
+  2. 남은 불투명 베이지 타일(통계·PR 행·1RM 차트·플랜 컨텍스트·종목 없음·빈 상태 아이콘)을 유리 토큰으로, 선택된 세그먼트·칩은 새 `--v2-glass-selected`.
+  3·4. 캘린더 옵션·세션 요약 제목을 `V2SectionHeader level="h1"`로(#825 규칙). 캘린더 보기 값 한글(월간/주간).
+  5. 플랜 카드 "관리"·스토어 "만들기"를 보조 버튼으로(화면당 색 버튼 1개). 6. 캘린더 선택일 라벨 중복 제거, eyebrow "일정".
+  7. 영어·대문자 라벨 한글화(추정 1RM, 향상 kg, 프로그램 태그·레벨 배지 등, `tag-labels.ts`). PULL 판정 문구·플랜 상세는 카탈로그 한글 별칭(`koreanExerciseLabel`).
+  8. PR 기록 종목 필터를 전체 카탈로그 대신 기록 있는 종목만(전체 기간 `fetchPrsList`, 응답 형태 그대로).
+  9. 날짜 표기를 앱 언어로 고정(`Intl`), 다크 차트 Y축 글자 크기·색. PR 칩 0.0kg은 기록 2회라 맞는 값(단위만 붙임). 근육군 회복 0%는 표시 버그가 아니라 cold start 한계(8주 미만 기록도 8로 나눔) — 공식 변경이라 손대지 않았고 사용자 결정 대기.
+  - 통과: web typecheck·lint·lint:design·test:unit 271·test:a11y:contrast(14테마), core typecheck·test 805·lint:boundary, apps/api lint:boundary. [미확인] 빌드, E2E, 320/390px, iOS 실기기.
+  - 남김: `set-editor-controls.tsx`의 `SwipeableSetRow`는 쓰는 곳 없는 죽은 코드. 범위 밖 불투명 paper(캘린더 범위 선택, 대리 로그인 독, 목표 무게 칩, 비밀번호 찾기, 종목 선택 필드, 오버라이드, 기록 스켈레톤, 디자인 카탈로그).
+  - 주의: 종목 카탈로그 목록의 virtualizer는 그 컴포넌트가 컴파일에 실패(try/finally)해 메모되지 않아서 동작한다. 컴파일되게 바꾸면 1번과 같은 증상이 날 수 있다.
 - **홈·운동 기록 기준 화면(12/17, #821 병합, 운영 배포)**: 승인된 시안대로 배경·카드 타일·판정창·홈 카드·기록 화면 제목/취소 위치를 바꿨다. 내용과 버린 대안은 `decisions.md` 2026-12-17 "홈·운동 기록 기준 화면". 배경·타일은 공통 스타일이라 모든 화면에 적용된다. 통과: lint·lint:design·typecheck·대비(14테마)·유닛(47+271)·E2E 81건(`glass-ui-layout`·`design-harmonization`, 로컬 dev, 설치된 Chrome). PR CI 통과. nightly(브랜치 실행 50032028827)는 270 통과·4 실패이고 `ref5-user-journey`는 통과. [미확인] iOS 실기기.
   - **홈 REF5 오늘 운동(12/18, 승인 후 구현, #823 병합 `c712ceda`, 운영 배포)**: 홈 오늘 카드가 REF5 세션 이름과 처방을 보인다. 시작 전이면 "지금 시작 기준" 미리보기(쓰기 없음), 시작했으면 동결 처방과 "이어서 하기", 기록이 있으면 기존 기록 표시. 결정과 버린 대안은 `decisions.md` 2026-12-18. 세션 시작 때 홈 캐시를 비우도록 `/generate`도 고쳤다(없으면 최대 90초 미리보기가 남음, E2E로 발견). 로컬 임시 Postgres·prod 빌드에서 `ref5-user-journey` 16건 통과, 홈 계산 10~25ms. [미확인] 운영 응답 시간, iOS 실기기. 다음: 새 홈 E2E가 다음 nightly에서 통과하는지 확인. 운영 주소는 `workout-log-two-bice.vercel.app`이다.
   - **운영 주소 오기 수정(12/18, #824 병합 `5477317f`)**: MCP 기본 접속 주소·OpenAPI `servers`·API 문서 `curl` 예시가 2026-08-26(#703·#704)부터 `workout-log-eight.vercel.app`(다른 앱, "Create Next App")을 가리켰다. 운영은 `workout-log-two-bice.vercel.app`. `WORKOUT_LOG_BASE_URL` 없이 MCP를 썼다면 PAT가 그쪽으로 갔으니 폐기·재발급할 것(사용자에게 안내함).

@@ -22,11 +22,11 @@ const PILL_STYLE = {
   cursor: "pointer",
   fontSize: "var(--v2-t-12)",
   fontWeight: 700,
-  letterSpacing: "0.06em",
-  textTransform: "uppercase" as const,
+  // 플랜 이름은 고유명사라 대문자로 바꾸지 않는다("GREYSKULL LP 프로그램" 방지).
+  letterSpacing: 0,
   color: "var(--v2-ink-2)",
   textDecoration: "none",
-  boxShadow: "var(--v2-elev-1)",
+  boxShadow: "var(--v2-glass-card-shadow, var(--v2-elev-1))",
 } as const;
 
 export const CalendarFilterBar = memo(function CalendarFilterBar({

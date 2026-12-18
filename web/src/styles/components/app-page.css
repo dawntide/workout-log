@@ -213,7 +213,8 @@
   height: var(--v2-s-8);
   flex-shrink: 0;
   border-radius: var(--v2-r-3);
-  background: var(--v2-paper-3);
+  /* 유리 화면에서는 카드 안 타일과 같은 흰 막(다크는 paper-2 막). 그 밖에서는 기존 paper-3. */
+  background: var(--v2-glass-tile, var(--v2-paper-3));
   color: var(--v2-accent);
 }
 
@@ -318,7 +319,8 @@
   height: var(--v2-s-8);
   flex-shrink: 0;
   border-radius: var(--v2-r-3);
-  background: var(--v2-paper-3);
+  /* 유리 화면에서는 카드 안 타일과 같은 흰 막(다크는 paper-2 막). 그 밖에서는 기존 paper-3. */
+  background: var(--v2-glass-tile, var(--v2-paper-3));
   color: var(--v2-accent);
 }
 
@@ -401,6 +403,9 @@
     background: var(--v2-paper);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+  .app-state-block__icon {
+    background: var(--v2-paper-3);
   }
 }
 

@@ -79,7 +79,7 @@ export function V2Segmented<T extends string>({
               minHeight: "var(--v2-s-8)",
               padding: PILL_PADDING[size],
               borderRadius: "var(--v2-r-pill)",
-              background: selected ? "var(--v2-paper)" : "transparent",
+              background: selected ? "var(--v2-glass-selected, var(--v2-paper))" : "transparent",
               color: selected ? "var(--v2-ink)" : "var(--v2-ink-3)",
               boxShadow: selected ? "var(--v2-elev-1)" : "none",
               border: "none",

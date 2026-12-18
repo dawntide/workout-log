@@ -100,7 +100,7 @@ export function usePlansManageController({ initialPlans }: { initialPlans: Plan[
   const currentProgressRows = useMemo(() => {
     const rows = Object.entries(incrementDraft).map(([key, entry]) => ({
       key,
-      label: shortTargetLabel(key, targetExerciseNames),
+      label: shortTargetLabel(key, targetExerciseNames, localeKey),
       weightKg: entry.workKg > 0 ? entry.workKg : null,
       // 맨몸 운동(PULL 등)은 현재 무게(=총부하) 뒤에 추가중량 병기.
       weightSuffix:

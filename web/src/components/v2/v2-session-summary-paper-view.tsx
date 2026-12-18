@@ -7,8 +7,9 @@
  */
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { CSSProperties, ReactNode } from "react";
-import { V2Card, V2Chip, V2PrimaryBtn, V2CountUp, v2TintedGlass } from "./primitives";
+import { V2Card, V2Chip, V2PrimaryBtn, V2CountUp, V2SectionHeader, v2TintedGlass } from "./primitives";
 import type { ResolvedGoal, SummaryData } from "./v2-session-summary.model";
 
 function formatVolumeShort(kg: number): string {
@@ -164,6 +165,9 @@ export function PaperSessionSummaryBody({
   freshComplete: boolean;
   locale: "ko" | "en";
 }) {
+  const router = useRouter();
+  // 한국어 화면에 영어 약어(EST 1RM)를 섞지 않는다.
+  const estLabel = locale === "ko" ? "추정 1RM" : "EST 1RM";
   // PR이 있을 때는 EST 1RM에 강조 표시를 위해 매칭 키 비교
   const topPrMatch =
     summary.topEstOneRm &&
@@ -172,64 +176,47 @@ export function PaperSessionSummaryBody({
   return (
     <div
       style={{
-        padding: "var(--v2-s-2) 0px var(--v2-s-4)",
+        padding: "0px 0px var(--v2-s-4)",
         display: "flex",
         flexDirection: "column",
         gap: 0,
       }}
     >
-      {/* ── 히어로 ── */}
+      {/* ── 히어로 ── 화면 제목 규칙(design-guide): 다른 화면과 같은 h1 크기·왼쪽 정렬.
+          지난 세션을 열었을 때만 뒤로 가기를 둔다(방금 끝낸 세션은 아래 액션으로 나간다). */}
       <div
         style={{
-          padding: "var(--v2-s-5) var(--v2-s-6) var(--v2-s-6)",
-          textAlign: "center",
+          padding: "0px var(--v2-s-4)",
           position: "relative",
           overflow: "hidden",
         }}
       >
         {freshComplete && <Confetti />}
-        <p
-          className="v2-eyebrow"
-          style={{
-            color: freshComplete
-              ? "var(--v2-c-pr)"
-              : "var(--v2-ink-3)",
-            position: "relative",
-          }}
-        >
-          {heroEyebrow}
-        </p>
-        <h1
-          className={freshComplete ? "v2-display" : "v2-h1"}
-          style={{
-            fontSize: freshComplete ? 56 : 30,
-            marginTop: 14,
-            position: "relative",
-            animation: freshComplete
-              ? "v2-rise 600ms cubic-bezier(0.34, 1.6, 0.64, 1) both"
-              : undefined,
-          }}
-        >
-          {heroTitle}
-        </h1>
-        <p
-          className="v2-body"
-          style={{
-            marginTop: 10,
-            color: "var(--v2-ink-2)",
-            position: "relative",
-          }}
-        >
-          {performedAtLabel}
-          {durationLabel && (
-            <>
-              {" · "}
-              <strong style={{ color: "var(--v2-ink)" }}>
-                {durationLabel}
-              </strong>
-            </>
-          )}
-        </p>
+        <div style={{ position: "relative" }}>
+          <V2SectionHeader
+            level="h1"
+            back={
+              freshComplete
+                ? undefined
+                : { label: locale === "ko" ? "뒤로" : "Back", onClick: () => router.back() }
+            }
+            eyebrow={heroEyebrow}
+            title={heroTitle}
+            description={
+              <>
+                {performedAtLabel}
+                {durationLabel && (
+                  <>
+                    {" · "}
+                    <strong style={{ color: "var(--v2-ink)" }}>
+                      {durationLabel}
+                    </strong>
+                  </>
+                )}
+              </>
+            }
+          />
+        </div>
       </div>
 
       {/* ── BigStats (goal별 차별화) ── */}
@@ -243,7 +230,7 @@ export function PaperSessionSummaryBody({
       >
         {resolvedGoal === "strength" ? (
           <BigStat
-            label={locale === "ko" ? "최고 EST 1RM" : "Top EST 1RM"}
+            label={locale === "ko" ? "최고 추정 1RM" : "Top EST 1RM"}
             value={
               summary.topEstOneRm
                 ? freshComplete
@@ -412,7 +399,7 @@ export function PaperSessionSummaryBody({
                     >
                       {isPersonal ? (
                         <>
-                          EST 1RM{" "}
+                          {estLabel}{" "}
                           {(p.estOneRm ?? 0).toFixed(1)}
                           {p.deltaKg > 0
                             ? ` · +${p.deltaKg.toFixed(1)} ${locale === "ko" ? "kg 갱신" : "kg over best"}`
@@ -421,13 +408,13 @@ export function PaperSessionSummaryBody({
                       ) : p.beforeWorkKg != null ? (
                         `${p.beforeWorkKg.toFixed(1)} → ${p.afterWorkKg.toFixed(1)} (+${p.deltaKg.toFixed(1)})${
                           (p.estOneRm ?? 0) > 0
-                            ? ` · EST 1RM ${(p.estOneRm ?? 0).toFixed(1)}`
+                            ? ` · ${estLabel} ${(p.estOneRm ?? 0).toFixed(1)}`
                             : ""
                         }`
                       ) : (
                         `+${p.deltaKg.toFixed(1)}kg${
                           (p.estOneRm ?? 0) > 0
-                            ? ` · EST 1RM ${(p.estOneRm ?? 0).toFixed(1)}`
+                            ? ` · ${estLabel} ${(p.estOneRm ?? 0).toFixed(1)}`
                             : ""
                         }`
                       )}
@@ -543,7 +530,7 @@ export function PaperSessionSummaryBody({
                             {ex.setCount}
                             {locale === "ko" ? "세트" : " sets"}
                             {ex.topWeightKg > 0
-                              ? ` · top ${ex.topWeightKg.toLocaleString()}kg${ex.topWeightSuffix ? ` ${ex.topWeightSuffix}` : ""}`
+                              ? ` · ${locale === "ko" ? "최고" : "top"} ${ex.topWeightKg.toLocaleString()}kg${ex.topWeightSuffix ? ` ${ex.topWeightSuffix}` : ""}`
                               : ""}
                           </>
                         )}
@@ -568,7 +555,7 @@ export function PaperSessionSummaryBody({
                               marginTop: 2,
                             }}
                           >
-                            {locale === "ko" ? "top kg" : "top kg"}
+                            {locale === "ko" ? "최고 kg" : "top kg"}
                           </div>
                         </>
                       ) : resolvedGoal === "endurance" ? (

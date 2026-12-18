@@ -2,8 +2,6 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useLayoutEffect, useRef, useState } from "react";
-import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import { V2Card, V2Chip, V2Hairline, V2SectionHeader } from "@/components/v2/primitives";
 import { AppPage } from "@/components/ui/page-layout";
 import { useLocale } from "@/components/locale-provider";
@@ -60,24 +58,6 @@ export function PrHistoryScreen({
 }: PrHistoryScreenProps) {
   const { locale } = useLocale();
   const router = useRouter();
-
-  // PERF: PR 목록을 useWindowVirtualizer로 뷰포트 내 항목만 렌더(exercise-catalog와 동일 패턴).
-  // 가변 높이는 measureElement가 실측.
-  const listContainerRef = useRef<HTMLDivElement>(null);
-  // offset을 state로 두어 설정 시 re-render를 유발 → virtualizer가 올바른 scrollMargin을
-  // 받게 함(render 중 ref.current를 읽으면 한 렌더 지연 + lint 위반).
-  const [listOffset, setListOffset] = useState(0);
-  useLayoutEffect(() => {
-    // 리스트 위 콘텐츠(필터 칩·헤어라인)는 마운트 후 정적이라 1회 측정으로 충분.
-    // (필터 변경은 Link 네비게이션 → 리마운트라 다시 측정된다.)
-    setListOffset(listContainerRef.current?.offsetTop ?? 0);
-  }, []);
-  const prVirtualizer = useWindowVirtualizer({
-    count: prs.length,
-    estimateSize: () => 84, // PR 카드 예상 높이(px) — measureElement가 보정
-    overscan: 6,
-    scrollMargin: listOffset,
-  });
 
   return (
     <AppPage>
@@ -245,14 +225,12 @@ export function PrHistoryScreen({
               </p>
             </V2Card>
           ) : (
-            <div
-              ref={listContainerRef}
-              style={{ position: "relative", height: `${prVirtualizer.getTotalSize()}px` }}
-            >
-              {prVirtualizer.getVirtualItems().map((virtualItem) => {
-                const row = prs[virtualItem.index];
+            // 목록은 최대 100건(PR_LIMIT)이라 그대로 그린다. useWindowVirtualizer는
+            // 운영 빌드의 React Compiler가 이 JSX를 virtualizer 인스턴스(참조 불변) 기준으로
+            // 메모해 첫 렌더의 빈 목록이 굳어 버렸다(2026-12-18, docs/decisions.md).
+            <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "var(--v2-s-2)" }}>
+              {prs.map((row) => {
                 const improvement = row.improvement;
-                const tone = improvement > 0 ? "success" : "neutral";
                 const card = (
                   <V2Card
                     tone="paper"
@@ -302,10 +280,10 @@ export function PrHistoryScreen({
                         <span>{formatYearMonthDay(row.best.date, locale)}</span>
                       </div>
                     </div>
-                    <V2Chip tone={tone}>
-                      {improvement > 0
-                        ? `+${improvement.toFixed(1)}`
-                        : improvement.toFixed(1)}
+                    {/* 기간 안 첫 기록 대비 e1RM 향상폭(kg). 기록이 한 번뿐이면 0.0kg이 맞는 값이다. */}
+                    <V2Chip tone={improvement > 0 ? "success" : "neutral"}>
+                      {improvement > 0 ? "+" : ""}
+                      {improvement.toFixed(1)}kg
                     </V2Chip>
                     <span
                       className="material-symbols-outlined"
@@ -331,24 +309,10 @@ export function PrHistoryScreen({
                 );
 
                 return (
-                  <div
-                    key={virtualItem.key}
-                    data-index={virtualItem.index}
-                    ref={prVirtualizer.measureElement}
-                    style={{
-                      position: "absolute",
-                      top: 0,
-                      left: 0,
-                      width: "100%",
-                      paddingBottom: "var(--v2-s-2)",
-                      transform: `translateY(${virtualItem.start - prVirtualizer.options.scrollMargin}px)`,
-                    }}
-                  >
-                    {content}
-                  </div>
+                  <li key={row.exerciseId ?? row.exerciseName}>{content}</li>
                 );
               })}
-            </div>
+            </ul>
           )}
         </section>
       </div>
