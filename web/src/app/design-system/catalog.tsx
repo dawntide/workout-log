@@ -242,7 +242,7 @@ export function DesignSystemCatalog() {
                         style={{
                           width: 64,
                           height: 64,
-                          background: "var(--v2-paper-3)",
+                          background: "var(--v2-glass-card, var(--v2-paper-3))",
                           borderRadius: `var(${r.name})`,
                           boxShadow: "var(--v2-elev-1)",
                         }}
@@ -266,7 +266,7 @@ export function DesignSystemCatalog() {
                         style={{
                           width: 96,
                           height: 64,
-                          background: "var(--v2-paper)",
+                          background: "var(--v2-glass-card, var(--v2-paper))",
                           borderRadius: "var(--v2-r-2)",
                           boxShadow: `var(${e})`,
                         }}

@@ -477,6 +477,10 @@ function StatsGrid({ total, items, locale }: { total: number; items: ExerciseIte
  * (apps/api `rejectUnlessCatalogAdmin`), 화면은 같은 기준으로 그 진입점만 숨긴다.
  */
 export function ExerciseCatalogContent({ canManage }: { canManage: boolean }) {
+  // React Compiler(운영 빌드만 켜짐)에서 뺀다. 컴파일되면 목록 JSX가 virtualizer 인스턴스(참조가
+  // 늘 같다)에 묶여 첫 렌더(0행)가 재사용되고 목록이 빈다(#828 /stats/prs와 같은 원인).
+  // 지금은 try/finally 때문에 컴파일러가 이 컴포넌트를 건너뛰어 동작하지만, 그 우연에 기대지 않는다.
+  "use no memo";
   const { locale } = useLocale();
   const { confirm } = useAppDialog();
   const [loading, setLoading] = useState(true);

@@ -280,6 +280,8 @@ var(--font-label)           /* 500 12px/1 Space Grotesk */
 | 본문 | Inter | 16px | 400 | — |
 | 보조 텍스트 | Inter | 13px | 400 | `color-text-muted` |
 
+**대문자·자간은 영어 화면에만 적용한다(2026-12-18).** 한글에는 대소문자가 없고, 넓은 자간은 "이 메 일"처럼 글자를 벌려 놓는다. 위 표의 uppercase·tracking은 CSS에서 `text-transform: var(--v2-caps, uppercase)`, `letter-spacing: var(--v2-caps-tracking, <값>)`로 쓰고, `:root:lang(ko)`가 두 변수를 `none`·`0`으로 끈다(`v2-tokens.css`). 새 대문자 라벨도 이 두 변수를 거친다. 인라인 스타일도 같다.
+
 ### 2-4. 가변 텍스트 줄바꿈 정책
 
 플랜명·세션명·종목명·메모처럼 길이를 통제할 수 없는 텍스트는 **자연 wrap을 허용**한다. 별도 처리 불필요 — [`v2-overrides.css`](../src/styles/v2-overrides.css) 가 다음을 전역 강제한다.

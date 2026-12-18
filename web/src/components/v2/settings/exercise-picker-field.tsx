@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { AppTextInput } from "@/components/ui/form-controls";
-import { V2SecondaryBtn } from "@/components/v2/primitives";
+import { V2SecondaryBtn, v2TintedGlass } from "@/components/v2/primitives";
 import { V2Icon } from "@/components/v2/primitives/v2-icon";
 import { useLocale } from "@/components/locale-provider";
 
@@ -106,7 +106,7 @@ export function ExercisePickerField({
                 height: "24px",
                 minHeight: "24px",
                 borderRadius: "999px",
-                background: "var(--v2-paper-3)",
+                background: "var(--v2-glass-btn, var(--v2-paper-3))",
                 color: "var(--v2-ink-2)",
                 display: "inline-flex",
                 alignItems: "center",
@@ -131,7 +131,7 @@ export function ExercisePickerField({
               padding: "var(--v2-s-2)",
               boxShadow: "inset 0 0 0 2px var(--v2-accent)",
               borderRadius: "var(--v2-r-1)",
-              background: "color-mix(in srgb, var(--v2-accent) 14%, var(--v2-paper))",
+              background: v2TintedGlass("var(--v2-accent)", "color-mix(in srgb, var(--v2-accent) 14%, var(--v2-paper))"),
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
@@ -178,7 +178,7 @@ export function ExercisePickerField({
                     width: "100%",
                     minHeight: "44px",
                     padding: "var(--v2-s-3) var(--v2-s-4)",
-                    background: "var(--v2-paper-2)",
+                    background: "var(--v2-glass-card, var(--v2-paper-2))",
                     border: "none",
                     borderRadius: "var(--v2-r-2)",
                     textAlign: "left",

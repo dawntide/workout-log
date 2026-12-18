@@ -40,9 +40,9 @@
   font-family: var(--v2-f-display);
   font-size: var(--v2-t-eyebrow);
   font-weight: var(--v2-w-semi);
-  letter-spacing: 0.06em;
+  letter-spacing: var(--v2-caps-tracking, 0.06em);
   color: var(--v2-ink-3);
-  text-transform: uppercase;
+  text-transform: var(--v2-caps, uppercase);
 }
 
 /* ── Welcome section ──────────────────────────────────────── */
@@ -57,8 +57,8 @@
   font-family: var(--v2-f-display);
   font-size: var(--v2-t-eyebrow);
   font-weight: var(--v2-w-bold);
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  letter-spacing: var(--v2-caps-tracking, 0.2em);
+  text-transform: var(--v2-caps, uppercase);
   color: var(--v2-ink-3);
   margin: 0;
 }
@@ -110,8 +110,8 @@
   font-family: var(--v2-f-display);
   font-size: var(--v2-t-eyebrow);
   font-weight: var(--v2-w-bold);
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
+  letter-spacing: var(--v2-caps-tracking, 0.3em);
+  text-transform: var(--v2-caps, uppercase);
   color: var(--v2-accent);
   display: block;
 }
@@ -271,8 +271,8 @@
   font-family: var(--v2-f-display);
   font-size: var(--v2-t-eyebrow);
   font-weight: var(--v2-w-bold);
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  letter-spacing: var(--v2-caps-tracking, 0.18em);
+  text-transform: var(--v2-caps, uppercase);
   color: var(--v2-ink-3);
   margin: 0 0 2px;
 }
@@ -304,8 +304,8 @@
   font-family: var(--v2-f-display);
   font-size: var(--v2-t-label);
   font-weight: var(--v2-w-semi);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: var(--v2-caps-tracking, 0.06em);
+  text-transform: var(--v2-caps, uppercase);
   color: var(--v2-ink-3);
 }
 
@@ -394,8 +394,8 @@
   font-family: var(--v2-f-display);
   font-size: var(--v2-t-eyebrow);
   font-weight: var(--v2-w-semi);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: var(--v2-caps-tracking, 0.1em);
+  text-transform: var(--v2-caps, uppercase);
   color: var(--v2-ink-3);
   margin: 2px 0 0;
 }

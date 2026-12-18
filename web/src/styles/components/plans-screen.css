@@ -37,8 +37,8 @@
   font-family: var(--v2-f-display);
   font-size: var(--v2-t-eyebrow);
   font-weight: var(--v2-w-bold);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: var(--v2-caps-tracking, 0.14em);
+  text-transform: var(--v2-caps, uppercase);
   color: var(--v2-ink-3);
 }
 

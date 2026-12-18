@@ -48,17 +48,21 @@
 }
 
 /*
- * 위험 보조 버튼(데이터 초기화·기록 삭제·초안 삭제): 유리 화면에서는 의미색 유리(짙은 막 + 위험색 덧칠,
- * hover·눌림은 덧칠 2배·3배)에 본문색 글자, 위험색은 아이콘이 맡는다(V2SecondaryBtn).
+ * 위험 보조 버튼(데이터 초기화·기록 삭제·초안 삭제): 유리 화면에서는 의미색 유리(짙은 막 + 위험색 덧칠
+ * --v2-glass-danger-btn-wash, hover·눌림은 --v2-glass-wash를 한 번·두 번 더함)와 위험색 테두리에
+ * 본문색 글자, 위험색은 아이콘이 맡는다(V2SecondaryBtn).
  * 유리 변수가 없는 화면에서는 덧칠이 0%라 기존 불투명 색이다. 대비는 test:a11y:contrast가 본다.
  */
 .v2-btn-secondary[data-tone="danger"] {
   background: color-mix(
     in srgb,
-    var(--v2-c-danger) var(--v2-glass-wash-tint, 0%),
+    var(--v2-c-danger) var(--v2-glass-danger-btn-wash-tint, 0%),
     var(--v2-glass-tinted, color-mix(in srgb, var(--v2-c-danger) 10%, var(--v2-paper-2)))
   );
-  box-shadow: var(--v2-glass-btn-shadow, none);
+  /* 위험색 1px 안쪽 테두리(농도는 틴트 버튼과 같은 --v2-glass-primary-ring, 라이트 20%·다크 48%). */
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--v2-c-danger) var(--v2-glass-primary-ring, 0%), transparent),
+    var(--v2-glass-btn-shadow, 0 0 transparent);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -69,7 +73,7 @@
   .v2-btn-secondary[data-tone="danger"].v2-pressable:hover:not(:disabled) {
     background: color-mix(
       in srgb,
-      var(--v2-c-danger) calc(var(--v2-glass-wash-tint, 0%) * 2),
+      var(--v2-c-danger) calc(var(--v2-glass-danger-btn-wash-tint, 0%) + var(--v2-glass-wash-tint, 0%)),
       var(--v2-glass-tinted, color-mix(in srgb, var(--v2-c-danger) 16%, var(--v2-paper-2)))
     );
     filter: none;
@@ -84,9 +88,12 @@
 .v2-btn-secondary[data-tone="danger"].v2-pressable:active:not(:disabled) {
   background: color-mix(
     in srgb,
-    var(--v2-c-danger) calc(var(--v2-glass-wash-tint, 0%) * 3),
+    var(--v2-c-danger) calc(var(--v2-glass-danger-btn-wash-tint, 0%) + var(--v2-glass-wash-tint, 0%) * 2),
     var(--v2-glass-tinted, color-mix(in srgb, var(--v2-c-danger) 22%, var(--v2-paper-2)))
   );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--v2-c-danger) var(--v2-glass-primary-ring, 0%), transparent),
+    var(--v2-glass-btn-shadow, 0 0 transparent);
 }
 
 .v2-btn-secondary:disabled {

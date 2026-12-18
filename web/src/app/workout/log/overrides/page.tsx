@@ -22,7 +22,7 @@ function NavRow({ item }: { item: NavItem }) {
         gap: "var(--v2-s-3)",
         padding: "var(--v2-s-3) var(--v2-s-4)",
         borderRadius: "var(--v2-r-3)",
-        background: "var(--v2-paper-2)",
+        background: "var(--v2-glass-card, var(--v2-paper-2))",
         textDecoration: "none",
         minHeight: "var(--v2-s-9)",
       }}

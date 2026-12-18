@@ -150,11 +150,11 @@ export function ProgramListCard({
             className="v2-mono-label"
             style={{
               fontSize: "var(--v2-t-eyebrow)",
-              letterSpacing: "0.1em",
+              letterSpacing: "var(--v2-caps-tracking, 0.1em)",
               padding: "2px var(--v2-s-2)",
               borderRadius: "var(--v2-r-0)",
               display: "inline-block",
-              textTransform: "uppercase",
+              textTransform: "var(--v2-caps, uppercase)",
               color: badge.color,
               background: `color-mix(in srgb, ${badge.color} 15%, transparent)`,
               boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${badge.color} 20%, transparent)`,

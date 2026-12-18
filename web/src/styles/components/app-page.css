@@ -52,8 +52,8 @@
   font-family: var(--v2-f-num);
   font-size: var(--v2-t-label);
   font-weight: var(--v2-w-bold);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: var(--v2-caps-tracking, 0.08em);
+  text-transform: var(--v2-caps, uppercase);
   color: var(--v2-accent);
   font-variant-numeric: tabular-nums;
 }
@@ -91,8 +91,8 @@
   font-family: var(--v2-f-display);
   font-size: var(--v2-t-eyebrow);
   font-weight: var(--v2-w-bold);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: var(--v2-caps-tracking, 0.14em);
+  text-transform: var(--v2-caps, uppercase);
 }
 
 .app-section {
@@ -148,8 +148,8 @@
   font-family: var(--v2-f-display);
   font-size: var(--v2-t-label);
   font-weight: var(--v2-w-bold);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: var(--v2-caps-tracking, 0.1em);
+  text-transform: var(--v2-caps, uppercase);
   background: var(--v2-paper-3);
   color: var(--v2-ink-3);
 }
@@ -232,8 +232,8 @@
   font-family: var(--v2-f-display);
   font-size: var(--v2-t-eyebrow);
   font-weight: var(--v2-w-bold);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: var(--v2-caps-tracking, 0.1em);
+  text-transform: var(--v2-caps, uppercase);
   color: var(--v2-accent);
 }
 

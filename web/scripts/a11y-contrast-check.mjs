@@ -254,6 +254,13 @@ const washTones = [
 // 의미색은 글자가 아니라 띠·점·아이콘으로 옮긴다. 그래서 그 위 글자(ink, ink-2)는 4.5:1, 의미색 표시는
 // 글자 아닌 요소 기준 3:1을 넘어야 한다. 위험 보조 버튼은 hover·눌림에서 덧칠을 2배·3배로 짙게 한다.
 const stateSurfaceTones = washTones;
+// 위험 보조 버튼의 위험색 덧칠(--v2-glass-danger-btn-wash). 다크는 다른 의미색 면보다 짙다.
+const dangerBtnWash = {};
+for (const [name, block] of Object.entries({ light: glassLightBlock, dark: glassDarkBlock })) {
+  const match = block?.match(/--v2-glass-danger-btn-wash:\s*([\d.]+)%/);
+  if (match) dangerBtnWash[name] = Number(match[1]) / 100;
+  else failures.push(`${name}: --v2-glass-danger-btn-wash not found in glass defaults`);
+}
 // 카드 안 보조 버튼·비활성 칩은 글자색을 8% 깐다(--v2-glass-btn, 카드 안 범위).
 const inCardBtnTint = Number(
   layoutCss.match(/--v2-glass-btn:\s*color-mix\(in srgb, var\(--v2-ink\) ([\d.]+)%/)?.[1],
@@ -394,11 +401,16 @@ for (const themeName of expectedThemes) {
       for (const tone of stateSurfaceTones) {
         const toneRgb = hexToRgb(tokens[tone]);
         for (const [where, base] of bases) {
-          const strengths = tone === "--v2-c-danger" ? [1, 2, 3] : [1];
-          for (const strength of strengths) {
-            const surface = toHex(mix(toneRgb, washTint * strength, base));
-            // hover·눌림 상태는 위험 버튼 글자(ink)만 놓인다.
-            for (const token of strength === 1 ? ["--v2-ink", "--v2-ink-2"] : ["--v2-ink"]) {
+          // 위험 보조 버튼: 기본·hover·눌림은 --v2-glass-danger-btn-wash에 wash를 0·1·2번 더한다.
+          const amounts =
+            tone === "--v2-c-danger"
+              ? [washTint, ...[0, 1, 2].map((n) => dangerBtnWash[dark ? "dark" : "light"] + washTint * n)]
+              : [washTint];
+          for (const [index, amount] of amounts.entries()) {
+            const strength = index === 0 ? 1 : `btn${index}`;
+            const surface = toHex(mix(toneRgb, amount, base));
+            // 위험 버튼(기본·hover·눌림)에는 버튼 글자(ink)만 놓인다.
+            for (const token of index === 0 ? ["--v2-ink", "--v2-ink-2"] : ["--v2-ink"]) {
               const ratio = contrastRatio(tokens[token], surface);
               if (ratio < 4.5) {
                 failures.push(`${themeName}: ${token} on ${tone} x${strength} ${where} state surface ${surface} is ${ratio.toFixed(2)}:1`);

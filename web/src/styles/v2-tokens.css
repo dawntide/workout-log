@@ -198,12 +198,23 @@
 }
 
 /* ─── 타이포그래피 클래스 ─── */
+/*
+ * 대문자 라벨(eyebrow·라벨·버튼·표 헤더 등)은 text-transform을 --v2-caps로, 자간을
+ * --v2-caps-tracking으로 받는다. 한국어 화면에서는 둘 다 끈다: 한글에는 대소문자가 없고,
+ * 같은 칸에 들어가는 영문 종목명·약어(High-Bar Back Squat, e1RM)만 대문자로 바뀌어 읽기 어려웠다.
+ * 영어 화면은 디자인 가이드(2-3) 그대로 대문자·넓은 자간.
+ */
+:root:lang(ko) {
+  --v2-caps: none;
+  --v2-caps-tracking: 0;
+}
+
 .v2-eyebrow {
   font-family: var(--v2-f-display);
   font-size: var(--v2-t-eyebrow);
   font-weight: var(--v2-w-bold);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  letter-spacing: var(--v2-caps-tracking, 0.16em);
+  text-transform: var(--v2-caps, uppercase);
   color: var(--v2-ink-3);
   margin: 0;
 }
@@ -257,8 +268,8 @@
   font-family: var(--v2-f-display);
   font-size: var(--v2-t-label);
   font-weight: var(--v2-w-bold);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: var(--v2-caps-tracking, 0.08em);
+  text-transform: var(--v2-caps, uppercase);
   color: var(--v2-ink-3);
   margin: 0;
 }

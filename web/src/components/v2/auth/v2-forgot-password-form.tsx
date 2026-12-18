@@ -6,7 +6,7 @@ import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { useLocale } from "@/components/locale-provider";
 import { V2Icon } from "@/components/v2/primitives/v2-icon";
-import { V2PrimaryBtn } from "../primitives";
+import { V2PrimaryBtn, v2TintedGlass } from "../primitives";
 
 export function V2ForgotPasswordForm() {
   const { locale } = useLocale();
@@ -204,7 +204,7 @@ export function Status({
         marginTop: 8,
         padding: "var(--v2-s-3) var(--v2-s-4)",
         borderRadius: "var(--v2-r-2)",
-        background: `color-mix(in srgb, ${color} 14%, var(--v2-paper))`,
+        background: v2TintedGlass(color, `color-mix(in srgb, ${color} 14%, var(--v2-paper))`),
         color,
         fontSize: "var(--v2-t-small)",
         fontWeight: 600,
@@ -232,5 +232,5 @@ export const inputShellStyle: CSSProperties = {
   minHeight: "var(--v2-s-8)",
   padding: "var(--v2-s-2) var(--v2-s-4)",
   borderRadius: "var(--v2-r-2)",
-  background: "var(--v2-paper-2)",
+  background: "var(--v2-glass-field, var(--v2-paper-2))",
 };
