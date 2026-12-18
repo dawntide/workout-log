@@ -498,6 +498,22 @@ test("REF5 홈 오늘 카드: 미리보기 → 진행 중 → 기록", async ({ 
   await expect(page.getByText(/^메인 · 3 × 3 \(\+[\d.]+\)$/)).toBeVisible();
   await expect(page.getByText("0/10 세트", { exact: true })).toBeVisible();
   await expectNoHorizontalOverflow(page, "홈 REF5 미리보기 390px");
+  // 세트 수는 넓은 화면에선 제목과 같은 줄, 좁은 화면에선 제목 아래로 내려간다.
+  // 어느 쪽이든 세션 이름은 한 줄이다(2026-12-18 승인 시안 C).
+  const sessionTitle = page.getByRole("heading", { name: "하드 스쿼트 · 풀업 집중" });
+  const setCount = page.getByText("0/10 세트", { exact: true });
+  const wideTitle = (await sessionTitle.boundingBox())!;
+  const wideCount = (await setCount.boundingBox())!;
+  expect(wideCount.y + wideCount.height / 2).toBeGreaterThan(wideTitle.y);
+  expect(wideCount.y + wideCount.height / 2).toBeLessThan(wideTitle.y + wideTitle.height);
+  const viewport = page.viewportSize()!;
+  await page.setViewportSize({ width: 320, height: viewport.height });
+  await expect
+    .poll(async () => Math.round((await sessionTitle.boundingBox())!.height))
+    .toBe(Math.round(wideTitle.height));
+  await expect(setCount).toBeVisible();
+  await expectNoHorizontalOverflow(page, "홈 REF5 미리보기 320px");
+  await page.setViewportSize(viewport);
   await page.screenshot({ path: testInfo.outputPath("ref5-home-preview.png"), fullPage: true });
 
   await openAndPreviewRef5Session(page, planId, {
