@@ -69,6 +69,7 @@ function SectionTitle({
 }
 
 function MetricCard({
+  locale,
   label,
   value,
   unit,
@@ -76,6 +77,7 @@ function MetricCard({
   color,
   icon,
 }: {
+  locale: "ko" | "en";
   label: string;
   value: string;
   unit?: string;
@@ -96,7 +98,14 @@ function MetricCard({
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", gap: "var(--v2-s-3)" }}>
-        <p className="v2-label" style={{ color: "var(--v2-ink-2)" }}>
+        {/* v2-label의 대문자 변환은 영문 라벨에만 — "최고 e1RM"이 "최고 E1RM"이 되지 않게 한다. */}
+        <p
+          className="v2-label"
+          style={{
+            color: "var(--v2-ink-2)",
+            ...(locale === "ko" ? { textTransform: "none" as const, letterSpacing: 0 } : null),
+          }}
+        >
           {label}
         </p>
         <span
@@ -212,9 +221,8 @@ function PrList({
                 </div>
               </div>
               <V2Chip tone={tone}>
-                {improvement > 0
-                  ? `+${improvement.toFixed(1)}`
-                  : improvement.toFixed(1)}
+                {improvement > 0 ? "+" : ""}
+                {improvement.toFixed(1)}kg
               </V2Chip>
               <span
                 className="material-symbols-outlined"
@@ -321,6 +329,7 @@ export function StatsScreen({
             }}
           >
             <MetricCard
+              locale={locale}
               label={locale === "ko" ? "30일 세션" : "30d sessions"}
               value={initialBundle.sessions30d.toLocaleString()}
               unit={locale === "ko" ? "회" : ""}
@@ -329,6 +338,7 @@ export function StatsScreen({
               icon="calendar_month"
             />
             <MetricCard
+              locale={locale}
               label={locale === "ko" ? "30일 볼륨" : "30d volume"}
               value={formatKg(initialBundle.tonnage30d)}
               caption={locale === "ko" ? "총 중량 합계" : "Total tonnage"}
@@ -336,6 +346,7 @@ export function StatsScreen({
               icon="fitness_center"
             />
             <MetricCard
+              locale={locale}
               label={locale === "ko" ? "최고 e1RM" : "Best e1RM"}
               value={initialE1rm?.best ? initialE1rm.best.e1rm.toFixed(1) : "-"}
               unit="kg"
@@ -350,6 +361,7 @@ export function StatsScreen({
               icon="show_chart"
             />
             <MetricCard
+              locale={locale}
               label={locale === "ko" ? "90일 PR" : "90d PRs"}
               value={initialBundle.prs90d.length.toLocaleString()}
               unit={locale === "ko" ? "개" : ""}

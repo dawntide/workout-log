@@ -56,6 +56,9 @@ export const Stats1RMControls = memo(function Stats1RMControls({
                 fontWeight: 700,
                 color: "var(--v2-accent)",
                 opacity: isControlPending ? 0.72 : 1,
+                // 버튼의 .btn 대문자 변환을 종목명에는 적용하지 않는다("HIGH-BAR BACK SQUAT" 방지).
+                textTransform: "none",
+                letterSpacing: 0,
               }}
             >
               {selectedExerciseName ?? (locale === "ko" ? "선택" : "Select")}
