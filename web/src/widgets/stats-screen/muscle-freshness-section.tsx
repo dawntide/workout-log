@@ -144,6 +144,8 @@ export function MuscleFreshnessSection({
   if (!data) return null;
 
   const recoveryDays = Math.round(data.recoveryHours / 24);
+  // 이 필드가 생기기 전에 캐시된 응답(IDB 웜업)에는 없을 수 있다 → 예전 분모(capacityWeeks).
+  const divisorWeeks = data.capacityDivisorWeeks ?? data.capacityWeeks;
   const anyRecord = rows.some(hasRecord);
 
   return (
@@ -164,8 +166,8 @@ export function MuscleFreshnessSection({
             style={{ marginTop: "var(--v2-s-1)", color: "var(--v2-ink-3)" }}
           >
             {locale === "ko"
-              ? `최근 ${data.capacityWeeks}주 주간 평균 볼륨 기준 · ${recoveryDays}일이면 완전 회복`
-              : `Against your ${data.capacityWeeks}-week average weekly volume · full recovery in ${recoveryDays} days`}
+              ? `최근 ${divisorWeeks}주 주간 평균 볼륨 기준 · ${recoveryDays}일이면 완전 회복`
+              : `Against your ${divisorWeeks}-week average weekly volume · full recovery in ${recoveryDays} days`}
           </p>
         </div>
         <button

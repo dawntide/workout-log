@@ -12,8 +12,12 @@ import { MUSCLE_FRESHNESS_DEFAULTS } from "./muscle-freshness-constants";
  * ```
  * freshness(g) = clamp01( 1 - Σ_sessions  load(g, s) / capacity(g) × decay(now - s.performedAt) )
  * decay(Δt)    = max(0, 1 - Δt / recoveryHours)
- * capacity(g)  = 최근 capacityWeeks주 총 부하 ÷ capacityWeeks   (= 주간 평균 볼륨)
+ * capacity(g)  = 최근 capacityWeeks주 총 부하 ÷ 기록 주 수   (= 주간 평균 볼륨)
+ * 기록 주 수   = clamp( ceil((now - 첫 기록) / 7일), 1, capacityWeeks )
  * ```
+ *
+ * 기록이 capacityWeeks주보다 짧으면 실제 기록한 주 수로 나눈다(2026-12-18). 8로 고정해
+ * 나누면 첫 주 사용자는 기준부하가 1/8로 작아져 모든 부위가 며칠 동안 0%에 붙었다.
  *
  * ML이 아니라 식이 전부다. Fitbod·SHRED가 "추천 근거를 설명하지 않는다"고 비판받는
  * 지점을 뒤집는 것이 목적이라, 이 파일의 상수와 식이 그대로 UI에 노출된다.
@@ -80,6 +84,11 @@ export type MuscleFreshnessResult = {
   now: string;
   recoveryHours: number;
   capacityWeeks: number;
+  /**
+   * 기준부하를 나눈 주 수 — 기록이 capacityWeeks주보다 짧으면 실제 기록 주 수(최소 1).
+   * 첫 기록 시각을 모르면 capacityWeeks와 같다.
+   */
+  capacityDivisorWeeks: number;
   groups: MuscleFreshnessGroup[];
   /** `Other`로 분류된 세트 비율(0~1). 10%를 넘으면 매핑 보강이 먼저다(G3). */
   otherSetShare: number;
@@ -179,6 +188,8 @@ export function computeMuscleFreshness(input: {
   now: Date;
   recoveryHours?: number;
   capacityWeeks?: number;
+  /** 사용자의 첫 운동 기록 시각(창 밖 포함). 기록 주 수를 정한다. 없으면 capacityWeeks로 나눈다. */
+  historyStartedAt?: string | Date | null;
   totalSets?: number;
   otherSets?: number;
 }): MuscleFreshnessResult {
@@ -186,6 +197,11 @@ export function computeMuscleFreshness(input: {
   const capacityWeeks = input.capacityWeeks ?? MUSCLE_FRESHNESS_DEFAULTS.capacityWeeks;
   const nowMs = input.now.getTime();
   const capacityWindowMs = capacityWeeks * 7 * DAY_MS;
+  const capacityDivisorWeeks = capacityDivisorWeeksFor({
+    now: input.now,
+    historyStartedAt: input.historyStartedAt ?? null,
+    capacityWeeks,
+  });
 
   const capacityTotals = new Map<MuscleGroup, number>();
   const contributionsByGroup = new Map<MuscleGroup, MuscleFreshnessContribution[]>();
@@ -218,7 +234,7 @@ export function computeMuscleFreshness(input: {
   }
 
   const groups: MuscleFreshnessGroup[] = MUSCLE_GROUPS.map((muscleGroup) => {
-    const capacityKg = (capacityTotals.get(muscleGroup) ?? 0) / capacityWeeks;
+    const capacityKg = (capacityTotals.get(muscleGroup) ?? 0) / capacityDivisorWeeks;
     const contributions = contributionsByGroup.get(muscleGroup) ?? [];
 
     // capacity가 0 = 그 창에서 한 번도 안 쓴 부위. 나눌 수 없고, 쌓인 피로도 없다.
@@ -255,9 +271,31 @@ export function computeMuscleFreshness(input: {
     now: new Date(nowMs).toISOString(),
     recoveryHours,
     capacityWeeks,
+    capacityDivisorWeeks,
     groups,
     otherSetShare: totalSets > 0 ? (input.otherSets ?? 0) / totalSets : 0,
   };
+}
+
+/**
+ * 기준부하를 나눌 주 수 = clamp( ceil((now - 첫 기록) / 7일), 1, capacityWeeks ).
+ *
+ * 첫 기록은 조회 창(8주) 안이 아니라 **사용자 전체 기록**의 첫 시각이다. 창 안 첫
+ * 세션으로 재면 오래 쉬다 돌아온 사용자의 분모까지 줄어 의미가 바뀐다(cold start만 고친다).
+ * 첫 기록을 모르거나 미래 시각이면 capacityWeeks(기존 식).
+ */
+export function capacityDivisorWeeksFor(input: {
+  now: Date;
+  historyStartedAt: string | Date | null;
+  capacityWeeks: number;
+}): number {
+  const { capacityWeeks } = input;
+  if (input.historyStartedAt === null) return capacityWeeks;
+  const startMs = toTime(input.historyStartedAt);
+  const elapsedMs = input.now.getTime() - startMs;
+  if (!Number.isFinite(elapsedMs) || elapsedMs < 0) return capacityWeeks;
+  const weeks = Math.ceil(elapsedMs / (7 * DAY_MS));
+  return Math.min(capacityWeeks, Math.max(1, weeks));
 }
 
 /**
