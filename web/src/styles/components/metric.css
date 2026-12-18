@@ -32,8 +32,8 @@
   font-size: var(--v2-t-small);
   font-weight: var(--v2-w-reg);
   color: var(--metric-label-color);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  text-transform: var(--v2-caps, uppercase);
+  letter-spacing: var(--v2-caps-tracking, 0.5px);
 }
 
 .metric-kicker {

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAppDialog } from "@/components/ui/app-dialog-provider";
 import { useLocale } from "@/components/locale-provider";
+import { v2TintedGlass } from "@/components/v2/primitives";
 import { V2Icon } from "@/components/v2/primitives/v2-icon";
 import { errorMessage } from "@/lib/error-message";
 import { clearClientStateForAccountSwitch } from "@/lib/local-app-state";
@@ -394,7 +395,10 @@ export function V2ImpersonationDock() {
             width: "min(78vw, 320px)",
             padding: "var(--v2-s-3) var(--v2-s-4)",
             borderRadius: "var(--v2-r-2)",
-            background: "color-mix(in srgb, var(--v2-c-danger) 14%, var(--v2-paper))",
+            // 유리 화면에선 막 위에 위험색을 옅게 깐 유리, 그 밖(로그인 등)은 종전 불투명 틴트.
+            background: v2TintedGlass("var(--v2-c-danger)", "color-mix(in srgb, var(--v2-c-danger) 14%, var(--v2-paper))"),
+            backdropFilter: "var(--v2-glass-primary-blur, none)",
+            WebkitBackdropFilter: "var(--v2-glass-primary-blur, none)",
             boxShadow: "0 8px 24px rgba(0, 0, 0, 0.18)",
             color: "var(--v2-ink)",
             transform: anchorRight ? "translateX(calc(-100% + var(--v2-s-9)))" : undefined,
@@ -532,7 +536,7 @@ export function V2ImpersonationDock() {
                 maxHeight: "40vh",
                 overflowY: "auto",
                 borderRadius: "var(--v2-r-1)",
-                background: "var(--v2-paper-2)",
+                background: "var(--v2-glass-btn, var(--v2-paper-2))",
                 padding: "var(--v2-s-2)",
               }}
             >
@@ -669,7 +673,7 @@ function DockAction({
         padding: "0 var(--v2-s-2)",
         border: "none",
         borderRadius: "var(--v2-r-1)",
-        background: "var(--v2-paper-2)",
+        background: "var(--v2-glass-btn, var(--v2-paper-2))",
         color: tone === "danger" ? "var(--v2-c-danger)" : "var(--v2-ink)",
         fontSize: "var(--v2-t-12)",
         fontWeight: 700,

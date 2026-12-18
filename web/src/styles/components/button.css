@@ -8,8 +8,8 @@
   font-family: var(--v2-f-display);
   font-size: var(--v2-t-small);
   font-weight: var(--v2-w-bold);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: var(--v2-caps-tracking, 0.06em);
+  text-transform: var(--v2-caps, uppercase);
   cursor: pointer;
   touch-action: manipulation;
   min-height: var(--v2-s-8); /* 최소 터치 타겟 크기 */

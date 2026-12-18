@@ -53,8 +53,8 @@
   font-family: var(--v2-f-display);
   font-size: var(--v2-t-eyebrow);
   font-weight: var(--v2-w-semi);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: var(--v2-caps-tracking, 0.08em);
+  text-transform: var(--v2-caps, uppercase);
   background: var(--v2-glass-field, var(--v2-paper-3));
   color: var(--v2-ink-3);
   box-shadow: var(--v2-glass-field-shadow, inset 0 0 0 1px var(--v2-paper-4));
@@ -102,8 +102,8 @@
   font-family: var(--v2-f-display);
   font-size: 9px;
   font-weight: var(--v2-w-bold);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: var(--v2-caps-tracking, 0.14em);
+  text-transform: var(--v2-caps, uppercase);
 }
 
 .set-table__h-set {
@@ -252,8 +252,8 @@
   font-family: var(--v2-f-display);
   font-size: var(--v2-t-label);
   font-weight: var(--v2-w-bold);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: var(--v2-caps-tracking, 0.1em);
+  text-transform: var(--v2-caps, uppercase);
   cursor: pointer;
   appearance: none;
   -webkit-appearance: none;
@@ -337,8 +337,8 @@
   font-family: var(--v2-f-display);
   font-size: var(--v2-t-eyebrow);
   font-weight: var(--v2-w-bold);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: var(--v2-caps-tracking, 0.14em);
+  text-transform: var(--v2-caps, uppercase);
   color: var(--v2-accent);
   margin-bottom: var(--v2-s-1);
 }
@@ -481,8 +481,8 @@
   font-family: var(--v2-f-display);
   font-size: 9px;
   font-weight: var(--v2-w-bold);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: var(--v2-caps-tracking, 0.1em);
+  text-transform: var(--v2-caps, uppercase);
   color: var(--v2-ink-3);
   margin-bottom: 2px;
 }
@@ -521,8 +521,8 @@
   font-family: var(--v2-f-display);
   font-size: 9px;
   font-weight: var(--v2-w-semi);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: var(--v2-caps-tracking, 0.08em);
+  text-transform: var(--v2-caps, uppercase);
   color: var(--v2-ink-3);
 }
 
@@ -536,8 +536,8 @@
   font-family: var(--v2-f-display);
   font-size: var(--v2-t-eyebrow);
   font-weight: var(--v2-w-bold);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: var(--v2-caps-tracking, 0.12em);
+  text-transform: var(--v2-caps, uppercase);
   color: var(--v2-ink-3);
   margin-bottom: var(--v2-s-1);
 }
@@ -565,8 +565,8 @@
   font-family: var(--v2-f-display);
   font-size: var(--v2-t-12);
   font-weight: var(--v2-w-bold);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: var(--v2-caps-tracking, 0.06em);
+  text-transform: var(--v2-caps, uppercase);
   cursor: pointer;
   transition:
     background-color var(--v2-d-1) var(--v2-e-out),
@@ -605,8 +605,8 @@
   font-family: var(--v2-f-display);
   font-size: var(--v2-t-eyebrow);
   font-weight: var(--v2-w-bold);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: var(--v2-caps-tracking, 0.12em);
+  text-transform: var(--v2-caps, uppercase);
   color: var(--v2-ink-3);
 }
 
@@ -654,8 +654,8 @@
   font-family: var(--v2-f-display);
   font-size: var(--v2-t-label);
   font-weight: var(--v2-w-semi);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: var(--v2-caps-tracking, 0.1em);
+  text-transform: var(--v2-caps, uppercase);
   color: var(--text-session-date);
   margin-bottom: var(--v2-s-3);
 }
@@ -740,8 +740,8 @@
   font-family: var(--v2-f-display);
   font-size: var(--v2-t-eyebrow);
   font-weight: var(--v2-w-bold);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: var(--v2-caps-tracking, 0.14em);
+  text-transform: var(--v2-caps, uppercase);
   color: var(--v2-ink-3);
   margin-bottom: var(--v2-s-2);
   margin-top: var(--v2-s-6);

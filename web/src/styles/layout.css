@@ -51,6 +51,12 @@
   --v2-glass-sheet-field-tint: 4%;
   /* 카드 안 타일(중첩 카드): 라이트는 흰 막, 다크는 paper-2. 라이트 paper-2는 Paper 테마에서 베이지로 떴다. */
   --v2-glass-tile: color-mix(in srgb, white 50%, transparent);
+  /*
+   * 위험 보조 버튼(데이터 초기화·기록 삭제 등)의 위험색 덧칠. 라이트는 다른 의미색 면과 같은 8%,
+   * 다크는 8%면 거의 검은 버튼이라 빨강이 안 보여(운영 다크 화면 확인) 16%로 올린다(18%는 gruvbox-dark·kanagawa-wave 눌림에서 아이콘 3:1 미달).
+   * hover·눌림은 여기에 --v2-glass-wash를 한 번·두 번 더한다. test:a11y:contrast가 읽는다.
+   */
+  --v2-glass-danger-btn-wash: 8%;
 }
 
 :root:is(
@@ -76,6 +82,7 @@
   --v2-glass-primary-ring: 48%;
   --v2-glass-sheet-field-tint: 0%;
   --v2-glass-tile: color-mix(in srgb, var(--v2-paper-2) 72%, transparent);
+  --v2-glass-danger-btn-wash: 16%;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -93,6 +100,7 @@
     --v2-glass-primary-ring: 48%;
     --v2-glass-sheet-field-tint: 0%;
     --v2-glass-tile: color-mix(in srgb, var(--v2-paper-2) 72%, transparent);
+    --v2-glass-danger-btn-wash: 16%;
   }
 }
 
@@ -143,6 +151,7 @@ body:has(.app-shell > .v2-action-dock) > .mobile-bottom-sheet {
   --v2-glass-field-shadow: inset 0 0 0 1px var(--v2-glass-edge);
   --v2-glass-track: color-mix(in srgb, var(--v2-ink) 22%, transparent);
   --v2-glass-wash-tint: var(--v2-glass-wash);
+  --v2-glass-danger-btn-wash-tint: var(--v2-glass-danger-btn-wash);
   --v2-glass-tinted: color-mix(in srgb, var(--v2-glass-veil) var(--v2-glass-tinted-alpha), transparent);
   /* 의미색 칩 글자: 유리 화면에서는 본문색, 의미색은 칩 앞 점·아이콘이 맡는다(V2Chip). */
   --v2-glass-chip-ink: var(--v2-ink-2);

@@ -201,7 +201,7 @@ export function CalendarRangePicker({
               }
             : range
               ? {
-                  background: "var(--v2-paper-2)",
+                  background: "var(--v2-glass-card, var(--v2-paper-2))",
                   color: "var(--v2-ink)",
                   borderRadius: 0,
                 }
@@ -287,7 +287,7 @@ function RangeChip({
         flex: 1,
         minWidth: 0,
         padding: "var(--v2-s-2)",
-        background: "var(--v2-paper-2)",
+        background: "var(--v2-glass-card, var(--v2-paper-2))",
         borderRadius: "var(--v2-r-2)",
         textAlign: "center",
         boxShadow: active ? "inset 0 0 0 2px var(--v2-accent)" : "none",

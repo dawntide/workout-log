@@ -40,7 +40,7 @@ export function TargetWeightChip({
         alignItems: "center",
         gap: "var(--v2-s-2)",
         padding: "var(--v2-s-2) var(--v2-s-3)",
-        background: "var(--v2-paper-2)",
+        background: "var(--v2-glass-card, var(--v2-paper-2))",
         borderRadius: "var(--v2-r-2)",
         minHeight: "var(--v2-s-8)",
       }}

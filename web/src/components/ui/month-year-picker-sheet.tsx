@@ -60,7 +60,7 @@ export function MonthYearPickerSheet({
       <div style={{ padding: "var(--v2-s-2) 0 var(--v2-s-5)" }}>
         <div style={{ display: "flex", alignItems: "flex-start", gap: "var(--v2-s-4)" }}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: "block", marginBottom: "var(--v2-s-2)", fontSize: "var(--v2-t-eyebrow)", fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--v2-ink-2)" }}>{locale === "ko" ? "연도" : "Year"}</span>
+            <span style={{ display: "block", marginBottom: "var(--v2-s-2)", fontSize: "var(--v2-t-eyebrow)", fontWeight: 700, letterSpacing: "var(--v2-caps-tracking, 0.14em)", textTransform: "var(--v2-caps, uppercase)", color: "var(--v2-ink-2)" }}>{locale === "ko" ? "연도" : "Year"}</span>
             <WheelPicker
               values={years}
               value={draftYear}
@@ -71,7 +71,7 @@ export function MonthYearPickerSheet({
             />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: "block", marginBottom: "var(--v2-s-2)", fontSize: "var(--v2-t-eyebrow)", fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--v2-ink-2)" }}>{locale === "ko" ? "월" : "Month"}</span>
+            <span style={{ display: "block", marginBottom: "var(--v2-s-2)", fontSize: "var(--v2-t-eyebrow)", fontWeight: 700, letterSpacing: "var(--v2-caps-tracking, 0.14em)", textTransform: "var(--v2-caps, uppercase)", color: "var(--v2-ink-2)" }}>{locale === "ko" ? "월" : "Month"}</span>
             <WheelPicker
               values={months}
               value={draftMonth}
