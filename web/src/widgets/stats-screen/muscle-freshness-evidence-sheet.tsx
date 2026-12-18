@@ -90,6 +90,8 @@ export function MuscleFreshnessEvidenceSheet({
   );
 
   const recoveryDays = Math.round(data.recoveryHours / 24);
+  // 이 필드가 생기기 전에 캐시된 응답(IDB 웜업)에는 없을 수 있다 → 예전 분모(capacityWeeks).
+  const divisorWeeks = data.capacityDivisorWeeks ?? data.capacityWeeks;
   const otherPct = Math.round(data.otherSetShare * 1000) / 10;
 
   return (
@@ -122,12 +124,12 @@ export function MuscleFreshnessEvidenceSheet({
           >
 {`신선도 = 1 - Σ (세션부하 ÷ 기준부하) × 감쇠
 감쇠   = max(0, 1 - 경과시간 ÷ ${data.recoveryHours}h)
-기준부하 = 최근 ${data.capacityWeeks}주 총 부하 ÷ ${data.capacityWeeks}`}
+기준부하 = 최근 ${data.capacityWeeks}주 총 부하 ÷ ${divisorWeeks}`}
           </pre>
           <p className="v2-small" style={{ margin: 0, color: "var(--v2-ink-3)" }}>
             {ko
-              ? "머신러닝이 아니라 위 식이 전부입니다. 기준부하는 사람마다 다르므로 절대 톤수가 아니라 본인의 주간 평균으로 정규화합니다."
-              : "No machine learning — the formula above is the whole model. Load is normalized against your own weekly average, not an absolute tonnage."}
+              ? `머신러닝이 아니라 위 식이 전부입니다. 기준부하는 사람마다 다르므로 절대 톤수가 아니라 본인의 주간 평균으로 정규화합니다.${divisorWeeks < data.capacityWeeks ? ` 기록이 ${data.capacityWeeks}주보다 짧아 기록한 ${divisorWeeks}주로 나눕니다.` : ""}`
+              : `No machine learning — the formula above is the whole model. Load is normalized against your own weekly average, not an absolute tonnage.${divisorWeeks < data.capacityWeeks ? ` Your history is shorter than ${data.capacityWeeks} weeks, so it divides by the ${divisorWeeks} week${divisorWeeks === 1 ? "" : "s"} you have logged.` : ""}`}
           </p>
         </Block>
 

@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {
   MUSCLE_FRESHNESS_DEFAULTS,
   aggregateSessionMuscleLoad,
+  capacityDivisorWeeksFor,
   computeMuscleFreshness,
   decayAt,
   freshnessLookbackDays,
@@ -274,4 +275,57 @@ test("부위마다 다른 값이 나온다 — 하나의 숫자로 뭉개지지 
     map.Chest > map.Quad,
     `5일 쉰 가슴(${map.Chest}%)이 어제 한 하체(${map.Quad}%)보다 신선하지 않다`,
   );
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 기록이 짧은 사용자(cold start) — 기준부하를 실제 기록 주 수로 나눈다(2026-12-18)
+// ─────────────────────────────────────────────────────────────────────────────
+
+test("기록 주 수: 첫 기록이 없으면 capacityWeeks(기존 식)", () => {
+  assert.equal(capacityDivisorWeeksFor({ now: NOW, historyStartedAt: null, capacityWeeks: 8 }), 8);
+});
+
+test("기록 주 수: 이틀이면 1주, 8일이면 2주, 8주를 넘으면 8주", () => {
+  const weeksFor = (hoursAgo: number) =>
+    capacityDivisorWeeksFor({ now: NOW, historyStartedAt: at(hoursAgo), capacityWeeks: 8 });
+  assert.equal(weeksFor(0), 1);
+  assert.equal(weeksFor(48), 1);
+  assert.equal(weeksFor(7 * 24), 1);
+  assert.equal(weeksFor(8 * 24), 2);
+  assert.equal(weeksFor(56 * 24), 8);
+  assert.equal(weeksFor(400 * 24), 8);
+});
+
+test("기록 주 수: 미래 시각·잘못된 값이면 capacityWeeks", () => {
+  assert.equal(capacityDivisorWeeksFor({ now: NOW, historyStartedAt: at(-24), capacityWeeks: 8 }), 8);
+  assert.equal(capacityDivisorWeeksFor({ now: NOW, historyStartedAt: "not-a-date", capacityWeeks: 8 }), 8);
+});
+
+test("기록이 이틀뿐인 새 사용자는 0%에 붙지 않는다", () => {
+  // 어제·오늘 같은 스쿼트 두 번. 8로 나누면 기준부하가 1/8이라 피로가 1을 넘어 0%였다.
+  const { sessions } = aggregateSessionMuscleLoad([
+    ...squatSets("d1", 30, 3, 90, 5),
+    ...squatSets("d2", 6, 3, 90, 5),
+  ]);
+  const legacy = computeMuscleFreshness({ sessions, now: NOW });
+  assert.equal(freshnessOf(legacy).Quad, 0, "기존 식(8주 고정)은 0%");
+
+  const result = computeMuscleFreshness({ sessions, now: NOW, historyStartedAt: at(30) });
+  assert.equal(result.capacityDivisorWeeks, 1);
+  const quad = result.groups.find((group) => group.muscleGroup === "Quad");
+  assert.ok(quad);
+  // 기준부하 = 두 세션 합 ÷ 1주. 피로 = (d1×감쇠 + d2×감쇠) ÷ 합 < 1.
+  assert.ok(quad.freshnessPct > 0 && quad.freshnessPct < 100, `Quad ${quad.freshnessPct}%`);
+  assert.equal(quad.capacityKg, legacy.groups.find((group) => group.muscleGroup === "Quad")!.capacityKg * 8);
+});
+
+test("기록이 8주 이상이면 첫 기록 시각을 줘도 결과가 같다", () => {
+  const { sessions } = aggregateSessionMuscleLoad([
+    ...squatSets("a", 24, 3, 100, 5),
+    ...squatSets("b", 10 * 24, 3, 100, 5),
+  ]);
+  const legacy = computeMuscleFreshness({ sessions, now: NOW });
+  const withHistory = computeMuscleFreshness({ sessions, now: NOW, historyStartedAt: at(300 * 24) });
+  assert.deepEqual(withHistory.groups, legacy.groups);
+  assert.equal(withHistory.capacityDivisorWeeks, 8);
 });

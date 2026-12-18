@@ -1,4 +1,4 @@
-import { and, eq, gte, sql } from "drizzle-orm";
+import { and, eq, gte, min, sql } from "drizzle-orm";
 import { db } from "@workout/core/db/client";
 import { exercise, workoutLog, workoutSet } from "@workout/core/db/schema";
 import { excludeWarmupSets } from "@workout/core/stats/set-type-filter";
@@ -15,6 +15,9 @@ import {
 export type { MuscleFreshnessResult };
 
 const DAY_MS = 86_400_000;
+
+/** 캐시하는 것: 세션×부위 부하 + 사용자 첫 기록 시각(ISO, 없으면 null). */
+type FreshnessLoadCache = MuscleSessionLoadSummary & { historyStartedAt: string | null };
 
 /**
  * 부위별 신선도.
@@ -50,14 +53,24 @@ export async function fetchMuscleFreshness({
   // 세션을 저장하면 invalidateStatsCacheForUser가 이 키까지 지운다.
   const cacheParams = { day, lookbackDays };
 
-  let summary = await getStatsCache<MuscleSessionLoadSummary>({
+  // v2: 첫 기록 시각(historyStartedAt)을 함께 캐시한다. v1 캐시에는 없어 키를 바꿨다.
+  let summary = await getStatsCache<FreshnessLoadCache>({
     userId,
-    metric: "muscle_freshness_loads_v1",
+    metric: "muscle_freshness_loads_v2",
     params: cacheParams,
     maxAgeSeconds: 300,
   });
 
   if (!summary) {
+    // 기록 주 수(cold start 분모)는 창 밖까지 본 첫 기록 시각으로 정한다.
+    const [firstRow] = await db
+      .select({ firstPerformedAt: min(workoutLog.performedAt) })
+      .from(workoutLog)
+      .where(eq(workoutLog.userId, userId));
+    const firstPerformedAt = firstRow?.firstPerformedAt
+      ? new Date(firstRow.firstPerformedAt as Date | string).toISOString()
+      : null;
+
     const rows = await db
       .select({
         logId: workoutLog.id,
@@ -83,7 +96,7 @@ export async function fetchMuscleFreshness({
         ),
       );
 
-    summary = aggregateSessionMuscleLoad(
+    const aggregated = aggregateSessionMuscleLoad(
       rows.map((row) => ({
         logId: String(row.logId),
         performedAt: row.performedAt as Date,
@@ -94,10 +107,11 @@ export async function fetchMuscleFreshness({
         meta: row.meta as Record<string, unknown> | null | undefined,
       })),
     );
+    summary = { ...aggregated, historyStartedAt: firstPerformedAt };
 
     void setStatsCache({
       userId,
-      metric: "muscle_freshness_loads_v1",
+      metric: "muscle_freshness_loads_v2",
       params: cacheParams,
       payload: summary,
       maxAgeSeconds: 300,
@@ -109,6 +123,7 @@ export async function fetchMuscleFreshness({
     now,
     recoveryHours,
     capacityWeeks,
+    historyStartedAt: summary.historyStartedAt,
     totalSets: summary.totalSets,
     otherSets: summary.otherSets,
   });
