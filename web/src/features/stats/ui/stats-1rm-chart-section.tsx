@@ -1,6 +1,7 @@
 "use client";
 
 import { memo } from "react";
+import { V2Chip } from "@/components/v2/primitives";
 import type { E1RMPoint, E1RMResponse } from "@/features/stats/model/stats-1rm-types";
 
 function formatPointDate(dateIso: string, locale: "ko" | "en") {
@@ -80,10 +81,11 @@ export const Stats1RMChartSection = memo(function Stats1RMChartSection({
               gap: "var(--v2-s-2)",
             }}
           >
-            <div className="label label-neutral label-sm">
-              {/* 1RM 도출 기준이 된 히스토리 1세트. 컨벤션: Weight × Reps */}
+            {/* 1RM 도출 기준이 된 히스토리 1세트. 컨벤션: Weight × Reps.
+                레거시 .label-neutral은 불투명 베이지라 유리 칩 프리미티브로 맞춘다. */}
+            <V2Chip tone="neutral">
               {activePoint.weightKg}kg × {activePoint.reps}
-            </div>
+            </V2Chip>
           </div>
         ) : null}
       </div>

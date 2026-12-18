@@ -1,5 +1,5 @@
 # 인계 문서 (덮어쓰기)
-- 갱신: 2026-12-18 15:10 KST / 브랜치: claude/freshness-history-weeks-1797573250 / 기준: 82e2d799(#828) / 작성 도구: Claude Code
+- 갱신: 2026-12-18 15:20 KST / 브랜치: claude/stats-small-fixes-1797573857 / 기준: 2fc41e22(#829) / 작성 도구: Claude Code
 
 작업을 마치거나 중단할 때 이 문서를 **덮어써서** 갱신한다. 이력은 `docs/decisions.md`와 git에 있다. "현재 상태"는 2026-12-15에 운영 DB(Dev 계정, 읽기 전용)로 다시 확인했다(마지막 세션 12/14, rev 69). "다음 할 일 / 열린 항목"은 2026-11-03 메모리 이전분이라 검증하지 않은 항목이 섞여 있다.
 
@@ -21,7 +21,8 @@
   5. 플랜 카드 "관리"·스토어 "만들기"를 보조 버튼으로(화면당 색 버튼 1개). 6. 캘린더 선택일 라벨 중복 제거, eyebrow "일정".
   7. 영어·대문자 라벨 한글화(추정 1RM, 향상 kg, 프로그램 태그·레벨 배지 등, `tag-labels.ts`). PULL 판정 문구·플랜 상세는 카탈로그 한글 별칭(`koreanExerciseLabel`).
   8. PR 기록 종목 필터를 전체 카탈로그 대신 기록 있는 종목만(전체 기간 `fetchPrsList`, 응답 형태 그대로).
-  9. 날짜 표기를 앱 언어로 고정(`Intl`), 다크 차트 Y축 글자 크기·색. PR 칩 0.0kg은 기록 2회라 맞는 값(단위만 붙임). 근육군 회복 0%는 cold start 한계(8주 미만 기록도 8로 나눔) — 사용자가 "기록 주 수로"를 골라 별도 draft PR(분모 = 실제 기록 주 수, 최소 1, `decisions.md` "근육 신선도 cold start"), 병합 승인 대기.
+  9. 날짜 표기를 앱 언어로 고정(`Intl`), 다크 차트 Y축 글자 크기·색. PR 칩 0.0kg은 기록 2회라 맞는 값(단위만 붙임). 근육군 회복 0%는 cold start 한계(8주 미만 기록도 8로 나눔) — 사용자가 "기록 주 수로"를 골라 #829(분모 = 실제 기록 주 수, 최소 1·최대 8, `decisions.md` "근육 신선도 cold start")로 병합 `2fc41e22`, 사용자 승인.
+  - 후속 작은 것 3건(12/18, draft PR, 병합 승인 대기): 통계 PR 줄 칩에 kg, 통계 "최고 e1RM" 카드·1RM 차트 종목 선택의 대문자 변환 제거(`.v2-label`·`.btn`의 uppercase를 한글/종목명에만 끔), 1RM 차트 "52.5kg × 5" 칩을 `.label-neutral`(불투명) → `V2Chip`(유리).
   - 통과: web typecheck·lint·lint:design·test:unit 271·test:a11y:contrast(14테마), core typecheck·test 805·lint:boundary, apps/api lint:boundary. [미확인] 빌드, E2E, 320/390px, iOS 실기기.
   - 남김: `set-editor-controls.tsx`의 `SwipeableSetRow`는 쓰는 곳 없는 죽은 코드. 범위 밖 불투명 paper(캘린더 범위 선택, 대리 로그인 독, 목표 무게 칩, 비밀번호 찾기, 종목 선택 필드, 오버라이드, 기록 스켈레톤, 디자인 카탈로그).
   - 주의: 종목 카탈로그 목록의 virtualizer는 그 컴포넌트가 컴파일에 실패(try/finally)해 메모되지 않아서 동작한다. 컴파일되게 바꾸면 1번과 같은 증상이 날 수 있다.
