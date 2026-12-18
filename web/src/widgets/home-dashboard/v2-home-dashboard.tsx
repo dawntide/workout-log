@@ -156,22 +156,25 @@ function TodayDeck({
               {today.programName} · <span style={{ whiteSpace: "nowrap" }}>{ref5Basis}</span>
             </p>
           ) : null}
+          {/* 자리가 모자라면 세트 수만 제목 아래로 내려간다. 세션 이름은 한 줄을 지킨다(320px). */}
           <div
             style={{
               display: "flex",
+              flexWrap: "wrap",
               alignItems: "baseline",
               justifyContent: "space-between",
-              gap: "var(--v2-s-3)",
+              rowGap: "var(--v2-s-1)",
+              columnGap: "var(--v2-s-3)",
               padding: `var(${ref5Title ? "--v2-s-1" : "--v2-s-5"}) var(--v2-s-5) var(--v2-s-2)`,
             }}
           >
-            <h2 className="v2-h2" style={{ margin: 0, minWidth: 0, overflowWrap: "anywhere" }}>
+            <h2 className="v2-h2" style={{ flex: "0 1 auto", margin: 0, minWidth: 0, overflowWrap: "anywhere" }}>
               {ref5Title ?? (hasPlan ? today.programName : copy.home.protocol.selectProgram)}
             </h2>
             {setCountLabel ? (
               <span
                 className="v2-mono-label"
-                style={{ flexShrink: 0, color: "var(--v2-ink-3)" }}
+                style={{ flexShrink: 0, marginLeft: "auto", color: "var(--v2-ink-3)" }}
               >
                 {setCountLabel}
               </span>
