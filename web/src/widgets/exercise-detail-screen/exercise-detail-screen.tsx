@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { V2Card, V2Chip, V2Hairline, V2IconBtn } from "@/components/v2/primitives";
+import { V2Card, V2Chip, V2Hairline, V2SectionHeader } from "@/components/v2/primitives";
 import { AppPage } from "@/components/ui/page-layout";
 import { useLocale } from "@/components/locale-provider";
 import { toDisplayIntensity } from "@workout/core/settings/intensity";
@@ -385,46 +385,23 @@ export function ExerciseDetailScreen({
           paddingBottom: "var(--v2-s-8)",
         }}
       >
-        <header
-          style={{
-            display: "grid",
-            gap: "var(--v2-s-4)",
-            paddingTop: "var(--v2-s-2)",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "var(--v2-s-3)",
-            }}
-          >
-            <V2IconBtn
-              icon="arrow_back"
-              onClick={() => router.back()}
-              label={locale === "ko" ? "뒤로" : "Back"}
-              size={36}
-            />
-            <p className="v2-label">
-              {locale === "ko" ? "운동 상세" : "Exercise detail"}
-            </p>
-          </div>
-          <div style={{ display: "grid", gap: "var(--v2-s-1)" }}>
-            <h1
-              className="v2-h1"
-              style={{ letterSpacing: 0, fontSize: "var(--v2-t-28)" }}
-            >
-              {exercise.name}
-            </h1>
-            <div style={{ display: "flex", gap: "var(--v2-s-2)", flexWrap: "wrap" }}>
-              {exercise.category ? (
-                <V2Chip tone="neutral">{exercise.category}</V2Chip>
-              ) : null}
-              <V2Chip tone="accent" icon="bolt">
-                {locale === "ko" ? "최근 90일" : "Last 90 days"}
-              </V2Chip>
-            </div>
-          </div>
+        <header style={{ display: "grid" }}>
+          <V2SectionHeader
+            level="h1"
+            back={{ label: locale === "ko" ? "뒤로" : "Back", onClick: () => router.back() }}
+            eyebrow={locale === "ko" ? "운동 상세" : "Exercise detail"}
+            title={exercise.name}
+            description={
+              <div style={{ display: "flex", gap: "var(--v2-s-2)", flexWrap: "wrap" }}>
+                {exercise.category ? (
+                  <V2Chip tone="neutral">{exercise.category}</V2Chip>
+                ) : null}
+                <V2Chip tone="accent" icon="bolt">
+                  {locale === "ko" ? "최근 90일" : "Last 90 days"}
+                </V2Chip>
+              </div>
+            }
+          />
 
           <div
             style={{

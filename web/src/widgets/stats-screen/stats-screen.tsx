@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { V2Card, V2Chip, V2Hairline } from "@/components/v2/primitives";
+import { V2Card, V2Chip, V2Hairline, V2SectionHeader } from "@/components/v2/primitives";
 import { AppPage } from "@/components/ui/page-layout";
 import type { Stats1RMDetailedRef } from "@/features/stats/ui/stats-1rm-detailed";
 import type { StatsPageBootstrap } from "@/server/services/stats/get-stats-page-bootstrap";
@@ -300,24 +300,17 @@ export function StatsScreen({
           paddingBottom: "var(--v2-s-8)",
         }}
       >
-        <header
-          style={{
-            display: "grid",
-            gap: "var(--v2-s-4)",
-            paddingTop: "var(--v2-s-2)",
-          }}
-        >
-          <div style={{ display: "grid", gap: "var(--v2-s-1)" }}>
-            <p className="v2-label">{locale === "ko" ? "퍼포먼스" : "Performance"}</p>
-            <h1 className="v2-h1" style={{ letterSpacing: 0 }}>
-              {locale === "ko" ? "통계" : "Stats"}
-            </h1>
-            <p className="v2-body" style={{ maxWidth: 640, color: "var(--v2-ink-2)" }}>
-              {locale === "ko"
+        <header style={{ display: "grid" }}>
+          <V2SectionHeader
+            level="h1"
+            eyebrow={locale === "ko" ? "퍼포먼스" : "Performance"}
+            title={locale === "ko" ? "통계" : "Stats"}
+            description={
+              locale === "ko"
                 ? "최근 훈련 빈도, 볼륨, e1RM, PR 변화를 한 화면에서 확인합니다."
-                : "Review recent training frequency, volume, e1RM, and PR movement in one place."}
-            </p>
-          </div>
+                : "Review recent training frequency, volume, e1RM, and PR movement in one place."
+            }
+          />
 
           <div
             style={{

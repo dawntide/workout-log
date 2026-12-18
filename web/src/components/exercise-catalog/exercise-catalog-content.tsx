@@ -11,6 +11,7 @@ import { useAppDialog } from "@/components/ui/app-dialog-provider";
 import {
   V2Card,
   V2IconBtn,
+  V2SectionHeader,
   V2PrimaryBtn,
   V2SecondaryBtn,
 } from "@/components/v2/primitives";
@@ -649,22 +650,16 @@ export function ExerciseCatalogContent({ canManage }: { canManage: boolean }) {
   return (
     <div>
       {/* Editorial page header */}
-      <div style={{
-        marginBottom: "var(--v2-s-7)",
-        paddingBottom: "var(--v2-s-4)",
-      }}>
-        <div className="v2-eyebrow" style={{ color: "var(--v2-accent)", marginBottom: "var(--v2-s-1)" }}>
-          Exercise Library
-        </div>
-        <h1 className="v2-h1" style={{ color: "var(--v2-ink)", margin: "0 0 var(--v2-s-2)" }}>
-          {locale === "ko" ? "운동 종목 관리" : "Exercise Management"}
-        </h1>
-        <p className="v2-small" style={{ color: "var(--v2-ink-2)", margin: 0, lineHeight: 1.5 }}>
-          {canManage
+      <V2SectionHeader
+        level="h1"
+        eyebrow={locale === "ko" ? "운동 종목" : "Exercise Library"}
+        title={locale === "ko" ? "운동 종목 관리" : "Exercise Management"}
+        description={
+          canManage
             ? (locale === "ko" ? "종목을 추가·수정하거나 카테고리와 별칭을 관리합니다." : "Add and edit exercises, categories, and aliases.")
-            : (locale === "ko" ? "종목을 찾아보고 새 종목을 추가합니다. 수정·삭제는 관리자만 할 수 있습니다." : "Browse exercises and add new ones. Only an admin can edit or delete.")}
-        </p>
-      </div>
+            : (locale === "ko" ? "종목을 찾아보고 새 종목을 추가합니다. 수정·삭제는 관리자만 할 수 있습니다." : "Browse exercises and add new ones. Only an admin can edit or delete.")
+        }
+      />
 
       {/* Status */}
       <LoadingStateRows active={loading} delayMs={120} label={locale === "ko" ? "운동종목 목록 로딩 중" : "Loading exercises"} description={locale === "ko" ? "DB 저장 종목을 조회하고 있습니다." : "Fetching saved exercises from the database."} />

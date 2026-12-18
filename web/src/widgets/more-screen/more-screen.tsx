@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 
 import { useLocale } from "@/components/locale-provider";
-import { V2NavRow, V2SecondaryBtn } from "@/components/v2/primitives";
+import { V2NavRow, V2SecondaryBtn, V2SectionHeader } from "@/components/v2/primitives";
 import { APP_ROUTES } from "@/lib/app-routes";
 
 import { AccountCard } from "./account-card";
@@ -31,26 +31,22 @@ export function MoreScreen() {
   return (
     <div
       style={{
-        paddingTop: "var(--v2-s-4)",
         paddingBottom: "var(--v2-s-6)",
         background: "transparent",
         minHeight: "100%",
       }}
     >
-      <div style={{ padding: "var(--v2-s-2) 0px var(--v2-s-3)" }}>
-        <p className="v2-eyebrow">{locale === "ko" ? "더보기" : "MORE"}</p>
-        <h1 id={headingId} className="v2-h1" style={{ marginTop: "var(--v2-s-1)" }}>
-          {locale === "ko" ? "계정 · 설정" : "Account · Settings"}
-        </h1>
-        <p
-          className="v2-small"
-          style={{ marginTop: "var(--v2-s-1)", color: "var(--v2-ink-2)" }}
-        >
-          {locale === "ko"
+      <V2SectionHeader
+        level="h1"
+        titleId={headingId}
+        eyebrow={locale === "ko" ? "더보기" : "MORE"}
+        title={locale === "ko" ? "계정 · 설정" : "Account · Settings"}
+        description={
+          locale === "ko"
             ? "계정, 단위, 테마처럼 자주 쓰는 보조 기능만 모았습니다."
-            : "Account, units, theme, and supporting app controls."}
-        </p>
-      </div>
+            : "Account, units, theme, and supporting app controls."
+        }
+      />
 
       {me && <AccountCard me={me} onChangePassword={() => setPwOpen(true)} />}
 

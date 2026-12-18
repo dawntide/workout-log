@@ -1,5 +1,5 @@
 # 인계 문서 (덮어쓰기)
-- 갱신: 2026-12-18 02:00 KST / 브랜치: main / HEAD: c712ceda(#823) / 작성 도구: Claude Code
+- 갱신: 2026-12-18 03:10 KST / 브랜치: feat/screen-header-unify / 기준: 5477317f(#824) / 작성 도구: Claude Code
 
 작업을 마치거나 중단할 때 이 문서를 **덮어써서** 갱신한다. 이력은 `docs/decisions.md`와 git에 있다. "현재 상태"는 2026-12-15에 운영 DB(Dev 계정, 읽기 전용)로 다시 확인했다(마지막 세션 12/14, rev 69). "다음 할 일 / 열린 항목"은 2026-11-03 메모리 이전분이라 검증하지 않은 항목이 섞여 있다.
 
@@ -16,9 +16,9 @@
 
 - **홈·운동 기록 기준 화면(12/17, #821 병합, 운영 배포)**: 승인된 시안대로 배경·카드 타일·판정창·홈 카드·기록 화면 제목/취소 위치를 바꿨다. 내용과 버린 대안은 `decisions.md` 2026-12-17 "홈·운동 기록 기준 화면". 배경·타일은 공통 스타일이라 모든 화면에 적용된다. 통과: lint·lint:design·typecheck·대비(14테마)·유닛(47+271)·E2E 81건(`glass-ui-layout`·`design-harmonization`, 로컬 dev, 설치된 Chrome). PR CI 통과. nightly(브랜치 실행 50032028827)는 270 통과·4 실패이고 `ref5-user-journey`는 통과. [미확인] iOS 실기기.
   - **홈 REF5 오늘 운동(12/18, 승인 후 구현, #823 병합 `c712ceda`, 운영 배포)**: 홈 오늘 카드가 REF5 세션 이름과 처방을 보인다. 시작 전이면 "지금 시작 기준" 미리보기(쓰기 없음), 시작했으면 동결 처방과 "이어서 하기", 기록이 있으면 기존 기록 표시. 결정과 버린 대안은 `decisions.md` 2026-12-18. 세션 시작 때 홈 캐시를 비우도록 `/generate`도 고쳤다(없으면 최대 90초 미리보기가 남음, E2E로 발견). 로컬 임시 Postgres·prod 빌드에서 `ref5-user-journey` 16건 통과, 홈 계산 10~25ms. [미확인] 운영 응답 시간, iOS 실기기. 다음: 새 홈 E2E가 다음 nightly에서 통과하는지 확인. 운영 주소는 `workout-log-two-bice.vercel.app`이다.
-  - **운영 주소 오기 수정(12/18, draft PR)**: MCP 기본 접속 주소·OpenAPI `servers`·API 문서 `curl` 예시가 2026-08-26(#703·#704)부터 `workout-log-eight.vercel.app`(다른 앱, "Create Next App")을 가리켰다. 운영은 `workout-log-two-bice.vercel.app`. `WORKOUT_LOG_BASE_URL` 없이 MCP를 썼다면 PAT가 그쪽으로 갔으니 폐기·재발급할 것(사용자에게 안내함).
+  - **운영 주소 오기 수정(12/18, #824 병합 `5477317f`)**: MCP 기본 접속 주소·OpenAPI `servers`·API 문서 `curl` 예시가 2026-08-26(#703·#704)부터 `workout-log-eight.vercel.app`(다른 앱, "Create Next App")을 가리켰다. 운영은 `workout-log-two-bice.vercel.app`. `WORKOUT_LOG_BASE_URL` 없이 MCP를 썼다면 PAT가 그쪽으로 갔으니 폐기·재발급할 것(사용자에게 안내함).
   - nightly 상시 실패 4건(`glass-ui-layout` 2·4·6·7, 12/16 main부터 확인) 수정(#822 병합). 앱 버그가 아니라 테스트가 CI 조건을 몰랐던 것: 통계 2건은 기록 없는 계정이 `/onboarding`으로 이동, REF5 패널은 `/program-store` 이동 전에 URL을 판정, 운동 관리는 쿠키 없는 폴백 계정이 프록시 모드 apps/api에서 401. REF5 패널 측정은 `e2e/ref5-start-panel.ts`로 빼서 `ref5-user-journey`(가입 계정)에서도 잰다(CI에서 건너뛰는 자리를 메움). nightly와 같은 조건(로컬 임시 Postgres, prod 빌드, 프록시)에서 재현 후 통과 확인. nightly 실행 50064633166에서 4건은 풀렸고(6번은 재시도로 통과), 간헐 실패하던 `api-tokens` 발급 테스트가 최종 실패했다. 원인: 시트가 열린 직후 `inert`인 사이에 `fill`하면 글자가 버려진다(trace로 확인, 앱 버그 아님). 시트가 조작 가능해진 뒤 입력하고, 터치 영역은 자리가 잡힐 때까지 다시 재도록 고쳤다. 이 두 수정 뒤 nightly 50078019674는 273 통과·1 건너뜀.
-  - 남은 것: 다른 화면 제목 높이(16~40px)와 검색창 모서리 통일.
+  - **화면 제목·검색창 통일(12/18, 브랜치 `feat/screen-header-unify`, draft PR, 병합 승인 대기)**: 11개 화면의 맨 위 제목을 `V2SectionHeader level="h1"`로 통일해 같은 높이(홈 승인 위치)·30px에서 시작한다. 규칙은 `web/docs/design-guide.md` "화면 제목 규칙". 한국어 eyebrow를 한글로, 플랜 목록 제목을 카드 밖으로, 종목 관리 검색창 모서리를 16px로. 로컬 임시 Postgres(예시 기록 54건)·dev 서버에서 라이트·다크·320px 측정과 E2E 91건(`glass-ui-layout`·`design-harmonization`·운동 상세·종목 검색·계정) 통과. [미확인] 운동 기록 화면(로컬 폴백 계정에서 "Unauthorized"), iOS 실기기. 320px 홈 카드 제목이 두 줄로 꺾이는 것은 이번 범위 밖.
 
 - **글자 굵기 무시 수정(12/17, #820 병합, 운영 배포)**: `web/src/styles/base.css`의 `font-variation-settings: "wght" 400`이 상속돼 `font-weight`를 덮었다(2026-04-02 `960a6749`부터). 8개 화면 390px에서 500 이상으로 지정한 글자 423개 중 357개가 400으로 그려졌고, 그 줄과 `--fvs-normal` 토큰을 지워 0개가 됐다. 8개 화면(라이트·다크 390px, 라이트 320·1280px)에서 넘침·새 잘림·아이콘 굵기 변화 없음, 320px에서 긴 프로그램명 5개만 한 줄 늘었다. 통과: lint·lint:design·typecheck·대비·유닛(47+266)·E2E 81건(`glass-ui-layout`·`design-harmonization`, 로컬 dev 서버, 설치된 Chrome). [미확인] iOS 실기기, prod 빌드(CI에서 확인), 세트 기록이 있는 화면.
   - 회고에서 남은 제안(사용자 결정 전): 나머지 화면 일괄 적용, 시안과 나란히 놓은 캡처를 배포 조건으로 두기, 유리를 Paper·Obsidian에만 쓰기.

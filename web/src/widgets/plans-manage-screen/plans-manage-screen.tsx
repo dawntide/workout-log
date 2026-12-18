@@ -10,6 +10,7 @@ import {
   V2MetricCard,
   V2PrimaryBtn,
   V2Segmented,
+  V2SectionHeader,
   V2Stack,
 } from "@/components/v2/primitives";
 import type { Plan } from "@/features/plans-manage/model/plan-view";
@@ -73,27 +74,16 @@ export function PlansManageScreen({ initialPlans }: { initialPlans: Plan[] }) {
 
   return (
     <>
+      <V2SectionHeader
+        level="h1"
+        eyebrow={copy.plansManage.headerEyebrow}
+        title={copy.plansManage.title}
+        description={heroDescription}
+      />
       <V2Stack gap={5}>
         {/* ── HERO ── */}
         <V2Card tone="paper" padding="var(--v2-s-5)" radius="var(--v2-r-3)">
           <V2Stack gap={4}>
-            <V2Stack gap={1}>
-              <p
-                className="v2-eyebrow"
-                style={{ margin: 0, color: "var(--v2-accent-ink)" }}
-              >
-                {copy.plansManage.headerEyebrow}
-              </p>
-              <h1 className="v2-h1" style={{ margin: 0 }}>
-                {copy.plansManage.title}
-              </h1>
-              <p
-                className="v2-small"
-                style={{ margin: 0, color: "var(--v2-ink-2)" }}
-              >
-                {heroDescription}
-              </p>
-            </V2Stack>
 
             <div
               style={{
