@@ -3,15 +3,10 @@ import { and, eq } from "drizzle-orm";
 import { type WorkoutExecutor, db } from "@workout/core/db/client";
 import { statsCache } from "@workout/core/db/schema";
 
-// PERF: DB statsCache 위에 얹는 in-process 메모리 캐시.
-// 동일 서버리스 컨테이너 내 반복 요청에서 DB 쿼리 1회 제거.
-// 키: "userId:metric:paramsHash", 값: { data, expiresAt }
-declare global {
-  var __statsMemCache: Map<string, { data: unknown; expiresAt: number }> | undefined;
-}
-const statsMemCache: Map<string, { data: unknown; expiresAt: number }> =
-  global.__statsMemCache ?? new Map();
-global.__statsMemCache = statsMemCache;
+// 프로세스 메모리 캐시를 두지 않는다(2026-12-18). 무효화(invalidateStatsCacheForUser)는 쓰기를
+// 처리한 프로세스에서만 돌아서, 다른 프로세스의 메모리 사본은 TTL(홈 90초)까지 지난 값을 냈다.
+// 프록시 모드에서는 쓰기가 apps/api, 홈 화면 렌더가 web이라 늘 그랬다(nightly "REF5 홈 오늘 카드"
+// 실패의 원인). 여러 인스턴스로 뜨는 배포에서도 같은 일이 생길 수 있다. 정본은 DB stats_cache다.
 
 function stableSerialize(value: unknown): string {
   if (value === null || value === undefined) return "null";
@@ -36,15 +31,7 @@ export async function getStatsCache<T>(input: {
   maxAgeSeconds?: number;
 }): Promise<T | null> {
   const paramsHash = hashParams(input.params);
-  const memKey = `${input.userId}:${input.metric}:${paramsHash}`;
 
-  // 1) in-process 메모리 캐시 확인 (DB 쿼리 없음)
-  const memEntry = statsMemCache.get(memKey);
-  if (memEntry && Date.now() < memEntry.expiresAt) {
-    return memEntry.data as T;
-  }
-
-  // 2) DB 캐시 확인
   const rows = await db
     .select({
       payload: statsCache.payload,
@@ -66,14 +53,6 @@ export async function getStatsCache<T>(input: {
   if (input.maxAgeSeconds && input.maxAgeSeconds > 0) {
     const minUpdatedAt = Date.now() - input.maxAgeSeconds * 1000;
     if (new Date(row.updatedAt).getTime() < minUpdatedAt) return null;
-  }
-
-  // DB 히트 시 메모리 캐시에도 저장 (나머지 TTL만큼)
-  const remainingMs = input.maxAgeSeconds
-    ? new Date(row.updatedAt).getTime() + input.maxAgeSeconds * 1000 - Date.now()
-    : 60_000;
-  if (remainingMs > 0) {
-    statsMemCache.set(memKey, { data: row.payload, expiresAt: Date.now() + remainingMs });
   }
 
   return row.payload as T;
@@ -103,18 +82,9 @@ export async function setStatsCache<T>(input: {
         updatedAt: new Date(),
       },
     });
-
-  // DB 저장 후 in-process 메모리 캐시도 갱신
-  const memKey = `${input.userId}:${input.metric}:${paramsHash}`;
-  const ttlMs = (input.maxAgeSeconds ?? 60) * 1000;
-  statsMemCache.set(memKey, { data: input.payload, expiresAt: Date.now() + ttlMs });
 }
 
 export async function invalidateStatsCacheForUser(userId: string, tx?: WorkoutExecutor) {
   const executor = tx ?? db;
   await executor.delete(statsCache).where(eq(statsCache.userId, userId));
-  // in-process 메모리 캐시에서 해당 userId 항목 제거
-  for (const key of statsMemCache.keys()) {
-    if (key.startsWith(`${userId}:`)) statsMemCache.delete(key);
-  }
 }
