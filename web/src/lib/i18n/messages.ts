@@ -467,7 +467,7 @@ export const appCopyByLocale: Record<AppLocale, AppCopy> = {
       mainNavigation: "메인 내비게이션",
     },
     settings: {
-      headerEyebrow: "App Settings",
+      headerEyebrow: "앱 설정",
       title: "설정",
       detailTitle: "설정 상세",
       detailDescription: "설정 변경사항은 저장 즉시 반영됩니다.",
@@ -720,7 +720,7 @@ export const appCopyByLocale: Record<AppLocale, AppCopy> = {
       },
     },
     programStore: {
-      eyebrow: "Program Store",
+      eyebrow: "프로그램",
       title: "프로그램 스토어",
       description: "공식 및 커스텀 프로그램을 탐색하고 시작하세요.",
       loadError: "프로그램 화면을 불러오지 못했습니다",
@@ -731,7 +731,7 @@ export const appCopyByLocale: Record<AppLocale, AppCopy> = {
       emptySearchDescription: "프로그램명, 태그, 설명으로 다시 검색해 보세요.",
     },
     calendarOptions: {
-      eyebrow: "Calendar Settings",
+      eyebrow: "캘린더",
       title: "캘린더 옵션",
       description: "날짜를 눌렀을 때 열기만 할지, 세션 생성까지 이어질지 정하는 화면입니다.",
       backToCalendar: "캘린더로 돌아가기",
@@ -744,7 +744,7 @@ export const appCopyByLocale: Record<AppLocale, AppCopy> = {
       },
     },
     plans: {
-      headerEyebrow: "Training Plans",
+      headerEyebrow: "플랜",
       title: "플랜 관리",
       manage: "관리",
       managementSection: "핵심 메뉴",
@@ -784,7 +784,7 @@ export const appCopyByLocale: Record<AppLocale, AppCopy> = {
       noMatchingExercises: "검색 조건에 맞는 운동종목이 없습니다.",
     },
     plansManage: {
-      headerEyebrow: "Plan Management",
+      headerEyebrow: "플랜",
       title: "플랜 목록",
       searchPlaceholder: "플랜명 또는 기반 프로그램 검색",
       searchAriaLabel: "플랜 검색",
@@ -833,7 +833,7 @@ export const appCopyByLocale: Record<AppLocale, AppCopy> = {
       notFound: "관리할 플랜을 찾을 수 없습니다.",
     },
     plansHistory: {
-      headerEyebrow: "Plan History",
+      headerEyebrow: "플랜",
       title: "수행 히스토리",
       description: "플랜별 수행 로그를 모아보고, 필요한 항목만 빠르게 확인합니다.",
       plansLoadError: "플랜 목록 조회 실패",
@@ -860,7 +860,7 @@ export const appCopyByLocale: Record<AppLocale, AppCopy> = {
       loadingMore: "더 불러오는 중...",
     },
     plansContext: {
-      eyebrow: "Advanced",
+      eyebrow: "고급",
       title: "생성 기준 확인",
       description: "날짜, 시간대, 세션 키 기준을 점검하는 화면입니다.",
       pickProgram: "프로그램 고르기",

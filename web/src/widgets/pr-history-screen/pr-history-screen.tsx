@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, useState } from "react";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
-import { V2Card, V2Chip, V2Hairline, V2IconBtn } from "@/components/v2/primitives";
+import { V2Card, V2Chip, V2Hairline, V2SectionHeader } from "@/components/v2/primitives";
 import { AppPage } from "@/components/ui/page-layout";
 import { useLocale } from "@/components/locale-provider";
 import { APP_ROUTES } from "@/lib/app-routes";
@@ -89,46 +89,25 @@ export function PrHistoryScreen({
           paddingBottom: "var(--v2-s-8)",
         }}
       >
-        <header
-          style={{
-            display: "grid",
-            gap: "var(--v2-s-4)",
-            paddingTop: "var(--v2-s-2)",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: "var(--v2-s-3)" }}>
-            <V2IconBtn
-              icon="arrow_back"
-              onClick={() => router.back()}
-              label={locale === "ko" ? "뒤로" : "Back"}
-              size={36}
-            />
-            <p className="v2-label">
-              {locale === "ko" ? "퍼포먼스" : "Performance"}
-            </p>
-          </div>
-          <div style={{ display: "grid", gap: "var(--v2-s-1)" }}>
-            <h1
-              className="v2-h1"
-              style={{ letterSpacing: 0, fontSize: "var(--v2-t-28)" }}
-            >
-              {locale === "ko" ? "PR 이력" : "PR History"}
-            </h1>
-            <p
-              className="v2-body"
-              style={{ maxWidth: 560, color: "var(--v2-ink-2)" }}
-            >
-              {locale === "ko"
-                ? "선택한 운동과 기간 동안 갱신된 e1RM 최고 기록을 모아 봅니다."
-                : "Browse e1RM personal records by exercise and time range."}
-            </p>
-            <p
-              className="v2-small"
-              style={{ color: "var(--v2-ink-3)", fontVariantNumeric: "tabular-nums" }}
-            >
-              {formatYearMonthDay(rangeFrom, locale)} ~ {formatYearMonthDay(rangeTo, locale)}
-            </p>
-          </div>
+        <header style={{ display: "grid" }}>
+          <V2SectionHeader
+            level="h1"
+            back={{ label: locale === "ko" ? "뒤로" : "Back", onClick: () => router.back() }}
+            eyebrow={locale === "ko" ? "퍼포먼스" : "Performance"}
+            title={locale === "ko" ? "PR 이력" : "PR History"}
+            description={
+              <>
+                {locale === "ko"
+                  ? "선택한 운동과 기간 동안 갱신된 e1RM 최고 기록을 모아 봅니다."
+                  : "Browse e1RM personal records by exercise and time range."}
+                <span
+                  style={{ display: "block", color: "var(--v2-ink-3)", fontVariantNumeric: "tabular-nums" }}
+                >
+                  {formatYearMonthDay(rangeFrom, locale)} ~ {formatYearMonthDay(rangeTo, locale)}
+                </span>
+              </>
+            }
+          />
         </header>
 
         <section style={{ display: "grid", gap: "var(--v2-s-3)" }}>

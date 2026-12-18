@@ -11,7 +11,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { APP_ROUTES } from "@/lib/app-routes";
-import { V2Hairline, v2TintedGlass } from "@/components/v2/primitives";
+import { V2Hairline, V2SectionHeader, v2TintedGlass } from "@/components/v2/primitives";
 import { resolveStartHref } from "@/lib/workout/start-href";
 import { useLocale } from "@/components/locale-provider";
 import type { AppCopy, AppLocale } from "@/lib/i18n/messages";
@@ -133,23 +133,16 @@ function TodayDeck({
             : "Start your first set today";
 
   return (
-    <div style={{ paddingTop: "var(--v2-s-4)", paddingBottom: "var(--v2-s-6)" }}>
-      {/* eyebrow */}
-      <div style={{ padding: "0px 0px var(--v2-s-2)" }}>
-        <p className="v2-eyebrow">{formatDateEyebrow(locale)}</p>
-        <h1 className="v2-h1" style={{ marginTop: "var(--v2-s-1)" }}>
-          {locale === "ko" ? "오늘의 운동" : "Today's Workout"}
-        </h1>
-        <p
-          className="v2-small"
-          style={{ marginTop: "var(--v2-s-1)", color: "var(--v2-ink-2)" }}
-        >
-          {statusLine}
-        </p>
-      </div>
+    <div style={{ paddingBottom: "var(--v2-s-6)" }}>
+      <V2SectionHeader
+        level="h1"
+        eyebrow={formatDateEyebrow(locale)}
+        title={locale === "ko" ? "오늘의 운동" : "Today's Workout"}
+        description={statusLine}
+      />
 
       {/* hero card — 오늘의 세션 */}
-      <div style={{ padding: "var(--v2-s-4) 0px 0px" }}>
+      <div style={{ paddingTop: "var(--v2-s-2)" }}>
         <V2Card padding={0} radius="var(--v2-r-4)">
           {ref5Title ? (
             <p

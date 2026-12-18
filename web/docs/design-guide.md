@@ -493,8 +493,11 @@ import { V2SectionHeader } from "@/components/v2/primitives";
   titleAriaExpanded={planSheetOpen}
   titleAriaHasPopup="dialog"
   action={<V2IconBtn icon="more_horiz" label="옵션" />}  // (선택) title 우측 별도 영역
+  back={{ label: "뒤로", onClick: () => router.back() }}  // (선택) 하위 화면 뒤로 가기, eyebrow 줄 왼쪽
 />
 ```
+
+**화면 제목 규칙(2026-12-18)**: 모든 화면의 맨 위 제목은 `V2SectionHeader level="h1"` 하나로 그린다. 제목 위 16px 여백은 이 컴포넌트가 둔다(화면마다 `paddingTop`을 더하지 않는다). 하위 화면의 뒤로 가기는 `back`으로 eyebrow 줄에 겹쳐 그려 제목 높이가 최상위 화면과 같다. 제목은 카드 밖에 둔다. eyebrow는 한국어 로캘에서 한글 섹션 이름(예: "플랜", "퍼포먼스", 홈만 날짜)이고 색은 기본(`--v2-ink-3`)이다. 검색창은 `SearchInput` 하나를 쓰고 모서리는 `--v2-r-3`(16px)이다.
 
 | prop | 용도 |
 |---|---|

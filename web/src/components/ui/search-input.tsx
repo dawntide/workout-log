@@ -161,7 +161,8 @@ export function SearchInput({
           alignItems: "center",
           width: "100%",
           padding: "0 var(--v2-s-4)",
-          borderRadius: "var(--v2-r-1)",
+          // 카드형 검색창(V2Card 기본 radius)과 같은 모서리.
+          borderRadius: "var(--v2-r-3)",
           background: "var(--v2-glass-field, var(--v2-paper-2))",
           boxShadow: "var(--v2-glass-field-shadow, none)",
           boxSizing: "border-box",
