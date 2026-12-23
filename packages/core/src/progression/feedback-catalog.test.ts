@@ -234,6 +234,22 @@ test("greyskull: AMRAP 구간별 증량과 실패 1/2를 설명", () => {
   );
 });
 
+test("greyskull: 처방보다 무겁게 완수한 날은 어느 무게에서 이어갔는지 밝힌다", () => {
+  const decision = { progressionTarget: "BENCH", eventType: "INCREASE", reason: "increase:amrap-7reps:single:+2.5kg", before: { workKg: 52.5 }, after: { workKg: 65 }, actualBaseKg: 62.5 };
+  assert.equal(
+    buildCatalogRow("greyskull-lp", decision, "ko"),
+    "벤치프레스 — AMRAP 7회(5–9) → 실제 든 62.5kg에서 1단계 증량 52.5 → 65 (+12.5) · 다음 노출 새 무게 적용",
+  );
+  assert.equal(
+    buildCatalogRow("greyskull-lp", decision, "en"),
+    "Bench — AMRAP 7 reps (5–9) → from the 62.5kg you lifted, single increase 52.5 → 65 (+12.5) · new weight applies next exposure",
+  );
+  assert.equal(
+    buildCatalogRow("greyskull-lp", { ...decision, reason: "increase:+2.5kg" }, "ko"),
+    "벤치프레스 — 실제 든 62.5kg에서 증량 52.5 → 65 (+12.5) · 다음 노출 새 무게 적용",
+  );
+});
+
 test("PULL 타깃은 이벤트에 실린 실제 종목명으로 표시 (Greyskull의 Pull은 바벨 로우)", () => {
   assert.equal(
     buildCatalogRow(

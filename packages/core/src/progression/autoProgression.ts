@@ -12,6 +12,7 @@ import {
   workoutSet,
 } from "@workout/core/db/schema";
 import {
+  GreyskullLoadBasis,
   LoggedSetInput,
   ProgressionEventType,
   ProgressionProgram,
@@ -98,6 +99,16 @@ export function readStoredDecisionsFromMeta(
     out[trimmedKey] = { mode, workKg: snapTo2p5(workKg) };
   }
   return Object.keys(out).length > 0 ? out : null;
+}
+
+/**
+ * 이미 판정된 기록을 재계산할 때 쓸 Greyskull 증량 기준. 표식이 없는 이벤트는 실제 무게 규칙이
+ * 생기기 전(2026-12-23)에 판정된 것이라 그때 규칙(처방 기준)을 유지한다. 새 규칙으로 되돌려
+ * 계산하면, 그 뒤 낮은 처방을 따라 가볍게 든 날들까지 옛 무거운 기록 위에 증량으로 쌓인다.
+ */
+export function readLoadBasisFromMeta(meta: unknown): GreyskullLoadBasis {
+  if (!meta || typeof meta !== "object" || Array.isArray(meta)) return "prescribed";
+  return (meta as Record<string, unknown>).loadBasis === "actual" ? "actual" : "prescribed";
 }
 
 /**
@@ -376,6 +387,7 @@ function toProgressionEventMeta(reduced: ReturnType<typeof reduceProgressionStat
     targetDecisions: reduced.targetDecisions,
     outcomes: reduced.outcomes,
     engineVersion: AUTO_PROGRESSION_ENGINE_VERSION,
+    ...(reduced.loadBasis ? { loadBasis: reduced.loadBasis } : {}),
   };
 }
 
@@ -510,6 +522,7 @@ export async function applyAutoProgressionFromLog(input: ApplyAutoProgressionInp
     planParams: resolved.params,
     sets: toLoggedSetRows(input.sets),
     logId: input.logId,
+    loadBasis: readLoadBasisFromMeta(existingEvent.meta),
   });
   const replayFirst = applyTargetDecisionsToReduced(replayFirstReduced, replayFirstDecisions);
   await input.tx
@@ -568,6 +581,7 @@ export async function applyAutoProgressionFromLog(input: ApplyAutoProgressionInp
       planParams: resolved.params,
       sets: toLoggedSetRows(laterSets),
       logId,
+      loadBasis: readLoadBasisFromMeta(row.meta),
     });
     // 이 로그에 저장돼 있던 사용자 결정을 복원해 재적용.
     const applied = applyTargetDecisionsToReduced(reduced, readStoredDecisionsFromMeta(row.meta));
@@ -635,8 +649,11 @@ export async function rebuildAutoProgressionForPlan(input: {
     .from(planProgressEvent)
     .where(eq(planProgressEvent.planId, resolved.planId));
   const decisionsByLogId = new Map<string, Record<string, ProgressionTargetDecision>>();
+  // 판정 이력이 없는 로그(새 기록·가져온 기록)는 비워 두어 현재 규칙을 쓴다.
+  const loadBasisByLogId = new Map<string, GreyskullLoadBasis>();
   for (const row of priorEventRows) {
     if (!row.logId) continue;
+    loadBasisByLogId.set(row.logId, readLoadBasisFromMeta(row.meta));
     const stored = readStoredDecisionsFromMeta(row.meta);
     if (stored) decisionsByLogId.set(row.logId, stored);
   }
@@ -698,6 +715,7 @@ export async function rebuildAutoProgressionForPlan(input: {
       planParams: resolved.params,
       sets: toLoggedSetRows(setsByLogId.get(log.id) ?? []),
       logId: log.id,
+      loadBasis: loadBasisByLogId.get(log.id),
     });
     // 이 로그에 저장돼 있던 사용자 결정을 복원해 재적용.
     const applied = applyTargetDecisionsToReduced(reduced, decisionsByLogId.get(log.id) ?? null);
@@ -813,6 +831,7 @@ export async function applyManualRuntimeAdjustment(input: {
     planParams: resolved.params,
     sets: toLoggedSetRows(setRows),
     logId: latest.logId,
+    loadBasis: readLoadBasisFromMeta(latest.meta),
   });
 
   // mode는 표시/eventType 용도 — 보정값과 현재값 비교로 결정(보존 정확성은 workKg 절대세팅에 의존).

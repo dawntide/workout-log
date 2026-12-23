@@ -91,7 +91,16 @@ export type TargetDecision = {
   reason: string;
   before: TargetRuntimeState;
   after: TargetRuntimeState;
+  /** Greyskull 전용: 처방보다 무겁게 완수해 증량의 출발점이 된 실제 무게. 없으면 처방 무게에서 증량했다. */
+  actualBaseKg?: number;
 };
+
+/**
+ * Greyskull 증량의 출발점. "actual"은 처방보다 무겁게 완수한 날 실제 든 무게에서 이어가고,
+ * "prescribed"는 늘 처방 무게에서 이어간다(2026-12-23 이전에 판정된 기록의 재계산용).
+ * 다른 프로그램은 이 값을 읽지 않는다.
+ */
+export type GreyskullLoadBasis = "actual" | "prescribed";
 
 export type ReduceProgressionResult = {
   nextState: ProgressionRuntimeState;
@@ -100,6 +109,8 @@ export type ReduceProgressionResult = {
   didAdvanceSession: boolean;
   targetDecisions: TargetDecision[];
   outcomes: Record<string, TargetOutcome>;
+  /** Greyskull 판정에만 싣는다. 이벤트 meta에 남아 재계산이 같은 규칙을 고르게 한다. */
+  loadBasis?: GreyskullLoadBasis;
 };
 
 function toFiniteNumber(value: unknown): number | null {
@@ -111,6 +122,9 @@ function toFiniteNumber(value: unknown): number | null {
 function toPositiveRounded2p5(value: number) {
   return Math.max(0, Math.round(value / 2.5) * 2.5);
 }
+
+// Greyskull 메인 리프트의 목표 횟수. AMRAP 세트의 성공 하한이자 작업 세트의 처방 횟수다.
+const GREYSKULL_TARGET_REPS = 5;
 
 function parsePlannedReps(meta: Record<string, unknown> | undefined) {
   const raw = (meta?.plannedRef as Record<string, unknown> | undefined)?.reps;
@@ -581,6 +595,44 @@ export function collectTargetOutcomes(sets: LoggedSetInput[]): Map<string, Targe
   return out;
 }
 
+/**
+ * Greyskull: 그날의 작업 세트를 **전부** 목표 횟수로 채운 무게(진행 키별).
+ *
+ * 세트마다 무게가 다르면 가장 가벼운 세트를 쓴다 — 처방 전체를 완수했다고 말할 수 있는 무게가
+ * 거기까지라, 한 세트만 무겁게 든 날이 다음 처방을 끌어올리지 않는다. 한 세트라도 목표 미달·실패
+ * 표시·무게 없음이면 그 리프트는 빠지고(처방 기준 유지), 2.5kg 격자 사이의 무게는 내림한다(들지
+ * 않은 무게를 출발점으로 삼지 않는다). 맨몸 종목은 workKg와 같은 총중량으로 센다.
+ */
+function collectGreyskullCompletedLoads(sets: LoggedSetInput[]): Map<string, number> {
+  const lightest = new Map<string, number>();
+  const incomplete = new Set<string>();
+  for (const set of sets) {
+    if (set.isExtra || isWarmupSetType(set.setType)) continue;
+    const identity = progressionIdentityForSet(set);
+    if (!identity) continue;
+    const reps = toFiniteNumber(set.reps);
+    const load = resolveLoggedTotalLoadKg({
+      exerciseName: set.exerciseName,
+      weightKg: set.weightKg,
+      meta: set.meta,
+    });
+    if (
+      set.setType === "FAILURE" ||
+      reps === null ||
+      reps < (parsePlannedReps(set.meta) ?? GREYSKULL_TARGET_REPS) ||
+      load === null ||
+      load <= 0
+    ) {
+      incomplete.add(identity.key);
+      continue;
+    }
+    lightest.set(identity.key, Math.min(lightest.get(identity.key) ?? load, load));
+  }
+  for (const key of incomplete) lightest.delete(key);
+  for (const [key, load] of lightest) lightest.set(key, Math.floor(load / 2.5) * 2.5);
+  return lightest;
+}
+
 // Asymptote AMRAP 위치: 사이클 3(=week 3)에서만, 메인 리프트 마지막 세트.
 // 대상 리프트는 ASYMPTOTE_AMRAP_TARGETS_BY_SESSION을 사용한다 — asymptote.ts의
 // ASYMPTOTE_SESSIONS(단일 진실원)에서 파생되므로 generator와 drift 불가(audit §3.7).
@@ -623,6 +675,8 @@ export function reduceProgressionState(input: {
   planParams: unknown;
   sets: LoggedSetInput[];
   logId: string;
+  /** Greyskull 전용(기본 "actual"). 옛 규칙으로 판정된 기록을 재계산할 때만 "prescribed"를 준다. */
+  loadBasis?: GreyskullLoadBasis;
 }): ReduceProgressionResult {
   const outcomes = collectTargetOutcomes(input.sets);
   const state = deriveInitialState({
@@ -647,6 +701,11 @@ export function reduceProgressionState(input: {
       ? collectAsymptoteAmrapReps(input.sets, state.week, state.day)
       : null;
 
+  const greyskullLoadBasis: GreyskullLoadBasis | null =
+    input.program === "greyskull-lp" ? (input.loadBasis ?? "actual") : null;
+  const greyskullLoads =
+    greyskullLoadBasis === "actual" ? collectGreyskullCompletedLoads(input.sets) : null;
+
   for (const key of keysToProcess) {
     const outcome = outcomes.get(key);
     const progressionTarget =
@@ -666,6 +725,11 @@ export function reduceProgressionState(input: {
     if (next.workKg <= 0 && (outcome.averageWeightKg ?? 0) > 0) {
       next.workKg = outcome.averageWeightKg ?? 0;
     }
+
+    // Greyskull: 처방보다 무겁게 완수했을 때만 값이 있다. 같거나 가볍게 든 날은 처방 기준 그대로다.
+    const completedLoadKg = greyskullLoads?.get(key);
+    const actualBaseKg =
+      completedLoadKg !== undefined && completedLoadKg > next.workKg ? completedLoadKg : undefined;
 
     if (input.program === "operator" || input.program === "wendler-531" || input.program === "asymptote") {
       // 블록 기반 프로그램: LP 진행 로직 없이 스트릭만 누적.
@@ -881,14 +945,16 @@ export function reduceProgressionState(input: {
         readIncrementOverride(input.planParams, key, progressionTarget),
       );
       const amrapReps = toFiniteNumber(outcome.amrapReps);
-      const GREYSKULL_AMRAP_MIN = 5;
       const GREYSKULL_DOUBLE_AT = 10;
-      const passed = amrapReps !== null ? amrapReps >= GREYSKULL_AMRAP_MIN : success;
+      const passed = amrapReps !== null ? amrapReps >= GREYSKULL_TARGET_REPS : success;
+
+      // AMRAP 세트를 기록하지 않았으면 처방을 끝까지 채운 날이 아니므로 실제 무게를 쓰지 않는다.
+      const baseKg = amrapReps !== null ? actualBaseKg : undefined;
 
       if (passed) {
         const isDouble = amrapReps !== null && amrapReps >= GREYSKULL_DOUBLE_AT;
         const inc = isDouble ? gsRule.increaseKg * 2 : gsRule.increaseKg;
-        next.workKg = toPositiveRounded2p5(next.workKg + inc);
+        next.workKg = toPositiveRounded2p5((baseKg ?? next.workKg) + inc);
         next.successStreak += 1;
         next.failureStreak = 0;
         eventType = "INCREASE";
@@ -925,6 +991,7 @@ export function reduceProgressionState(input: {
         reason,
         before,
         after: next,
+        ...(baseKg !== undefined ? { actualBaseKg: baseKg } : {}),
       });
       continue;
     }
@@ -939,7 +1006,8 @@ export function reduceProgressionState(input: {
       next.failureStreak = 0;
       reason = "hold:success-streak";
       if (next.successStreak >= rule.increaseEverySuccesses) {
-        next.workKg = toPositiveRounded2p5(next.workKg + rule.increaseKg);
+        // actualBaseKg는 (비-v2) Greyskull에서만 채워진다. 다른 LP는 늘 처방 기준이다.
+        next.workKg = toPositiveRounded2p5((actualBaseKg ?? next.workKg) + rule.increaseKg);
         next.successStreak = 0;
         eventType = "INCREASE";
         reason = `increase:+${rule.increaseKg}kg`;
@@ -971,6 +1039,7 @@ export function reduceProgressionState(input: {
       reason,
       before,
       after: next,
+      ...(actualBaseKg !== undefined ? { actualBaseKg } : {}),
     });
   }
 
@@ -1360,5 +1429,6 @@ export function reduceProgressionState(input: {
     didAdvanceSession,
     targetDecisions: decisions,
     outcomes: outcomeObject,
+    ...(greyskullLoadBasis ? { loadBasis: greyskullLoadBasis } : {}),
   };
 }
