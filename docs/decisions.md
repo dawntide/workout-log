@@ -414,3 +414,17 @@ Paper의 흰색 불투명도 48%, 면 반사광 최대 20%, 블러 22px를 선�
 대안과 버린 이유: ① 그대로 유지(사용자가 요청한 방향과 어긋남), ② 흰 막(시트 바탕과 같아 사라짐 — 12/17에 이미 버림), ③ 다크까지 글자색 섞기(12/17 시트 입력 칸에서 gruvbox-dark·kanagawa-wave·solarized-dark 의미색 4.5:1 미달 확인), ④ 4%(입력 칸과 같은 값이라 타일과 칸이 같은 회색).
 가드: `test:a11y:contrast`가 라이트·다크 기본값에서 `--v2-glass-sheet-tile`을 읽어 시트 타일 위 본문·의미색이 불투명 paper-2보다 나빠지지 않는지 검사하고, 시트 패널이 이 변수를 쓰는지 확인한다(60%로 바꿔 실패하는 것 확인).
 [미확인] 운영 화면(병합 후), iOS 실기기.
+
+### 2026-12-23 Next.js 16.5.3 · Drizzle ORM 0.45.4 보안 업데이트
+
+**(2026-12-23) 사용자 "버전 올려야할까" → "시작해". React·TypeScript는 범위 밖.**
+결정:
+- next 16.2.3 → 16.5.3, drizzle-orm 0.45.1 → 0.45.4, sharp는 next를 따라 0.34.5 → 0.35.6. 셋 다 npm 보안 권고 0건(2026-12-23 조회).
+- `next.config.ts`에 `agentRules: false`, `experimental.agentUpgrade: false`. Next 16.3+의 `next dev`가 `web/AGENTS.md`를 만들고 매번 다시 채우는데, 이 저장소의 지침은 루트 `AGENTS.md` 하나다. 대신 Next가 주는 보안 업데이트 알림도 꺼진다.
+이 앱에 해당하는지(코드로 확인):
+- 해당: Server Action이 있는 App Router 앱의 서비스 거부(GHSA-8h8q-6873-q5fj, GHSA-m99w-x7hq-7vfj, GHSA-p3m5-59mp-jv5r — 우회책 없음, 업데이트만)와 action ID 노출(GHSA-955p-x3mx-jcvp). `submitWorkoutLogAction`이 있다. 액션 안에서 `requireAuthenticatedUserId`를 부르므로 데이터 접근은 막힌다.
+- 일부 해당: proxy 우회(GHSA-267c-6grr-h53f, GHSA-26hh-7cqf-hhc6, GHSA-492v-c6pp-mqqv). `proxy.ts`가 화면을 막지만 사용자 데이터를 읽는 서버 함수와 관리자 화면이 따로 인증한다. 뚫려도 데이터 없는 화면 틀까지다.
+- 해당 없음: `use cache`·`next/og`·Edge 런타임·i18n 설정·CSP nonce·`beforeInteractive`·Pages Router 미사용, Windows 서버 아님, `images.remotePatterns` 없음(SSRF). WebSocket SSRF는 권고가 Vercel 호스팅은 영향 없다고 적었다.
+- 이미지 최적화 RCE(GHSA-2464-fhr4-w9xw SVG, GHSA-2xp9-vwfh-vxw4 AVIF): `next/image`는 앱 아이콘 한 곳뿐이고 외부 이미지를 받지 않아 공격자가 이미지를 넣을 길이 안 보인다(추정). 직접 호스팅으로 돌아가면 이 경로가 살아나므로 sharp 0.35.5 이상을 유지한다.
+- Drizzle(GHSA-gpj5-g38j-94v9): `sql.identifier()` 0곳, `.as()`는 고정 문자열, `sql.raw`는 day/week/month로 좁힌 값과 카탈로그에서 읽은 테이블명뿐이라 해당 없음.
+대안과 버린 이유: ① 16.2.x 안의 최신 패치(치명적 권고의 수정 버전이 16.3.3~16.4.1이라 못 막는다), ② React 19.3·TypeScript 7 함께(메이저·동작 변화가 섞이면 원인을 가르기 어렵다), ③ `web/AGENTS.md`를 받아들이기(지침이 두 벌이 된다).
