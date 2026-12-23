@@ -4,6 +4,7 @@ import type { ProgramTemplate } from "@workout/core/program-store/model";
 import { REF5_RUNTIME_SCHEMA_VERSION } from "@workout/core/program-engine/ref5";
 import { REF5_PROTOCOL_VERSION } from "@workout/core/program-engine/ref5-protocol-version";
 import {
+  defaultStartPlanParamsFromTemplate,
   buildRef5StartPlanParams,
   readCurrentWorkKgTargets,
   readRef5StartConfigFromTemplate,
@@ -339,4 +340,18 @@ test("첫 처방 안내: 단순 LP는 한 무게, GZCLP는 단계별 무게, 1RM
   assert.equal(firstLoadHint(weekly, 100, 1, "ko"), "첫 처방 볼륨 77.5kg(77%) · 회복 67.5kg(68%) · 강도 85kg(85%)");
   assert.equal(firstLoadHint({ key: "EX_POWER_CLEAN", label: "Power Clean" }, 50, 0.8, "ko"), null);
   assert.equal(firstLoadHint(linear, 0, 0.8, "ko"), null);
+});
+
+test("주기가 여러 주인 세션 고정 프로그램은 세션 수가 아니라 정의의 주당 횟수로 시작한다", () => {
+  const start = (keys: string[], schedule?: { sessionsPerWeek: number }) => {
+    const template = {
+      slug: "texas-method", type: "MANUAL",
+      latestVersion: { definition: { kind: "manual", schedule, sessions: keys.map((key) => ({ key, items: [] })) }, defaults: {} },
+    } as unknown as ProgramTemplate;
+    const { sessionsPerWeek, schedule: keysOut } = defaultStartPlanParamsFromTemplate(template);
+    return [sessionsPerWeek, keysOut];
+  };
+  const biweekly = ["V", "R", "I", "V2", "R2", "I2"];
+  assert.deepEqual(start(biweekly, { sessionsPerWeek: 3 }), [3, biweekly]);
+  assert.deepEqual(start(["V", "R", "I"]), [3, ["V", "R", "I"]]);
 });

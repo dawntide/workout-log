@@ -548,7 +548,7 @@ export async function runSeed(options: SeedRunOptions = {}) {
     type: "MANUAL",
     visibility: "PUBLIC",
     description:
-      "A weekly undulating progression for intermediate lifters who have outgrown session-to-session linear gains. The standard flow is volume day, recovery day, and intensity day within the same week, letting stress, recovery, and peak output cycle together. It is a strong bridge for athletes who still want predictable progression without novice-level recovery speed.",
+      "A weekly undulating progression for intermediate lifters who have outgrown session-to-session linear gains. The standard flow is volume day, recovery day, and intensity day within the same week, letting stress, recovery, and peak output cycle together. Bench press and overhead press swap places every week: heavy on the volume and intensity days one week, light on the recovery day the next. It is a strong bridge for athletes who still want predictable progression without novice-level recovery speed.",
     tags: ["manual", "strength", "intermediate", "weekly-undulation"],
   });
 
@@ -611,6 +611,87 @@ export async function runSeed(options: SeedRunOptions = {}) {
     },
     defaults: {},
     changelog: "Canonical V/R/I base microcycle",
+  });
+
+  // 버전 2: 벤치와 오버헤드프레스를 격주로 맞바꾼다(Starting Strength 원문). 홀수 주는 벤치가 볼륨·강도일,
+  // 프레스가 회복일이고 짝수 주(V2/R2/I2)는 반대다. 버전 1은 그대로 두어 이미 시작한 플랜이 바뀌지 않는다.
+  // 매주 나오는 스쿼트·데드리프트·로우는 짝수 주 슬롯이 홀수 주의 진행 키를 이어 써서 한 무게로 매주 진행한다.
+  // 스쿼트의 볼륨·회복일은 강도일에서 파생되므로 키를 이을 필요가 없다.
+  const texasSharedSlot = (progressionKey: string, sessionKey: string, texasRole: string, ko: string, startWeightKg: number) => ({
+    role: { ko, en: texasRole },
+    sessionKey,
+    texasRole,
+    progressionKey,
+    startWeightKg,
+  });
+  const texasSquat = (day: "volume" | "recovery") =>
+    day === "volume"
+      ? { exerciseName: EXERCISE_NAMES.highBarBackSquat, sets: repeatSets(5, { reps: 5, targetWeightKg: 120, note: "volume day" }) }
+      : { exerciseName: EXERCISE_NAMES.highBarBackSquat, sets: repeatSets(2, { reps: 5, targetWeightKg: 95, note: "recovery day" }) };
+  const texasPullUp = { exerciseName: "Pull-Up", sets: repeatSets(3, { reps: 8, note: "recovery day" }) };
+  const texasRow = { exerciseName: "Barbell Row", sets: repeatSets(5, { reps: 5, targetWeightKg: 75, note: "volume day" }) };
+  const texasTopSet = (exerciseName: string, targetWeightKg: number) => ({
+    exerciseName,
+    sets: [{ reps: 5, targetWeightKg, note: "intensity top set" }],
+  });
+
+  await upsertVersion(templateTexasMethod.id, 2, {
+    definition: {
+      kind: "manual",
+      schedule: { sessionsPerWeek: 3 },
+      sessions: [
+        {
+          key: "V",
+          items: [
+            texasSquat("volume"),
+            { exerciseName: "Bench Press", sets: repeatSets(5, { reps: 5, targetWeightKg: 85, note: "volume day" }) },
+            texasRow,
+          ],
+        },
+        {
+          key: "R",
+          items: [
+            texasSquat("recovery"),
+            { exerciseName: "Overhead Press", sets: repeatSets(3, { reps: 5, targetWeightKg: 55, note: "recovery day" }) },
+            texasPullUp,
+          ],
+        },
+        {
+          key: "I",
+          items: [
+            texasTopSet(EXERCISE_NAMES.highBarBackSquat, 130),
+            texasTopSet("Bench Press", 92.5),
+            texasTopSet("Deadlift", 150),
+          ],
+        },
+        {
+          key: "V2",
+          items: [
+            texasSquat("volume"),
+            { exerciseName: "Overhead Press", sets: repeatSets(5, { reps: 5, targetWeightKg: 60, note: "volume day" }) },
+            { ...texasRow, slot: texasSharedSlot("V_s2", "V2", "volume", "볼륨일", 75) },
+          ],
+        },
+        {
+          key: "R2",
+          items: [
+            texasSquat("recovery"),
+            { exerciseName: "Bench Press", sets: repeatSets(3, { reps: 5, targetWeightKg: 75, note: "recovery day" }) },
+            texasPullUp,
+          ],
+        },
+        {
+          key: "I2",
+          items: [
+            { ...texasTopSet(EXERCISE_NAMES.highBarBackSquat, 130), slot: texasSharedSlot("I_s0", "I2", "intensity", "강도일", 130) },
+            texasTopSet("Overhead Press", 67.5),
+            { ...texasTopSet("Deadlift", 150), slot: texasSharedSlot("I_s2", "I2", "intensity", "강도일", 150) },
+          ],
+        },
+      ],
+    },
+    defaults: {},
+    changelog: "Bench/press alternate weekly (Starting Strength), 2-week V/R/I rotation",
   });
 
   const templateGzclp = await upsertTemplate("gzclp", {

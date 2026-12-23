@@ -5,6 +5,7 @@ import {
   ASYMPTOTE_AMRAP_TARGETS_BY_SESSION,
   deriveAsymptoteAuxTms,
 } from "../program-engine/asymptote";
+import { scheduleSessionsPerWeek } from "../program-engine/session-schedule";
 import {
   MADCOW_FAIL_RESET_THRESHOLD,
   MADCOW_RESET_FACTOR,
@@ -355,6 +356,11 @@ function initTargetState(progressionTarget: ProgressionTarget, initialWorkKg: nu
     successStreak: 0,
     failureStreak: 0,
   };
+}
+
+/** texas 강도일 슬롯 키. 격주 구성의 짝수 주 강도일은 세션 키가 `I2`다. */
+export function isTexasIntensityKey(key: string): boolean {
+  return /^I2?_s\d+$/.test(key);
 }
 
 // 정석 stage/주간 모델(v2) 옵트인 플래그. 기존 플랜은 부재로 기존 LP 유지(forward-only) →
@@ -841,31 +847,33 @@ export function reduceProgressionState(input: {
       continue;
     }
 
-    // 한계2 texas 주간 모델(v2 옵트인). 처방이 V/R(볼륨·회복일) 슬롯엔 progressionKey를 흘리지
-    // 않아(reducer 미도달) 여기엔 I(강도일) 슬롯만 도달한다. I day 성공 → 즉시 증량(매주 1회),
-    // 실패 누적 → reset(×resetFactor). V/R 무게는 처방이 I workKg×계수(0.9/0.8)로 파생하므로
-    // reducer는 I만 굴린다(슬롯 독립 LP 대신 I가 주간 전체를 끄는 단일 기준).
+    // 한계2 texas 주간 모델(v2 옵트인). 리프트마다 주 1회 판정하는 슬롯 하나만 도달한다. 강도일에
+    // 있는 리프트는 I 슬롯이고, V/R(볼륨·회복일) 무게는 처방이 I workKg×계수(0.9/0.8)로 파생한다.
+    // 강도일에 없는 리프트(기본 구성의 로우·OHP)는 V/R 슬롯이 직접 온다. 규칙은 같다:
+    // 성공 → 즉시 증량(매주 1회), 실패 누적 → reset(×resetFactor). reason만 갈라 안내 문구를 맞춘다.
     if (input.program === "texas-method" && isProgressionModelV2(input.planParams)) {
       const txRule = rulesFor(
         input.program,
         progressionTarget,
         readIncrementOverride(input.planParams, key, progressionTarget),
       );
+      const isIntensitySlot = isTexasIntensityKey(key);
+      const failReason = isIntensitySlot ? "intensity-fail" : "slot-fail";
       if (success) {
         next.workKg = toPositiveRounded2p5(next.workKg + txRule.increaseKg);
         next.successStreak = 0;
         next.failureStreak = 0;
         eventType = "INCREASE";
-        reason = `increase:weekly:+${txRule.increaseKg}kg`;
+        reason = `increase:${isIntensitySlot ? "weekly" : "weekly-slot"}:+${txRule.increaseKg}kg`;
       } else {
         next.failureStreak += 1;
         next.successStreak = 0;
-        reason = "hold:intensity-fail";
+        reason = `hold:${failReason}`;
         if (next.failureStreak >= txRule.failResetThreshold) {
           next.workKg = toPositiveRounded2p5(next.workKg * txRule.resetFactor);
           next.failureStreak = 0;
           eventType = "RESET";
-          reason = `reset:intensity-fail:*${txRule.resetFactor}`;
+          reason = `reset:${failReason}:*${txRule.resetFactor}`;
         }
       }
       state.targets[key] = next;
@@ -1065,17 +1073,20 @@ export function reduceProgressionState(input: {
     input.program === "stronglifts-5x5" ||
     input.program === "greyskull-lp"
       ? 2
-      : input.program === "texas-method" || input.program === "madcow-5x5"
-        ? 3
-        : input.program === "gzclp"
-          ? 4
-          : input.program === "nsuns-lp"
-            ? 5
-            : input.program === "reddit-ppl"
-              ? 6
-              : input.program === "phul"
-                ? 4
-                : null;
+      : input.program === "texas-method"
+        ? // 격주 구성은 6세션 일정을 주 3회로 돈다. 일정이 없는 플랜은 V/R/I 3세션이다.
+          (scheduleSessionsPerWeek(input.planParams as Record<string, unknown> | null) ?? 3)
+        : input.program === "madcow-5x5"
+          ? 3
+          : input.program === "gzclp"
+            ? 4
+            : input.program === "nsuns-lp"
+              ? 5
+              : input.program === "reddit-ppl"
+                ? 6
+                : input.program === "phul"
+                  ? 4
+                  : null;
   const hasLoggedProgramSet = input.sets.some((set) => {
     if (set.isExtra || isWarmupSetType(set.setType)) return false;
     const reps = toFiniteNumber(set.reps);

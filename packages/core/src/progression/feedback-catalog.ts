@@ -358,15 +358,15 @@ const genericLpCatalog: FamilyCatalog = {
 };
 
 const texasCatalog: FamilyCatalog = {
-  isNotableHold: (reason) => reason === "hold:intensity-fail",
+  isNotableHold: (reason) => reason === "hold:intensity-fail" || reason === "hold:slot-fail",
   title: (locale) => (locale === "ko" ? "Texas Method 주간 판정" : "Texas Method weekly judgment"),
   buildRow: (decision, locale) => {
     const reason = String(decision.reason ?? "");
     const label = displayLabel(decision, locale);
     if (reason.startsWith("increase:weekly:")) {
       return locale === "ko"
-        ? `${label} — 강도일 처방 완료 → 주간 기준 증량${deltaSuffix(decision)} · 다음 주 볼륨·회복 무게도 연동`
-        : `${label} — intensity prescription completed → weekly base increased${deltaSuffix(decision)} · next week's volume and recovery loads follow`;
+        ? `${label} — 강도일 처방 완료 → 주간 기준 증량${deltaSuffix(decision)} · 다음 볼륨·회복일 무게도 연동`
+        : `${label} — intensity prescription completed → weekly base increased${deltaSuffix(decision)} · the next volume and recovery loads follow`;
     }
     if (reason === "hold:intensity-fail") {
       const count = failureCountAfterDecision(decision, 3);
@@ -378,6 +378,23 @@ const texasCatalog: FamilyCatalog = {
       return locale === "ko"
         ? `${label} — 강도일 처방 미달 3회 연속 → 주간 기준 리셋${deltaSuffix(decision)} · 다음 주 파생 무게도 재계산`
         : `${label} — three consecutive intensity misses → weekly base reset${deltaSuffix(decision)} · next week's derived loads are recalculated`;
+    }
+    // 강도일이 없는 리프트(로우·OHP)는 자기 요일 기록으로 판정한다.
+    if (reason.startsWith("increase:weekly-slot:")) {
+      return locale === "ko"
+        ? `${label} — 처방 세트 완료 → 주간 증량${deltaSuffix(decision)} · 다음 주 새 무게 적용`
+        : `${label} — prescribed sets completed → weekly increase${deltaSuffix(decision)} · new weight applies next week`;
+    }
+    if (reason === "hold:slot-fail") {
+      const count = failureCountAfterDecision(decision, 3);
+      return locale === "ko"
+        ? `${label} — 처방 미달 → 무게 유지 · 연속 미달 ${count}/3, 다음 주 같은 무게 재도전`
+        : `${label} — prescription missed → weight held · miss ${count}/3, retry the same weight next week`;
+    }
+    if (reason.startsWith("reset:slot-fail:")) {
+      return locale === "ko"
+        ? `${label} — 처방 미달 3주 연속 → 무게 리셋${deltaSuffix(decision)} · 다음 주 새 무게로 재시작`
+        : `${label} — three consecutive weekly misses → weight reset${deltaSuffix(decision)} · restart at the new weight`;
     }
     return null;
   },

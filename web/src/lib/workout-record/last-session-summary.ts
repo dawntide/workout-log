@@ -2,6 +2,7 @@ import type {
   WorkoutRecordDraft,
 } from "@/lib/workout-record/model";
 import { formatPerformedHistoryCompact } from "@/lib/workout-notation";
+import { scheduleKeyFor } from "@workout/core/program-engine/session-schedule";
 import { parseSessionKey } from "@workout/core/session-key";
 import {
   daysBetweenDateKeys,
@@ -42,7 +43,7 @@ function resolveLastSessionWeekAndType(
   const weekLabel = week !== null ? `Week ${week}` : "-";
   let sessionLabel = "-";
   if (schedule.length > 0 && day !== null) {
-    sessionLabel = schedule[(day - 1) % schedule.length] ?? schedule[0] ?? "-";
+    sessionLabel = String(scheduleKeyFor({ ...planParams, schedule }, week ?? 1, day) ?? "-");
   } else if (day !== null) {
     sessionLabel = day <= 2 ? (["A", "B"][(day - 1) % 2] ?? "-") : `D${day}`;
   }

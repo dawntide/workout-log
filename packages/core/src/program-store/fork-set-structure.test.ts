@@ -179,3 +179,36 @@ test("회귀: gzclp는 세트가 균일해 세트 행을 들고 다니지 않는
     [110, 110],
   );
 });
+
+// Texas Method 격주 구성: 짝수 주의 같은 운동은 홀수 주의 진행 키를 이어 쓴다.
+const texasRow = (exerciseName: string, note: string, progressionKey?: string) => ({
+  exerciseName,
+  ...(progressionKey ? { slot: { progressionKey, texasRole: "volume", role: { ko: "볼륨일", en: "volume" }, sessionKey: "V2" } } : {}),
+  sets: [{ reps: 5, targetWeightKg: 75, note }],
+});
+const texasSessions = [
+  { key: "V", items: [texasRow("Barbell Row", "volume day")] },
+  { key: "V2", items: [texasRow("Barbell Row", "volume day", "V_s0")] },
+];
+const texasTemplate = {
+  slug: "texas-method",
+  latestVersion: { definition: { kind: "manual", programFamily: "texas-method", schedule: { sessionsPerWeek: 1 }, sessions: texasSessions } },
+} as never;
+const slotKeys = (definition: ReturnType<typeof toManualDefinition>) =>
+  definition.sessions.map((session) => (session.items[0]!.slot as { progressionKey?: string }).progressionKey);
+
+test("texas 격주 fork: 주당 횟수와 두 주가 공유하는 진행 키를 보존한다", () => {
+  const drafts = inferSessionDraftsFromTemplate(texasTemplate);
+  const forked = toManualDefinition(drafts, { programFamily: "texas-method", sessionsPerWeek: 1 });
+  assert.deepEqual(forked.schedule, { sessionsPerWeek: 1 });
+  assert.deepEqual(slotKeys(forked), ["V_s0", "V_s0"]);
+  assert.equal(toManualDefinition(drafts, { programFamily: "texas-method" }).schedule, undefined);
+  // 세션 수가 나누어떨어지지 않으면 주기가 맞지 않으므로 싣지 않는다.
+  assert.equal(toManualDefinition(drafts.slice(0, 1), { sessionsPerWeek: 2 }).schedule, undefined);
+});
+
+test("texas 격주 fork: 한 주에서만 운동을 바꾸면 다른 운동과 무게를 나눠 쓰지 않는다", () => {
+  const drafts = inferSessionDraftsFromTemplate(texasTemplate);
+  drafts[1]!.exercises[0]!.exerciseName = "Overhead Press";
+  assert.deepEqual(slotKeys(toManualDefinition(drafts, { programFamily: "texas-method" })), ["V_s0", "V2_s0"]);
+});
