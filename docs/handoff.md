@@ -1,5 +1,5 @@
 # 인계 문서 (덮어쓰기)
-- 갱신: 2026-12-23 KST / 브랜치: claude/project-thread-nu8ev7 / 기준: 16384cf(#833) / 작성 도구: Claude Code
+- 갱신: 2026-12-23 KST / 브랜치: claude/greyskull-actual-weight-k8pfg0 / 기준: f1113a6(#834) / 작성 도구: Claude Code
 
 작업을 마치거나 중단할 때 이 문서를 **덮어써서** 갱신한다. 이력은 `docs/decisions.md`와 git에 있다. "현재 상태"는 2026-12-15에 운영 DB(Dev 계정, 읽기 전용)로 다시 확인했다(마지막 세션 12/14, rev 69). "다음 할 일 / 열린 항목"은 2026-11-03 메모리 이전분이라 검증하지 않은 항목이 섞여 있다.
 
@@ -14,7 +14,9 @@
 
 ## 진행 중
 
-- **시트 안 타일 중립 회색(12/23, draft PR, 병합 승인 대기)**: 사용자가 "최근 디자인 방향과 안 맞으면 규칙도 개선"하자고 해서, 12/17 #821에서 남긴 "시트 안 타일 = paper-2"(Paper 테마 베이지)를 `--v2-glass-sheet-tile`(라이트 글자색 5%, 다크 paper-2 72%)로 바꿨다. `design-guide.md` 유리 절, `a11y-contrast-check.mjs` 시트 타일 검사 갱신. 결정·대안은 `decisions.md` 2026-12-23 "시트 안 타일". [미확인] 운영 화면, iOS 실기기.
+- **Greyskull 처방에 실제 무게 반영(12/23, draft PR, 병합 승인 대기)**: 사용자가 "실제 무게 반영"을 골랐다(범위는 Greyskull만). 처방보다 무겁게 들고 작업 세트를 전부 목표 횟수로 채우면 다음 처방이 가장 가벼운 작업 세트 무게에서 증량된다(처방 52.5, 62.5×5×3 → 65). 규칙·경계 사례·버린 대안은 `decisions.md` 2026-12-23 "Greyskull 처방에 실제 무게 반영". 바꾼 곳: `reducer.ts`(`collectGreyskullCompletedLoads`), `autoProgression.ts`(`loadBasis` 표식), `feedback-catalog.ts`(문구), `web/integration/reliability.test.ts`. [미확인] 운영 화면, 브라우저 E2E "Greyskull: AMRAP 7 …"(야간 실행), iOS 실기기.
+  - **발견(미수정, 사용자 결정 필요)**: Greyskull 등 `weightOverrideMode: "family-target"` 프로그램(Starting Strength·StrongLifts·PPL·PHUL 포함, 코드상)은 첫 기록 전까지 시작 때 입력한 무게 대신 템플릿 예시 무게를 처방한다. `applyManualRuntimeWeightOverrides`가 `plan_runtime_state`만 읽고 `params.trainingMaxKg`는 읽지 않기 때문이다. 운영 읽기 조회로 확인: 테스트 계정은 시작 무게 50인데 12/16 첫 처방이 스쿼트 90·벤치 62.5·로우 57.5였고 그대로 기록됐다. 즉 "62.5를 손으로 더 무겁게 넣었다"는 검수 때의 추정은 틀렸고, 앱이 62.5를 처방한 뒤 다음 처방을 52.5로 낮춘 것이다. 다른 프로그램 처방도 바뀌는 수정이라 이 PR에 넣지 않았다.
+- **시트 안 타일 중립 회색(12/23, #834 병합 `f1113a6`, 사용자 승인, 운영 배포)**: 사용자가 "최근 디자인 방향과 안 맞으면 규칙도 개선"하자고 해서, 12/17 #821에서 남긴 "시트 안 타일 = paper-2"(Paper 테마 베이지)를 `--v2-glass-sheet-tile`(라이트 글자색 5%, 다크 paper-2 72%)로 바꿨다. `design-guide.md` 유리 절, `a11y-contrast-check.mjs` 시트 타일 검사 갱신. 결정·대안은 `decisions.md` 2026-12-23 "시트 안 타일". [미확인] 운영 화면, iOS 실기기.
 
 - **운영 검수 11건 수정(12/23, #833 병합 `16384cf`, 사용자 승인, 13:12 운영 배포)**: 운영 500px 라이트·다크로 세트 완료 취소·미달 표시·휴식 스위치 탭·종목 761종·통계 기간 라벨·캘린더 "2주차 1일차"·플랜 "자동 진행"·기록 복구 문구 확인. 로그인 화면은 로그아웃하지 않아 못 봤다. 바꾼 문구에 걸린 E2E 4개는 병합 후 야간 실행에서 확인 필요. 운영(vd4f8f84)을 테스트 계정(Greyskull LP)으로 500px 라이트·다크 검수한 뒤 사용자가 "전부"를 골랐다(처방 무게 규칙 4번은 설계 변경이라 제외, 이슈 #727은 안 건드림). 결정과 버린 대안은 `decisions.md` 2026-12-23 "운영 검수 11건".
   1. 기록: 완료한 세트의 반복 칸을 비우면 "0회 완료"로 남던 것 → 비우면 미입력(`CHANGE_SET_REPS` value null), 목표 반복은 입력 상태 `plannedRepsPerSet`에서 읽는다(이제 목표 미달은 "미달"로 보인다). 카드 n/3 판정을 하단 진행률과 같은 `isWorkoutSetCompleted`로.
@@ -22,7 +24,7 @@
   3. 종목 관리 목록이 761종 중 200종만 → API 상한 200→1000(`LIST_MAX`, 응답 모양 그대로), 화면은 1000 요청. 로딩 중 "0 종목" 대신 대시, 검색 중엔 "검색 결과".
   5~6. Greyskull 등 MANUAL+진행 레지스트리 템플릿을 "자동 진행"으로(`templateHasAutoProgression`, 플랜 `params.autoProgression`), 상세 칩에서 "manual" 태그 숨김, 설명 끝 "/ 태그 … / v1" 제거, 자체 템플릿 부제 "앱 자체 프로그램". 로그인 브랜드 IronGraph→Workout Log.
   7·10·11. 통계 기간 7일/1개월/3개월/1년(ALL은 실제 365일이었다), 휴식 +30초, 데이터 관리 문구 한글화, 부위 라벨 한글(`exerciseCategoryLabel`), 캘린더 카드 제목 "2주차 1일차"(`sessionKeyToReadableLabel`), 판정 문구 "렙"→"회", 홈 e1RM 0.1kg·"추정 1RM", 홈 "이번 주"→"최근 7일"(실제로 최근 7일 창), 주간 볼륨 전반 0이면 "새로 시작", 기록 복구·"기록 수정" 문구, 설정 아이콘(내보내기 download, 바·원판 weight).
-  - 안 고친 것: 8 종목 이름 한/영 섞임(판정·플랜 상세 한글은 12/18 결정, 기록·홈 영문은 카탈로그 이름 — 통일 방향은 사용자 결정), 9 시트 안 베이지 타일(→ 위 "시트 안 타일 중립 회색" PR), 하위 화면 뒤로 버튼 위치(12/18 제목 규칙의 의도), 4 처방 무게 규칙(설계 변경, 사용자에게 따로 물을 것).
+  - 안 고친 것: 8 종목 이름 한/영 섞임(판정·플랜 상세 한글은 12/18 결정, 기록·홈 영문은 카탈로그 이름 — 통일 방향은 사용자 결정), 9 시트 안 베이지 타일(→ 위 "시트 안 타일 중립 회색" PR), 하위 화면 뒤로 버튼 위치(12/18 제목 규칙의 의도), 4 처방 무게 규칙(→ 위 "Greyskull 처방에 실제 무게 반영").
   - 통과: web typecheck·lint·lint:design·test:unit·test:a11y:contrast, core typecheck·test·lint:boundary, apps/api typecheck·test·lint:boundary. 바꾼 문구에 걸린 E2E(기간 버튼, "기록 수정", 판정 "회") 갱신. [미확인] E2E 실행(PR CI로 확인), 운영 화면, 320/390px, iOS 실기기.
 
 - **운영 빈틈 9건 수정(12/18, #828 병합 `82e2d799`, 사용자 승인)**: 운영(v59cf03d)을 테스트 계정으로 점검해 찾은 9건. 내용과 버린 대안은 `decisions.md` 2026-12-18 "운영 빈틈 9건".

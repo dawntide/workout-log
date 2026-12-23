@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   collectTargetOutcomes,
   type LoggedSetInput,
+  type ProgressionProgram,
   readIncrementOverride,
   reduceProgressionState,
   resolveAutoProgressionProgram,
@@ -591,6 +592,134 @@ test("greyskull(flag 없음): 기존 단순 LP — AMRAP 무시(더블 안 함, 
     sets: [gsSet("Back Squat", 5, 100), gsSet("Back Squat", 5, 100), gsSet("Back Squat", 10, 100, true)],
   });
   assert.equal(result.nextState.targets.SQUAT?.workKg, 102.5); // 단순 LP 단일 +2.5 (더블 아님)
+});
+
+// 처방보다 무겁게 들고 목표를 채운 날(2026-12-23 사용자 결정): 다음 처방은 실제 무게에서 이어간다.
+type GsOptions = {
+  planParams?: Record<string, unknown>;
+  loadBasis?: "actual" | "prescribed";
+  failureStreak?: number;
+  target?: "BENCH" | "DEADLIFT" | "PULL";
+  workKg?: number;
+  program?: ProgressionProgram;
+};
+function gsBench(sets: LoggedSetInput[], options: GsOptions = {}) {
+  const target = options.target ?? "BENCH";
+  const result = reduceProgressionState({
+    program: options.program ?? "greyskull-lp",
+    previousState: {
+      cycle: 1, week: 1, day: 1, lastAppliedLogId: null,
+      targets: { [target]: { progressionTarget: target, workKg: options.workKg ?? 52.5, successStreak: 0, failureStreak: options.failureStreak ?? 0 } },
+    },
+    planParams: options.planParams ?? { progressionModel: "v2" },
+    logId: "log-gs-actual",
+    sets,
+    loadBasis: options.loadBasis,
+  });
+  return { result, next: result.nextState.targets[target]!, decision: result.targetDecisions[0]! };
+}
+const benchSets = (rows: Array<[reps: number, weightKg: number]>) =>
+  rows.map(([reps, weightKg], i) => gsSet("Bench Press", reps, weightKg, i === rows.length - 1));
+
+test("greyskull(v2): 처방 52.5를 62.5로 완수 → 62.5에서 +2.5 = 65", () => {
+  const { next, decision, result } = gsBench(benchSets([[5, 62.5], [5, 62.5], [7, 62.5]]));
+  assert.equal(next.workKg, 65);
+  assert.equal(decision.actualBaseKg, 62.5);
+  assert.equal(decision.reason, "increase:amrap-7reps:single:+2.5kg");
+  assert.equal(result.loadBasis, "actual");
+});
+
+test("greyskull(v2): 무겁게 들고 AMRAP 10+ → 실제 무게에서 2단계 증량", () => {
+  assert.equal(gsBench(benchSets([[5, 62.5], [5, 62.5], [10, 62.5]])).next.workKg, 67.5);
+  assert.equal(
+    gsBench([gsSet("Deadlift", 5, 80, true)], { target: "DEADLIFT", workKg: 60 }).next.workKg,
+    85,
+  );
+});
+
+test("greyskull(v2): 세트마다 무게가 다르면 가장 가벼운 세트가 기준", () => {
+  assert.equal(gsBench(benchSets([[5, 55], [5, 57.5], [5, 62.5]])).next.workKg, 57.5);
+  // 일부 세트만 무겁게 든 날은 처방 기준 그대로.
+  const partial = gsBench(benchSets([[5, 52.5], [5, 52.5], [5, 62.5]]));
+  assert.equal(partial.next.workKg, 55);
+  assert.equal(partial.decision.actualBaseKg, undefined);
+  // 2.5 격자 사이의 무게는 내림한다.
+  assert.equal(gsBench(benchSets([[5, 61], [5, 61], [5, 61]])).next.workKg, 62.5);
+});
+
+test("greyskull(v2): 무겁게 들었지만 목표를 못 채운 날은 처방 기준 유지", () => {
+  // 앞 세트 미달(AMRAP은 5+): 예전처럼 처방에서 증량.
+  assert.equal(gsBench(benchSets([[5, 62.5], [4, 62.5], [5, 62.5]])).next.workKg, 55);
+  // 실패 표시한 세트도 완수가 아니다.
+  const marked = benchSets([[5, 62.5], [5, 62.5], [5, 62.5]]).map((set, i) =>
+    i === 1 ? { ...set, setType: "FAILURE" } : set);
+  assert.equal(gsBench(marked).next.workKg, 55);
+  // AMRAP 미기록.
+  assert.equal(gsBench([gsSet("Bench Press", 5, 62.5)]).next.workKg, 55);
+  // AMRAP 미달: 유지 → 2연속이면 처방 무게의 90%.
+  const held = gsBench(benchSets([[5, 62.5], [5, 62.5], [3, 62.5]]));
+  assert.equal(held.next.workKg, 52.5);
+  assert.equal(held.next.failureStreak, 1);
+  const reset = gsBench(benchSets([[5, 62.5], [5, 62.5], [3, 62.5]]), { failureStreak: 1 });
+  assert.equal(reset.next.workKg, 47.5);
+  assert.equal(reset.result.eventType, "RESET");
+});
+
+test("greyskull(v2): 처방과 같거나 가볍게 든 날은 처방 기준 유지", () => {
+  assert.equal(gsBench(benchSets([[5, 52.5], [5, 52.5], [5, 52.5]])).next.workKg, 55);
+  assert.equal(gsBench(benchSets([[5, 40], [5, 40], [5, 40]])).next.workKg, 55);
+});
+
+test("greyskull(v2): 웜업·추가 세트는 실제 무게 판단에서 빠진다", () => {
+  const { next } = gsBench([
+    { ...gsSet("Bench Press", 5, 40), setType: "WARMUP" },
+    ...benchSets([[5, 62.5], [5, 62.5], [5, 62.5]]),
+    { ...gsSet("Bench Press", 1, 80), isExtra: true },
+  ]);
+  assert.equal(next.workKg, 65);
+});
+
+test("greyskull(v2): Pull — 바벨 로우는 든 무게, 풀업은 체중 포함 총중량으로 비교", () => {
+  const row = [gsSet("Barbell Row", 5, 60), gsSet("Barbell Row", 5, 60), gsSet("Barbell Row", 5, 60, true)];
+  assert.equal(gsBench(row, { target: "PULL" }).next.workKg, 62.5);
+  const pullUp = [0, 1, 2].map((i) => ({
+    exerciseName: "Pull-Up", reps: 5, weightKg: 10,
+    meta: { totalLoadKg: 85, bodyweightKg: 75, ...(i === 2 ? { amrap: true } : {}) },
+  }));
+  assert.equal(gsBench(pullUp, { target: "PULL", workKg: 80 }).next.workKg, 87.5);
+  // 체중을 모르면 추가 중량(10)만 남아 처방(80)보다 가벼우므로 처방 기준.
+  const noBodyweight = pullUp.map((set, i) => ({ ...set, meta: i === 2 ? { amrap: true } : {} }));
+  assert.equal(gsBench(noBodyweight, { target: "PULL", workKg: 80 }).next.workKg, 82.5);
+});
+
+test("greyskull(flag 없음): 단순 LP도 완수한 실제 무게에서 이어가고, 횟수 미달이면 처방 기준", () => {
+  const legacy = { planParams: {} };
+  assert.equal(gsBench(benchSets([[5, 62.5], [5, 62.5], [5, 62.5]]), legacy).next.workKg, 65);
+  assert.equal(gsBench(benchSets([[2, 62.5], [2, 62.5], [2, 62.5]]), legacy).next.workKg, 55);
+});
+
+test("greyskull: loadBasis prescribed(옛 기록 재계산)는 처방 기준을 유지", () => {
+  const { next, decision, result } = gsBench(benchSets([[5, 62.5], [5, 62.5], [5, 62.5]]), { loadBasis: "prescribed" });
+  assert.equal(next.workKg, 55);
+  assert.equal(decision.actualBaseKg, undefined);
+  assert.equal(result.loadBasis, "prescribed");
+});
+
+test("Greyskull 외 프로그램은 무겁게 완수해도 loadBasis와 무관하게 결과가 같다", () => {
+  const programs: ProgressionProgram[] = [
+    "operator", "starting-strength-lp", "stronglifts-5x5", "texas-method", "gzclp", "wendler-531",
+    "asymptote", "madcow-5x5", "nsuns-lp", "reddit-ppl", "phul",
+  ];
+  const sets = benchSets([[5, 62.5], [5, 62.5], [7, 62.5]]);
+  for (const program of programs) {
+    for (const planParams of [{}, { progressionModel: "v2" }]) {
+      const actual = gsBench(sets, { program, planParams, loadBasis: "actual" });
+      assert.deepEqual(actual.result, gsBench(sets, { program, planParams, loadBasis: "prescribed" }).result, program);
+      assert.equal(actual.result.loadBasis, undefined, program);
+      assert.equal(actual.decision.actualBaseKg, undefined, program);
+      assert.ok(actual.next.workKg <= 60, `${program}: 처방 기준 증량 폭`);
+    }
+  }
 });
 
 // SS/StrongLifts 정석(v2): uniform LP는 슬롯키가 없어 그동안 plannedRef를 못 흘려 rep 미달을
