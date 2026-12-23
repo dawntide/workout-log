@@ -375,6 +375,7 @@ type PlannedSnapshotLookupEntry = {
   plannedSetMeta: WorkoutPlannedSetMeta | null;
   badge: WorkoutExerciseBadge | null;
   skipProgression: boolean;
+  enforcePlannedReps: boolean;
   slot: SlotProgressionFields;
 };
 
@@ -386,8 +387,13 @@ function readSlotProgression(exercise: SnapshotExercise): SlotProgressionFields 
   };
 }
 
-function createPlannedSetMetaLookup(snapshotExercises: SnapshotExercise[]) {
-  const lookup = new Map<string, PlannedSnapshotLookupEntry>();
+function createPlannedSnapshotMatcher(snapshotExercises: SnapshotExercise[]) {
+  const lookup = new Map<string, PlannedSnapshotLookupEntry[]>();
+  const add = (key: string, entry: PlannedSnapshotLookupEntry) => {
+    const entries = lookup.get(key);
+    if (!entries) lookup.set(key, [entry]);
+    else if (!entries.includes(entry)) entries.push(entry);
+  };
 
   snapshotExercises.forEach((exercise) => {
     const exerciseName = nonEmpty(String(exercise.exerciseName ?? exercise.name ?? ""), "");
@@ -397,6 +403,7 @@ function createPlannedSetMetaLookup(snapshotExercises: SnapshotExercise[]) {
       badge: toSnapshotExerciseBadge(exercise),
       skipProgression:
         exercise.skipProgression === true || String(exercise.role ?? "").toUpperCase() === "ASSIST",
+      enforcePlannedReps: exercise.enforcePlannedReps === true,
       slot: readSlotProgression(exercise),
     };
 
@@ -404,17 +411,24 @@ function createPlannedSetMetaLookup(snapshotExercises: SnapshotExercise[]) {
       typeof exercise.exerciseId === "string" ? exercise.exerciseId : null,
       exerciseName,
     );
-    if (!lookup.has(preferredKey)) {
-      lookup.set(preferredKey, entry);
-    }
-
-    const fallbackKey = normalizeExerciseLookupKey(null, exerciseName);
-    if (!lookup.has(fallbackKey)) {
-      lookup.set(fallbackKey, entry);
-    }
+    add(preferredKey, entry);
+    add(normalizeExerciseLookupKey(null, exerciseName), entry);
   });
 
-  return lookup;
+  // 같은 운동이 메인과 보조로 두 번 처방되는 날(5/3/1 BBB·FSL)이 있어 처방 행을 하나씩 소진한다.
+  // 메인을 빼고 보조만 기록했을 수도 있으니, 저장된 판정 제외 표식이 같은 행을 먼저 고른다.
+  const claimed = new Set<PlannedSnapshotLookupEntry>();
+  return (exerciseId: string | null, exerciseName: string, loggedExcluded: boolean) => {
+    const entries = [
+      ...(lookup.get(normalizeExerciseLookupKey(exerciseId, exerciseName)) ?? []),
+      ...(lookup.get(normalizeExerciseLookupKey(null, exerciseName)) ?? []),
+    ];
+    const open = entries.filter((entry) => !claimed.has(entry));
+    const entry =
+      open.find((candidate) => candidate.skipProgression === loggedExcluded) ?? open[0] ?? entries[0] ?? null;
+    if (entry) claimed.add(entry);
+    return entry;
+  };
 }
 
 function toNumber(value: unknown, fallback: number) {
@@ -956,7 +970,7 @@ function groupLoggedExercises(
   locale: WorkoutRecordLocale = "ko",
 ): WorkoutExerciseModel[] {
   const copy = WORKOUT_RECORD_TEXT[locale];
-  const plannedSetMetaLookup = createPlannedSetMetaLookup(snapshotExercises);
+  const matchPlannedSnapshot = createPlannedSnapshotMatcher(snapshotExercises);
   const grouped: Array<{
     exerciseId: string | null;
     exerciseName: string;
@@ -969,6 +983,7 @@ function groupLoggedExercises(
     plannedSetMeta: WorkoutPlannedSetMeta | null;
     badge: WorkoutExerciseBadge;
     skipProgression: boolean;
+    enforcePlannedReps: boolean;
     slot: SlotProgressionFields | null;
     ref5: WorkoutExerciseRef5Meta | null;
   }> = [];
@@ -1005,10 +1020,10 @@ function groupLoggedExercises(
       continue;
     }
 
-    const snapshotExerciseEntry =
-      plannedSetMetaLookup.get(normalizeExerciseLookupKey(exerciseId, exerciseName)) ??
-      plannedSetMetaLookup.get(normalizeExerciseLookupKey(null, exerciseName)) ??
-      null;
+    // 직접 추가한 운동은 판정에서 빠지므로 이름이 같아도 처방 행의 표식을 물려받지 않는다.
+    const snapshotExerciseEntry = isExtra
+      ? null
+      : matchPlannedSnapshot(exerciseId, exerciseName, rawMeta.progressionExcluded === true);
 
     grouped.push({
       exerciseId,
@@ -1022,8 +1037,8 @@ function groupLoggedExercises(
       plannedSetMeta: snapshotExerciseEntry?.plannedSetMeta ?? null,
       badge: snapshotExerciseEntry?.badge ?? (isExtra ? "ADDED" : "AUTO"),
       skipProgression: snapshotExerciseEntry?.skipProgression === true,
-      // 직접 추가한 세트는 판정에서 빠지므로 처방 슬롯의 키를 물려받지 않는다.
-      slot: isExtra ? null : (snapshotExerciseEntry?.slot ?? null),
+      enforcePlannedReps: snapshotExerciseEntry?.enforcePlannedReps === true,
+      slot: snapshotExerciseEntry?.slot ?? null,
       ref5:
         Object.keys(loggedRef5).length > 0
           ? {
@@ -1044,6 +1059,7 @@ function groupLoggedExercises(
     prescribedWeightKg: null,
     plannedSetMeta: exercise.plannedSetMeta,
     skipProgression: exercise.skipProgression ? true : undefined,
+    enforcePlannedReps: exercise.enforcePlannedReps ? true : undefined,
     ...exercise.slot,
     ref5: exercise.ref5,
     set: {

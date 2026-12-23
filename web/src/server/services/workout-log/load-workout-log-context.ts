@@ -187,6 +187,7 @@ export async function fetchLogDetailServer(
         weightKg: workoutSet.weightKg,
         rpe: workoutSet.rpe,
         isExtra: workoutSet.isExtra,
+        setType: workoutSet.setType,
         meta: workoutSet.meta,
       })
       .from(workoutSet)
@@ -229,6 +230,7 @@ export async function fetchLogDetailServer(
       weightKg: s.weightKg ?? null,
       rpe: s.rpe !== null && s.rpe !== undefined ? Number(s.rpe) : null,
       isExtra: s.isExtra,
+      setType: s.setType,
       meta: s.meta,
     })),
     generatedSession: gen
