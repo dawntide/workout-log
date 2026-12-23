@@ -261,6 +261,10 @@ gzclp/texas는 이 목록에 없으므로 percent를 계속 무시한다(회귀 
 슬롯 `startWeightKg`**. 시작 화면은 1RM을 family 키로도 저장하므로, 슬롯 키만 조회하면 첫 세션이
 유저 입력 대신 seed 데모 무게로 처방된다.
 
+driver 행은 `slotProgression: true` 표식을 단다. 기록 저장(`toWorkoutLogPayload`)은 이 표식을 보고 EX_ 키와
+처방 reps를 `plannedRef`로 싣는다. 표식이 빠지면 판정이 family 키에 쌓여 성공해도 처방이 오르지 않고, 미달도
+실패로 세지 못한다. 처방 → 저장 → 판정 → 다음 처방의 사슬은 `percent-slot-progression.test.ts`가 고정한다.
+
 **원전 대비 의도적 각색** (앱 그리드·엔진 정합성):
 
 | 프로그램 | 원전 | 앱 채택 | 이유 |

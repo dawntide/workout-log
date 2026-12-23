@@ -99,6 +99,8 @@ export type WorkoutExerciseModel = {
   enforcePlannedReps?: boolean;
   // 처방에는 포함되지만 자동 진행 판정에서는 제외(Texas v2 V/R).
   skipProgression?: boolean;
+  // Madcow·nSuns: 운동별 EX_ 키로 진행하는 행. 저장할 때 키와 처방 reps를 plannedRef로 흘린다.
+  slotProgression?: boolean;
   ref5?: WorkoutExerciseRef5Meta | null;
   set: WorkoutSetModel;
   note: WorkoutNoteModel;
@@ -283,6 +285,7 @@ type SnapshotExercise = {
   texasRole?: string | null;
   enforcePlannedReps?: boolean;
   skipProgression?: boolean;
+  slotProgression?: boolean;
   ref5?: unknown;
   sets?: SnapshotSet[];
 };
@@ -363,11 +366,25 @@ function toSnapshotExerciseBadge(exercise: SnapshotExercise): WorkoutExerciseBad
   return null;
 }
 
+type SlotProgressionFields = Pick<
+  WorkoutExerciseModel,
+  "progressionKey" | "progressionTarget" | "slotProgression"
+>;
+
 type PlannedSnapshotLookupEntry = {
   plannedSetMeta: WorkoutPlannedSetMeta | null;
   badge: WorkoutExerciseBadge | null;
   skipProgression: boolean;
+  slot: SlotProgressionFields;
 };
+
+function readSlotProgression(exercise: SnapshotExercise): SlotProgressionFields {
+  return {
+    progressionKey: typeof exercise.progressionKey === "string" ? exercise.progressionKey : null,
+    progressionTarget: typeof exercise.progressionTarget === "string" ? exercise.progressionTarget : null,
+    slotProgression: exercise.slotProgression === true ? true : undefined,
+  };
+}
 
 function createPlannedSetMetaLookup(snapshotExercises: SnapshotExercise[]) {
   const lookup = new Map<string, PlannedSnapshotLookupEntry>();
@@ -380,6 +397,7 @@ function createPlannedSetMetaLookup(snapshotExercises: SnapshotExercise[]) {
       badge: toSnapshotExerciseBadge(exercise),
       skipProgression:
         exercise.skipProgression === true || String(exercise.role ?? "").toUpperCase() === "ASSIST",
+      slot: readSlotProgression(exercise),
     };
 
     const preferredKey = normalizeExerciseLookupKey(
@@ -778,8 +796,7 @@ function toSeedExercise(exercise: SnapshotExercise, index: number): WorkoutExerc
     badge,
     prescribedWeightKg,
     plannedSetMeta,
-    progressionKey: typeof exercise.progressionKey === "string" ? exercise.progressionKey : null,
-    progressionTarget: typeof exercise.progressionTarget === "string" ? exercise.progressionTarget : null,
+    ...readSlotProgression(exercise),
     tier: typeof exercise.tier === "string" ? exercise.tier : null,
     stage: typeof exercise.stage === "number" ? exercise.stage : null,
     texasRole: typeof exercise.texasRole === "string" ? exercise.texasRole : null,
@@ -952,6 +969,7 @@ function groupLoggedExercises(
     plannedSetMeta: WorkoutPlannedSetMeta | null;
     badge: WorkoutExerciseBadge;
     skipProgression: boolean;
+    slot: SlotProgressionFields | null;
     ref5: WorkoutExerciseRef5Meta | null;
   }> = [];
 
@@ -1004,6 +1022,8 @@ function groupLoggedExercises(
       plannedSetMeta: snapshotExerciseEntry?.plannedSetMeta ?? null,
       badge: snapshotExerciseEntry?.badge ?? (isExtra ? "ADDED" : "AUTO"),
       skipProgression: snapshotExerciseEntry?.skipProgression === true,
+      // 직접 추가한 세트는 판정에서 빠지므로 처방 슬롯의 키를 물려받지 않는다.
+      slot: isExtra ? null : (snapshotExerciseEntry?.slot ?? null),
       ref5:
         Object.keys(loggedRef5).length > 0
           ? {
@@ -1024,6 +1044,7 @@ function groupLoggedExercises(
     prescribedWeightKg: null,
     plannedSetMeta: exercise.plannedSetMeta,
     skipProgression: exercise.skipProgression ? true : undefined,
+    ...exercise.slot,
     ref5: exercise.ref5,
     set: {
       count: exercise.repsPerSet.length,
@@ -1484,11 +1505,14 @@ export function toWorkoutLogPayload(
           setIndex: index,
         };
       }
-      // 슬롯 자동진행: 슬롯형(gzclp/texas, key=`{sessionKey}_s{n}`)만 plannedRef를 흘려 reducer가
-      // 슬롯 독립 진행을 굴리게 한다. operator EX_키처럼 family와 1:1인 키는 부착 시 기존
+      // 슬롯 자동진행: 슬롯형(gzclp/texas의 `{sessionKey}_s{n}` 키, madcow/nsuns의 slotProgression 행)만
+      // plannedRef를 흘려 reducer가 슬롯 독립 진행을 굴리게 한다. operator EX_키처럼 family와 1:1인 키는 부착 시 기존
       // family-state 진행이 단절되므로 제외 — operator/uniform LP는 family 폴백으로 이미 정상 동작.
       // 패턴은 buildSlottedLpSlot(model.ts)의 progressionKey 형식과 결합(테스트로 고정).
-      if (typeof exercise.progressionKey === "string" && /_s\d+$/.test(exercise.progressionKey)) {
+      if (
+        typeof exercise.progressionKey === "string" &&
+        (exercise.slotProgression || /_s\d+$/.test(exercise.progressionKey))
+      ) {
         const plannedReps = exercise.plannedSetMeta?.repsPerSet?.[index];
         const plannedRef: Record<string, unknown> = {
           progressionKey: exercise.progressionKey,
