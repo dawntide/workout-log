@@ -11,7 +11,10 @@ import {
   ref5StartConfigValidationMessage,
   requestOneRmStatsForProgramStart,
   requestRef5StartRecommendation,
+  firstLoadHint,
+  resolveStartTmPercent,
   shouldLoadOneRmRecommendations,
+  startLoadKg,
   uniquePlanName,
   type Ref5StartRecommendationResponse,
 } from "./use-program-store-start-program-controller";
@@ -302,4 +305,34 @@ test("REF5 OAP start rungs round-trip through the template defaults and plan par
   // The template's seeded defaults carry the rungs into the draft.
   const fromTemplate = readRef5StartConfigFromTemplate(ref5Template);
   assert.deepEqual(fromTemplate?.oap, { left: { startRung: 2 }, right: { startRung: 2 } });
+});
+
+test("단순 LP는 1RM의 80%에서 시작하고, 다른 프로그램의 비율은 그대로다", () => {
+  const percentFor = (slug: string, defaults: Record<string, unknown> = {}, definition: Record<string, unknown> = { kind: "manual", sessions: [] }) =>
+    resolveStartTmPercent({
+      ...manualTemplate,
+      slug,
+      latestVersion: { ...manualTemplate.latestVersion!, definition, defaults },
+    });
+  for (const slug of ["greyskull-lp", "starting-strength-lp", "stronglifts-5x5", "reddit-ppl-6day", "phul"]) {
+    assert.equal(percentFor(slug), 0.8, slug);
+  }
+  // 커스터마이즈한 복사본은 slug가 바뀌어도 programFamily로 이어진다.
+  assert.equal(percentFor("my-fork", {}, { kind: "manual", programFamily: "greyskull-lp", sessions: [] }), 0.8);
+  assert.equal(percentFor("greyskull-lp", { tmPercent: 0.7 }), 0.7, "템플릿이 정한 비율이 우선");
+  for (const slug of ["manual", "gzclp", "texas-method"]) assert.equal(percentFor(slug), 1, slug);
+  assert.equal(percentFor("madcow-5x5", { tmPercent: 0.8 }), 0.8);
+  assert.equal(percentFor("wendler-531", { tmPercent: 0.9 }), 0.9);
+  assert.equal(startLoadKg(50, 0.8), 40);
+  assert.equal(startLoadKg(103, 0.8), 82.5);
+});
+
+test("첫 처방 안내: 단순 LP는 한 무게, GZCLP는 단계별 무게, 1RM을 쓰지 않는 운동은 안내 없음", () => {
+  const linear = { key: "BENCH", label: "Bench", firstLoads: [{ tier: null, percent: 1 }] };
+  const tiered = { key: "BENCH", label: "Bench", firstLoads: [{ tier: "T1", percent: 0.75 }, { tier: "T2", percent: 0.55 }] };
+  assert.equal(firstLoadHint(linear, 100, 0.8, "ko"), "첫 처방 80kg · 1RM의 80%");
+  assert.equal(firstLoadHint(linear, 100, 0.8, "en"), "First session 80kg · 80% of 1RM");
+  assert.equal(firstLoadHint(tiered, 100, 1, "ko"), "첫 처방 T1 75kg(75%) · T2 55kg(55%)");
+  assert.equal(firstLoadHint({ key: "EX_POWER_CLEAN", label: "Power Clean" }, 50, 0.8, "ko"), null);
+  assert.equal(firstLoadHint(linear, 0, 0.8, "ko"), null);
 });

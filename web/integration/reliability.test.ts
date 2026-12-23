@@ -11,6 +11,7 @@ import { readStoredDecisionsByLogId } from "@workout/core/progression/autoProgre
 import { deleteUserDomainData } from "@workout/core/data/deleteUserData";
 import { upsertWorkoutLogService } from "@workout/core/services/workout-log/upsert-log";
 import { REF5_PROTOCOL_VERSION, REF5_INITIAL_DIRECT_STANDARDS_KG, createInitialRef5State, generateRef5Session } from "@workout/core/program-engine/ref5";
+import { generateAndSaveSession } from "@workout/core/program-engine/generateSession";
 import { rebuildRef5ProgressionForPlan } from "@workout/core/progression/ref5-auto-progression";
 
 // Explicit opt-in and loopback only: this suite creates disposable test accounts.
@@ -73,6 +74,66 @@ test("Greyskull continues from the actual load, but rebuild keeps logs judged un
     // 08-31: 52.5 → 55 (as prescribed), 09-01 (old rule): 55 → 57.5, not 62.5.
     await upsertWorkoutLogService({ ...base, sets: bench(52.5), performedAt: new Date("2026-08-31T12:00:00Z") });
     assert.equal(await benchKg(), 57.5);
+  } finally {
+    await db.transaction((tx) => deleteUserDomainData(tx, user.id));
+    await db.delete(appUser).where(eq(appUser.id, user.id));
+  }
+});
+
+test("a uniform LP prescribes the start load before the first log and leaves logged sessions untouched", async () => {
+  const [user] = await db.insert(appUser).values({ email: `reliability-${randomUUID()}@example.com`, passwordHash: "test" }).returning();
+  try {
+    const [template] = await db.insert(programTemplate).values({ slug: `reliability-${randomUUID()}`, name: "Test", type: "MANUAL", visibility: "PRIVATE", ownerUserId: user.id }).returning();
+    const [version] = await db.insert(programVersion).values({ templateId: template.id, version: 1, definition: {
+      kind: "manual", programFamily: "greyskull-lp",
+      sessions: [{ key: "A", items: [{ exerciseName: "Bench Press", role: "MAIN", sets: [1, 2, 3].map(() => ({ reps: 5, targetWeightKg: 62.5 })) }] }],
+    } }).returning();
+    const params = { autoProgression: true, progressionModel: "v2", sessionKeyMode: "DATE", timezone: "UTC",
+      startDate: "2026-09-01", schedule: ["A"], sessionsPerWeek: 1, trainingMaxKg: { BENCH: 40 } };
+    const [userPlan] = await db.insert(plan).values({ userId: user.id, name: "Test", type: "MANUAL", rootProgramVersionId: version.id, params }).returning();
+    const generate = (sessionDate: string) => generateAndSaveSession({ userId: user.id, planId: userPlan.id, sessionDate, timezone: "UTC" });
+    const loads = (session: { snapshot: unknown }) =>
+      (session.snapshot as { exercises: Array<{ sets: Array<{ targetWeightKg?: number }> }> }).exercises[0].sets.map((set) => set.targetWeightKg);
+    const first = await generate("2026-09-01");
+    assert.deepEqual(loads(first), [40, 40, 40]);
+    await upsertWorkoutLogService({ userId: user.id, planId: userPlan.id, generatedSessionId: first.id, timezone: "UTC", locale: "en",
+      performedAt: new Date("2026-09-01T12:00:00Z"),
+      sets: [1, 2, 3].map((setNumber) => ({ exerciseName: "Bench Press", reps: 5, weightKg: 40, setNumber, meta: setNumber === 3 ? { amrap: true } : {} })) });
+    assert.deepEqual(loads(await generate("2026-09-03")), [42.5, 42.5, 42.5]);
+    // Editing the start load later must not move a plan that has already progressed.
+    await db.update(plan).set({ params: { ...params, trainingMaxKg: { BENCH: 100 } } }).where(eq(plan.id, userPlan.id));
+    assert.deepEqual(loads(await generate("2026-09-03")), [42.5, 42.5, 42.5]);
+    const [logged] = await db.select().from(generatedSession).where(eq(generatedSession.id, first.id));
+    assert.deepEqual(loads(logged), [40, 40, 40]);
+  } finally {
+    await db.transaction((tx) => deleteUserDomainData(tx, user.id));
+    await db.delete(appUser).where(eq(appUser.id, user.id));
+  }
+});
+
+test("GZCLP starts each tier from the entered 1RM and steps up from there after the first log", async () => {
+  const [user] = await db.insert(appUser).values({ email: `reliability-${randomUUID()}@example.com`, passwordHash: "test" }).returning();
+  try {
+    const [template] = await db.insert(programTemplate).values({ slug: `reliability-${randomUUID()}`, name: "Test", type: "MANUAL", visibility: "PRIVATE", ownerUserId: user.id }).returning();
+    const row = (exerciseName: string, reps: number, targetWeightKg: number, note: string) =>
+      ({ exerciseName, sets: [1, 2, 3].map(() => ({ reps, targetWeightKg, note })) });
+    const [version] = await db.insert(programVersion).values({ templateId: template.id, version: 1, definition: {
+      kind: "manual", programFamily: "gzclp",
+      sessions: [{ key: "D1", items: [row("Back Squat", 3, 100, "T1 main"), row("Bench Press", 10, 60, "T2 volume"), row("Lat Pulldown", 15, 45, "T3")] }],
+    } }).returning();
+    const [userPlan] = await db.insert(plan).values({ userId: user.id, name: "Test", type: "MANUAL", rootProgramVersionId: version.id,
+      params: { autoProgression: true, progressionModel: "v2", sessionKeyMode: "DATE", timezone: "UTC", startDate: "2026-09-01",
+        schedule: ["D1"], sessionsPerWeek: 1, trainingMaxKg: { SQUAT: 120, BENCH: 100, PULL: 100 } } }).returning();
+    const generate = (sessionDate: string) => generateAndSaveSession({ userId: user.id, planId: userPlan.id, sessionDate, timezone: "UTC" });
+    type Planned = { exerciseName: string; progressionKey: string; progressionTarget: string; sets: Array<{ reps: number; targetWeightKg: number; amrap?: boolean }> };
+    const exercises = (session: { snapshot: unknown }) => (session.snapshot as { exercises: Planned[] }).exercises;
+    const first = await generate("2026-09-01");
+    assert.deepEqual(exercises(first).map((e) => e.sets[0].targetWeightKg), [90, 55, 45]);
+    await upsertWorkoutLogService({ userId: user.id, planId: userPlan.id, generatedSessionId: first.id, timezone: "UTC", locale: "en",
+      performedAt: new Date("2026-09-01T12:00:00Z"),
+      sets: exercises(first).flatMap((e) => e.sets.map((set, index) => ({ exerciseName: e.exerciseName, reps: set.reps, weightKg: set.targetWeightKg, setNumber: index + 1,
+        meta: { plannedRef: { progressionKey: e.progressionKey, progressionTarget: e.progressionTarget, reps: set.reps, ...(set.amrap ? { amrap: true } : {}) } } }))) });
+    assert.deepEqual(exercises(await generate("2026-09-03")).map((e) => e.sets[0].targetWeightKg), [95, 57.5, 45]);
   } finally {
     await db.transaction((tx) => deleteUserDomainData(tx, user.id));
     await db.delete(appUser).where(eq(appUser.id, user.id));

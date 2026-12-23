@@ -239,6 +239,10 @@ pnpm db:verify:programs
 - texas: I(강도일)만 reducer 도달 — 성공 시 주 1회 즉시 증량, 3연속 실패 시 ×0.9 리셋. V/R 무게는 I×0.9/0.8 파생.
 - greyskull: 메인 리프트 마지막 세트 AMRAP(5+) 자기조절 — 실측 reps ≥10이면 더블 프로그레션(증량 2배), ≥5 단일 증량, <5(실패) 2연속 시 ×0.9 디로드(Phrak's). uniform LP라 plannedRef 미주입 → 처방이 마지막 메인 세트에 `amrap:true`를 주입해 reducer가 `meta.amrap` 실측 reps로 판정. 증량의 출발점은 처방 무게지만, 작업 세트를 전부 목표 횟수(5회)로 채웠고 가장 가벼운 세트도 처방보다 무거우면 그 가장 가벼운 세트 무게다(처방 52.5, 62.5×5×3 → 65). 이 규칙 전에 판정된 기록은 재계산해도 처방 기준을 유지한다(`plan_progress_event.meta.loadBasis`).
 
+**단순 LP(greyskull/SS/StrongLifts/PPL/PHUL)의 시작 무게** — 시작 화면의 1RM × 0.8(`LINEAR_START_PERCENT`, 템플릿 `defaults.tmPercent`가 있으면 그 값)을 `params.trainingMaxKg`에 저장하고, 첫 기록 전 처방과 reducer의 출발점이 모두 이 값을 쓴다. 시드의 `targetWeightKg`는 시작 무게가 없는 플랜의 예시 무게다.
+
+**GZCLP의 시작 무게** — `params.trainingMaxKg`에는 1RM이 family 키로 들어 있다. 진행 상태가 없는 슬롯은 T1 = 1RM×0.75, T2 = 1RM×0.55(`GZCLP_START_PERCENT`)로 처방하고, reducer는 그날 실제로 든 무게에서 출발한다(family 키를 슬롯 무게로 읽지 않는다). T3는 시드 `targetWeightKg`에서 시작한다. 시드 세트의 `percent`는 여전히 쓰지 않는다.
+
 ### 5-5b. 퍼센트 파생 슬롯 (madcow / nsuns)
 
 기존 slotted-lp(gzclp/texas)는 슬롯 하나의 workKg를 **전 세트에 그대로** 적용한다. Madcow의 램프와

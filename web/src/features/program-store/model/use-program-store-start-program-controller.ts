@@ -16,6 +16,10 @@ import {
   type ProgramTemplate,
 } from "@workout/core/program-store/model";
 import {
+  LINEAR_START_PERCENT,
+  usesLinearStartWeight,
+} from "@workout/core/program-store/program-registry";
+import {
   REF5_RUNTIME_SCHEMA_VERSION,
   deriveRef5AuxiliaryCaps,
   deriveRef5ControlRefs,
@@ -579,7 +583,7 @@ function defaultStartPlanParamsFromTemplate(template: ProgramTemplate) {
   return params;
 }
 
-function resolveStartTmPercent(template: ProgramTemplate) {
+export function resolveStartTmPercent(template: ProgramTemplate) {
   const tmPercentRaw = Number(toJsonRecord(template.latestVersion?.defaults)?.tmPercent);
   // 하이브리드: 앱의 asymptote는 Async 레이어가 얹힌 엔진이라 시작 TM을 0.87로 잡는다(원본 0.83보다
   // 덜 보수적). 저장된 defaults.tmPercent(0.83)를 의도적으로 오버라이드.
@@ -595,7 +599,37 @@ function resolveStartTmPercent(template: ProgramTemplate) {
       return 0.9;
     }
   }
-  return Number.isFinite(tmPercentRaw) && tmPercentRaw > 0 ? tmPercentRaw : 1;
+  if (Number.isFinite(tmPercentRaw) && tmPercentRaw > 0) return tmPercentRaw;
+  return usesLinearStartWeight(resolveProgramFamily(template)) ? LINEAR_START_PERCENT : 1;
+}
+
+/** 입력한 1RM에서 저장할 기준 무게. 화면의 "첫 처방" 안내와 저장이 같은 식을 쓴다. */
+export function startLoadKg(oneRmKg: number, tmPercent: number) {
+  return roundToNearest2p5(oneRmKg * tmPercent);
+}
+
+/** 입력 칸 아래 "첫 처방" 안내. 처방 엔진이 이 1RM을 실제로 쓰는 자리만 나온다. */
+export function firstLoadHint(
+  target: OneRmTarget,
+  oneRmKg: number,
+  tmPercent: number,
+  locale: "ko" | "en",
+): string | null {
+  if (!target.firstLoads?.length || !(oneRmKg > 0)) return null;
+  const loads = target.firstLoads.map(({ tier, percent }) => ({
+    tier,
+    kg: roundToNearest2p5(startLoadKg(oneRmKg, tmPercent) * percent),
+    ofOneRm: Math.round(tmPercent * percent * 100),
+  }));
+  const ko = locale === "ko";
+  const [first] = loads;
+  if (first!.tier === null) {
+    return ko
+      ? `첫 처방 ${first!.kg}kg · 1RM의 ${first!.ofOneRm}%`
+      : `First session ${first!.kg}kg · ${first!.ofOneRm}% of 1RM`;
+  }
+  const byTier = loads.map(({ tier, kg, ofOneRm }) => `${tier} ${kg}kg(${ofOneRm}%)`).join(" · ");
+  return ko ? `첫 처방 ${byTier}` : `First session ${byTier}`;
 }
 
 function replaceAbortController(ref: { current: AbortController | null }) {
@@ -1133,8 +1167,9 @@ export function useProgramStoreStartProgramController({
         }
 
         oneRepMaxKg[target.key] = parsed;
-        trainingMaxKg[target.key] = roundToNearest2p5(
-          parsed * startProgramDraft.tmPercent,
+        trainingMaxKg[target.key] = startLoadKg(
+          parsed,
+          startProgramDraft.tmPercent,
         );
 
         const fallbackKey = String(target.fallbackKey ?? "").trim().toUpperCase();

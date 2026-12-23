@@ -176,6 +176,25 @@ export function usesPercentDerivedSets(family: string | null | undefined): boole
   return normalized === "madcow-5x5" || normalized === "nsuns-lp";
 }
 
+/**
+ * 세션마다 5회 작업 세트를 올리는 단순 LP(family-target)의 시작 무게 = 1RM × 이 값.
+ * 시작 화면은 1RM을 묻는데 이 프로그램들의 기준은 TM이 아니라 "지금 5회로 들 무게"라, 그대로 쓰면
+ * 첫날부터 1RM을 5회씩 처방한다. 5회 탑세트로 시작하는 Madcow의 시드 기본값(0.8)과 같은 값이다.
+ */
+export const LINEAR_START_PERCENT = 0.8;
+
+export function usesLinearStartWeight(family: string | null | undefined): boolean {
+  if (!family) return false;
+  return lookupProgramFamily({ family })?.weightOverrideMode === "family-target";
+}
+
+/**
+ * GZCLP 첫 처방 = 시작 화면에서 넣은 1RM × 이 값(단계별). r/gzcl 위키는 T1을 5RM의 85%, T2를 5RM의
+ * 60~70%에서 시작하라고 한다. 5RM ≈ 1RM×0.87로 환산해 T1 0.75, T2 0.55. T3는 원전에 기준이 없고
+ * 풀다운·로우·풀업이 한 PULL 1RM을 나눠 쓰게 되므로 여기 넣지 않는다(시드 예시 무게에서 시작).
+ */
+export const GZCLP_START_PERCENT: Partial<Record<string, number>> = { T1: 0.75, T2: 0.55 };
+
 // slug / kind / family 중 하나로 레지스트리 엔트리를 찾는다. fork는 family로, 원본은 slug/kind로 매칭된다.
 // 우선순위: family > slug > kind (fork의 family가 가장 신뢰도 높은 식별자).
 export function lookupProgramFamily(opts: {

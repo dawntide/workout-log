@@ -6,6 +6,7 @@ import { V2Card, V2Chip, V2SecondaryBtn, V2Segmented } from "@/components/v2/pri
 import { NumberKeypadField } from "@/components/ui/number-keypad-field";
 import { formatProgramDisplayName } from "@/features/program-store/model/view";
 import {
+  firstLoadHint,
   ref5E1rmValidationMessage,
   ref5StartConfigValidationMessage,
   type Ref5StartField,
@@ -293,6 +294,11 @@ export const StartProgramSheet = memo(function StartProgramSheet({
                 allowDecimal
                 onChange={(value) => onChangeOneRmInput(target.key, value)}
               />
+              {firstLoadHint(target, Number(draft.oneRmInputs[target.key]), draft.tmPercent, locale) ? (
+                <span className="v2-small" style={{ color: "var(--v2-ink-2)" }}>
+                  {firstLoadHint(target, Number(draft.oneRmInputs[target.key]), draft.tmPercent, locale)}
+                </span>
+              ) : null}
               {draft.recommendations[target.key] ? (
                 <div
                   style={{
