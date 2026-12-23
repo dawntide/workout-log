@@ -52,6 +52,12 @@
   /* 카드 안 타일(중첩 카드): 라이트는 흰 막, 다크는 paper-2. 라이트 paper-2는 Paper 테마에서 베이지로 떴다. */
   --v2-glass-tile: color-mix(in srgb, white 50%, transparent);
   /*
+   * 바텀 시트 안 타일. 시트 바탕이 라이트에서 거의 흰색이라 흰 막은 사라지고, paper-2는 Paper
+   * 테마에서 베이지 판으로 떴다(2026-12-23). 라이트는 글자색을 옅게 깐 중립 회색(iOS 그룹 칸 회색),
+   * 다크는 예전 paper-2 72% 그대로. test:a11y:contrast가 읽는다.
+   */
+  --v2-glass-sheet-tile: color-mix(in srgb, var(--v2-ink) 5%, transparent);
+  /*
    * 위험 보조 버튼(데이터 초기화·기록 삭제 등)의 위험색 덧칠. 라이트는 다른 의미색 면과 같은 8%,
    * 다크는 8%면 거의 검은 버튼이라 빨강이 안 보여(운영 다크 화면 확인) 16%로 올린다(18%는 gruvbox-dark·kanagawa-wave 눌림에서 아이콘 3:1 미달).
    * hover·눌림은 여기에 --v2-glass-wash를 한 번·두 번 더한다. test:a11y:contrast가 읽는다.
@@ -82,6 +88,7 @@
   --v2-glass-primary-ring: 48%;
   --v2-glass-sheet-field-tint: 0%;
   --v2-glass-tile: color-mix(in srgb, var(--v2-paper-2) 72%, transparent);
+  --v2-glass-sheet-tile: color-mix(in srgb, var(--v2-paper-2) 72%, transparent);
   --v2-glass-danger-btn-wash: 16%;
 }
 
@@ -100,6 +107,7 @@
     --v2-glass-primary-ring: 48%;
     --v2-glass-sheet-field-tint: 0%;
     --v2-glass-tile: color-mix(in srgb, var(--v2-paper-2) 72%, transparent);
+    --v2-glass-sheet-tile: color-mix(in srgb, var(--v2-paper-2) 72%, transparent);
     --v2-glass-danger-btn-wash: 16%;
   }
 }
@@ -235,8 +243,8 @@ body:has(.app-shell > .v2-action-dock) > .mobile-bottom-sheet .mobile-bottom-she
  * 농도는 test:a11y:contrast가 읽는다.
  */
 body:has(.app-shell > .v2-action-dock) > .mobile-bottom-sheet .mobile-bottom-sheet-panel {
-  /* 시트 바탕은 라이트에서 거의 흰색이라 흰 타일이 사라진다. 시트 안 타일은 paper-2를 쓴다. */
-  --v2-glass-card: color-mix(in srgb, var(--v2-paper-2) 72%, transparent);
+  /* 시트 바탕은 라이트에서 거의 흰색이라 흰 타일이 사라진다. 시트 안 타일은 --v2-glass-sheet-tile(라이트 중립 회색, 다크 paper-2). */
+  --v2-glass-card: var(--v2-glass-sheet-tile);
   --v2-glass-field: color-mix(
     in srgb,
     var(--v2-ink) var(--v2-glass-sheet-field-tint),
