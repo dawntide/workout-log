@@ -23,11 +23,15 @@ const nextConfig: NextConfig = {
   // @workout/api는 APPS_API_BASE 미설정 시 /api catch-all이 인프로세스로 마운트하는 Hono 백엔드다
   // (exports는 ./app 하나만 열려 있어 라우트 내부 파일은 web에서 import할 수 없다).
   transpilePackages: ["@workout/core", "@workout/api"],
+  // Next 16.3+의 `next dev`는 web/AGENTS.md를 만들어 채운다. 이 저장소의 에이전트 지침은
+  // 루트 AGENTS.md 하나뿐이라 끈다(아래 experimental.agentUpgrade도 같은 이유).
+  agentRules: false,
   // NOTE: cacheComponents(PPR)는 의도적으로 비활성화한다.
   // "use cache"/cacheLife/cacheTag/unstable_cache 사용처가 0건이라 자동 static shell 외
   // 이득이 없고, Vercel preview 빈 화면 + dev typecheck race 비용만 유발했다.
   // 캐싱은 lib/api.ts SWR 캐시 + API Route Cache-Control 헤더로 처리한다.
   experimental: {
+    agentUpgrade: false,
     optimizePackageImports: ["drizzle-orm", "jotai", "idb"],
     // PERF: React 서버 렌더링 최적화 (불필요한 서버 컴포넌트 래퍼 제거)
     optimizeServerReact: true,
