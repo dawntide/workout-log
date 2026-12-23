@@ -185,8 +185,8 @@ test.describe("stats-1rm async continuity", () => {
     await expect(page.locator(".metric-value").first()).toBeVisible();
     await expect(chartEmptyState).toBeHidden();
 
-    // "1M" 프리셋 버튼 클릭으로 범위 전환 (30일)
-    await page.getByRole("button", { name: "1M", exact: true }).click();
+    // "1개월" 프리셋 버튼 클릭으로 범위 전환 (30일)
+    await page.getByRole("button", { name: "1개월", exact: true }).click();
 
     await assertNeverVisibleDuring(chartEmptyState, 700);
     await expect(page.getByRole("heading", { name: "e1RM 상세 추이" })).toBeVisible();

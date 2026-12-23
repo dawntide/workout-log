@@ -102,7 +102,7 @@ export function PlanManageSheet({
           >
             <PlanDetailRow
               label={locale === "ko" ? "타입" : "Type"}
-              value={planTypeLabel(managedPlan.type, locale)}
+              value={planTypeLabel(managedPlan.type, locale, managedPlan.params)}
             />
             <PlanDetailRow
               label={copy.plansManage.baseProgram}

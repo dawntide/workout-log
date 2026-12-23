@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   extractSessionDateInTimezone,
   ref5SessionLabelFromSnapshot,
+  sessionKeyToReadableLabel,
   sessionKeyToWDLabel,
 } from "./format";
 
@@ -66,4 +67,12 @@ test("REF5 snapshot decision composes the session identity label", () => {
   assert.equal(ref5SessionLabelFromSnapshot({ sessionType: "NORMAL" }), "NORMAL");
   assert.equal(ref5SessionLabelFromSnapshot({}), null);
   assert.equal(ref5SessionLabelFromSnapshot(null), null);
+});
+
+test("sessionKeyToReadableLabel: 내부 좌표를 읽히는 이름으로(사이클은 2 이상만)", () => {
+  assert.equal(sessionKeyToReadableLabel("C1W2D1", "ko"), "2주차 1일차");
+  assert.equal(sessionKeyToReadableLabel("C3W1D2", "ko"), "3사이클 1주차 2일차");
+  assert.equal(sessionKeyToReadableLabel("W2D3", "ko"), "2주차 3일차");
+  assert.equal(sessionKeyToReadableLabel("C1W2D1", "en"), "Week 2 · Day 1");
+  assert.equal(sessionKeyToReadableLabel("REF5:2026-07-13T01:00:00.000Z:start-1", "ko"), null);
 });

@@ -51,6 +51,26 @@ export function sessionKeyToWDLabel(sessionKey: string): string | null {
   return `W${parsed.week}D${parsed.day}`;
 }
 
+/**
+ * 화면에 보이는 세션 이름. "C1W2D1" 같은 내부 좌표가 캘린더 카드 제목으로 그대로 나가던 것을
+ * 읽히는 말로 바꾼다(2026-12-23 검수). 사이클은 2 이상일 때만 붙인다 — 첫 사이클의 "1사이클"은
+ * 정보가 없고 줄만 길어진다.
+ */
+export function sessionKeyToReadableLabel(
+  sessionKey: string,
+  locale: "ko" | "en" = "ko",
+): string | null {
+  const parsed = parseSessionKey(sessionKey);
+  if (!parsed || parsed.week === null || parsed.day === null) return null;
+  const showCycle = parsed.cycle != null && parsed.cycle > 1;
+  if (locale === "ko") {
+    const base = `${parsed.week}주차 ${parsed.day}일차`;
+    return showCycle ? `${parsed.cycle}사이클 ${base}` : base;
+  }
+  const base = `Week ${parsed.week} · Day ${parsed.day}`;
+  return showCycle ? `Cycle ${parsed.cycle} · ${base}` : base;
+}
+
 // REF5 has no week/day coordinate (§18) — its session identity is the decision
 // (session mode · squat prescription · focus) stored in the generated snapshot.
 // Same composition as the start-panel chips and the TUI resume label.

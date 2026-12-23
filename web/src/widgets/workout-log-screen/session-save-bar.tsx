@@ -92,7 +92,7 @@ export function SessionSaveBar({
           </div>
           <RestChipButton
             label={locale === "ko" ? "30초 추가" : "Add 30 seconds"}
-            text="+30s"
+            text={locale === "ko" ? "+30초" : "+30s"}
             onClick={() => rest.onExtend(30)}
           />
           <RestChipButton

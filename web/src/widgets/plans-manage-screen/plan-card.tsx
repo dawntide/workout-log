@@ -29,8 +29,8 @@ export function PlanCardV2({
   const days = daysSince(plan.lastPerformedAt);
   const relText = formatRelativeDays(days, locale);
   const isFresh = typeof days === "number" && days <= RECENT_THRESHOLD_DAYS;
-  const typeText = planTypeLabel(plan.type, locale);
-  const typeTone = planTypeChipTone(plan.type);
+  const typeText = planTypeLabel(plan.type, locale, plan.params);
+  const typeTone = planTypeChipTone(plan.type, plan.params);
 
   return (
     <V2Card tone="paper" surface="list" padding="var(--v2-s-5)">

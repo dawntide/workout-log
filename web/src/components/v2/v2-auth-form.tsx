@@ -218,7 +218,7 @@ export function V2AuthForm({ mode }: { mode: Mode }) {
               letterSpacing: "-0.05em",
             }}
           >
-            IG
+            WL
           </div>
           <div
             className="v2-font-display"
@@ -228,7 +228,8 @@ export function V2AuthForm({ mode }: { mode: Mode }) {
               letterSpacing: "-0.02em",
             }}
           >
-            IronGraph
+            {/* 앱 이름과 맞춘다(예전 이름 IronGraph가 남아 있었다, 2026-12-23 검수). */}
+            Workout Log
           </div>
         </div>
 

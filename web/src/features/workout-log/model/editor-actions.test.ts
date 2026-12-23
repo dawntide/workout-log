@@ -183,3 +183,49 @@ test("CHANGE_SET_TYPE is rejected on REF5 exercises", () => {
   exercise.ref5 = { prescription: {}, terminationReason: null, originalSetMeta: [] };
   assert.equal(applySetType(exercise, 0, "WARMUP"), null);
 });
+
+// 2026-12-23 검수: 반복 칸을 비우면 "0회"가 아니라 미입력으로 돌아가야 완료가 취소된다.
+test("CHANGE_SET_REPS value null clears the program input and restores planned reps", () => {
+  const exercise = makeAutoExercise({ exerciseName: "Back Squat", targets: [55, 55, 55] });
+  const preferences = toDefaultWorkoutPreferences();
+
+  const entered = buildExerciseActionUpdate(
+    exercise.id,
+    exercise,
+    { type: "CHANGE_SET_REPS", setIndex: 0, value: 7 },
+    preferences,
+    resolveWorkoutWeightWithPreferences,
+  );
+  assert.ok(entered?.programEntryStateUpdater);
+  const afterEnter = entered!.programEntryStateUpdater!({});
+  assert.equal(afterEnter[exercise.id]?.repsInputs[0], "7");
+
+  const cleared = buildExerciseActionUpdate(
+    exercise.id,
+    exercise,
+    { type: "CHANGE_SET_REPS", setIndex: 0, value: null, restoreReps: 5 },
+    preferences,
+    resolveWorkoutWeightWithPreferences,
+  );
+  assert.ok(cleared?.programEntryStateUpdater);
+  const afterClear = cleared!.programEntryStateUpdater!(afterEnter);
+  assert.equal(afterClear[exercise.id]?.repsInputs[0], "");
+  // 고정 목표 반복은 입력과 상관없이 그대로다.
+  assert.deepEqual(afterClear[exercise.id]?.plannedRepsPerSet, [5, 5, 5]);
+
+  const draft = cleared!.draftUpdater(makeDraft(exercise));
+  const materialized = materializeWorkoutExercises(draft).find((e) => e.id === exercise.id);
+  assert.equal(materialized?.set.repsPerSet[0], 5);
+});
+
+test("CHANGE_SET_REPS explicit 0 stays a recorded 0-rep set", () => {
+  const exercise = makeAutoExercise({ exerciseName: "Back Squat", targets: [55, 55, 55] });
+  const update = buildExerciseActionUpdate(
+    exercise.id,
+    exercise,
+    { type: "CHANGE_SET_REPS", setIndex: 1, value: 0 },
+    toDefaultWorkoutPreferences(),
+    resolveWorkoutWeightWithPreferences,
+  );
+  assert.equal(update!.programEntryStateUpdater!({})[exercise.id]?.repsInputs[1], "0");
+});

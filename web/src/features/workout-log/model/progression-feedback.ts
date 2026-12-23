@@ -55,7 +55,7 @@ export function lightBlockBadgeCopy(locale: Locale) {
     title: locale === "ko" ? "🌙 라이트 블록 (회복)" : "🌙 Light block (recovery)",
     body:
       locale === "ko"
-        ? "직전 AMRAP 0~2렙 → TM −5 + 이번 블록은 감량 계수로 진행, 탑세트 미발동."
+        ? "직전 AMRAP 0~2회 → TM −5 + 이번 블록은 감량 계수로 진행, 탑세트 미발동."
         : "Last AMRAP was 0–2 reps → TM −5. This block runs on reduced coefficients; no top sets.",
   };
 }

@@ -1,4 +1,5 @@
 "use client";
+import { exerciseCategoryLabel } from "@/lib/exercise-category-label";
 import { errorMessage } from "@/lib/error-message";
 
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type TouchEvent } from "react";
@@ -139,12 +140,18 @@ const CATEGORY_LABEL_CLASS: Record<string, string> = {
   cardio:     "label-complete",
 };
 
-const CategoryBadge = memo(function CategoryBadge({ category }: { category: string | null }) {
+const CategoryBadge = memo(function CategoryBadge({
+  category,
+  locale,
+}: {
+  category: string | null;
+  locale: "ko" | "en";
+}) {
   if (!category) return null;
   const cls = CATEGORY_LABEL_CLASS[category.toLowerCase()] ?? "label-neutral";
   return (
     <span className={`label label-sm ${cls}`}>
-      {category}
+      {exerciseCategoryLabel(category, locale)}
     </span>
   );
 });
@@ -353,7 +360,7 @@ function ExerciseRowView({
           <span className="v2-body" style={{ color: "var(--v2-ink)", fontWeight: 700 }}>
             {item.name}
           </span>
-          <CategoryBadge category={item.category} />
+          <CategoryBadge category={item.category} locale={locale} />
         </div>
         {item.aliases.length > 0 && (
           <span className="v2-small" style={{ color: "var(--v2-ink-2)" }}>
@@ -379,7 +386,18 @@ function ExerciseRowView({
 
 // ─── Stats bento grid ─────────────────────────────────────────────────────────
 
-function StatsGrid({ total, items, locale }: { total: number; items: ExerciseItem[]; locale: "ko" | "en" }) {
+function StatsGrid({
+  total,
+  items,
+  locale,
+  searching,
+}: {
+  // null이면 아직 불러오는 중 — "0 종목"으로 보이지 않게 대시를 쓴다.
+  total: number | null;
+  items: ExerciseItem[];
+  locale: "ko" | "en";
+  searching: boolean;
+}) {
   const avatars = useMemo(() =>
     items.slice(0, 3).map((it) => {
       const words = it.name.trim().split(/\s+/);
@@ -410,11 +428,13 @@ function StatsGrid({ total, items, locale }: { total: number; items: ExerciseIte
         }}
       >
         <span className="v2-eyebrow" style={{ color: "var(--v2-ink-3)" }}>
-          {locale === "ko" ? "전체 종목" : "Total Exercises"}
+          {searching
+            ? locale === "ko" ? "검색 결과" : "Results"
+            : locale === "ko" ? "전체 종목" : "Total Exercises"}
         </span>
         <div style={{ display: "flex", alignItems: "baseline", gap: "var(--v2-s-1)" }}>
           <span className="v2-num-md" style={{ color: "var(--v2-accent)", lineHeight: 1 }}>
-            {total}
+            {total ?? "—"}
           </span>
           <span className="v2-label" style={{ color: "var(--v2-ink-3)" }}>
             {locale === "ko" ? "종목" : "items"}
@@ -516,7 +536,8 @@ export function ExerciseCatalogContent({ canManage }: { canManage: boolean }) {
       setError(null);
       const normalized = search.trim().toLowerCase();
       setActiveLoadQuery(normalized);
-      const params = new URLSearchParams({ limit: "200" });
+      // 전체 카탈로그를 한 번에 받는다(API 상한 1000). 200이면 761종 중 200종만 보였다.
+      const params = new URLSearchParams({ limit: "1000" });
       if (normalized) params.set("query", normalized);
       const res = await apiGet<ExerciseResponse>(`/api/exercises?${params.toString()}`);
       if (requestId !== loadRequestIdRef.current) return;
@@ -547,7 +568,7 @@ export function ExerciseCatalogContent({ canManage }: { canManage: boolean }) {
   const isListSettled = useQuerySettled(listQueryKey, loading);
 
   // ── 가상 스크롤 설정 ─────────────────────────────────────────────────────────
-  // PERF: 최대 200개 아이템을 전부 DOM에 마운트하는 대신 뷰포트 내 아이템만 렌더링
+  // PERF: 카탈로그 전체(수백 개)를 전부 DOM에 마운트하는 대신 뷰포트 내 아이템만 렌더링
   const listContainerRef = useRef<HTMLDivElement>(null);
   const listOffsetRef = useRef(0);
 
@@ -682,7 +703,12 @@ export function ExerciseCatalogContent({ canManage }: { canManage: boolean }) {
       </div>
 
       {/* Stats bento */}
-      <StatsGrid total={visibleItems.length} items={visibleItems} locale={locale} />
+      <StatsGrid
+        total={loading && visibleItems.length === 0 ? null : visibleItems.length}
+        items={visibleItems}
+        locale={locale}
+        searching={activeLoadQuery !== ""}
+      />
 
       {/* Inline create form */}
       {createOpen && (

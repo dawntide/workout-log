@@ -15,6 +15,7 @@ import { v2TintedGlass } from "@/components/v2/primitives/glass-surface";
 import {
   getProgramDescription,
   getProgramDetailInfo,
+  templateHasAutoProgression,
   isRef5Template,
   type ProgramListItem,
   type ProgramStoreLocale,
@@ -369,7 +370,12 @@ export function ProgramDetailSheet({
 
   const info = getProgramDetailInfo(item.template, locale);
   const programDescription = getProgramDescription(item.template, locale);
-  const tags = Array.isArray(item.template.tags) ? item.template.tags : [];
+  // "manual" 태그는 템플릿 형식(고정 세션 정의)일 뿐이다. 자동 증량이 붙은 프로그램에
+  // "수동 진행"을 붙이면 실제 동작과 반대라 뺀다(2026-12-23 검수).
+  const autoProgression = templateHasAutoProgression(item.template);
+  const tags = (Array.isArray(item.template.tags) ? item.template.tags : []).filter(
+    (tag) => !(autoProgression && tag === "manual"),
+  );
   const isCustom = item.source === "CUSTOM";
   const canCustomize = !isRef5Template(item.template);
   const hasVariants = variants.length > 1;

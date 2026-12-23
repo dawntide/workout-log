@@ -16,7 +16,9 @@ import {
   resolveOperatorExerciseDefaults,
   resolveProgramFamily,
   selectDisplayStrengthBaselineKeys,
+  templateHasAutoProgression,
   toJsonRecord,
+  toProgramListItems,
   toManualDefinition,
   type ProgramTemplate,
 } from "./model";
@@ -560,4 +562,31 @@ test("selectDisplayStrengthBaselineKeys keeps multiple EX_ keys sharing one fami
     selectDisplayStrengthBaselineKeys(["EX_PULL_UP", "EX_BARBELL_ROW", "PULL"]),
     ["EX_PULL_UP", "EX_BARBELL_ROW"],
   );
+});
+
+
+// 2026-12-23 검수: MANUAL 정의라도 진행 레지스트리에 걸리면 자동 진행이다.
+test("templateHasAutoProgression: Greyskull(MANUAL+레지스트리)은 자동, Manual Sessions는 아님", () => {
+  const manualDef = { kind: "manual", sessions: [] };
+  const greyskull: ProgramTemplate = {
+    ...ref5Template,
+    id: "t-gs",
+    slug: "greyskull-lp",
+    name: "Greyskull LP (Base)",
+    type: "MANUAL",
+    tags: ["manual", "strength", "linear", "amrap", "novice"],
+    latestVersion: { id: "v-gs", version: 1, definition: manualDef, defaults: {} },
+  };
+  const manual: ProgramTemplate = { ...greyskull, id: "t-m", slug: "manual", name: "Manual Sessions" };
+  assert.equal(templateHasAutoProgression(greyskull), true);
+  assert.equal(templateHasAutoProgression(manual), false);
+  assert.equal(templateHasAutoProgression(ref5Template), true);
+
+  const items = toProgramListItems([greyskull, manual], "ko");
+  const gs = items.find((i) => i.template.slug === "greyskull-lp")!;
+  const ms = items.find((i) => i.template.slug === "manual")!;
+  // 설명에 "/ 태그: … / v1" 꼬리가 붙지 않는다.
+  assert.doesNotMatch(gs.description, /태그:|\/ v1/);
+  assert.equal(gs.subtitle, "시중 프로그램");
+  assert.equal(ms.subtitle, "앱 자체 프로그램");
 });

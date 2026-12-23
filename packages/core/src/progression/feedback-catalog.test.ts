@@ -19,7 +19,7 @@ import {
 const asymKo = (decision: Parameters<typeof buildCatalogRow>[1]) =>
   buildCatalogRow("asymptote", decision, "ko");
 
-test("asymptote: +2.5 증량 — `SQ — AMRAP 9렙 → TM 90 → 92.5 (+2.5)`", () => {
+test("asymptote: +2.5 증량 — `SQ — AMRAP 9회 → TM 90 → 92.5 (+2.5)`", () => {
   assert.equal(
     asymKo({
       progressionTarget: "SQUAT",
@@ -28,7 +28,7 @@ test("asymptote: +2.5 증량 — `SQ — AMRAP 9렙 → TM 90 → 92.5 (+2.5)`",
       before: { workKg: 90 },
       after: { workKg: 92.5 },
     }),
-    "SQ — AMRAP 9렙 → TM 90 → 92.5 (+2.5)",
+    "SQ — AMRAP 9회 → TM 90 → 92.5 (+2.5)",
   );
 });
 
@@ -41,7 +41,7 @@ test("asymptote: 유지 — 같은 무게 재도전", () => {
       before: { workKg: 87.5 },
       after: { workKg: 87.5 },
     }),
-    "BP — AMRAP 6렙 → TM 유지 · 같은 무게 재도전",
+    "BP — AMRAP 6회 → TM 유지 · 같은 무게 재도전",
   );
 });
 
@@ -54,7 +54,7 @@ test("asymptote: −2.5 리셋 — 재조준 / −5 — 라이트", () => {
       before: { workKg: 90 },
       after: { workKg: 87.5 },
     }),
-    "SQ — AMRAP 4렙 → TM 90 → 87.5 (−2.5) · 재조준",
+    "SQ — AMRAP 4회 → TM 90 → 87.5 (−2.5) · 재조준",
   );
   assert.equal(
     asymKo({
@@ -64,7 +64,7 @@ test("asymptote: −2.5 리셋 — 재조준 / −5 — 라이트", () => {
       before: { workKg: 90 },
       after: { workKg: 85 },
     }),
-    "SQ — AMRAP 2렙 → TM 90 → 85 (−5) · 다음 블록 라이트(회복)",
+    "SQ — AMRAP 2회 → TM 90 → 85 (−5) · 다음 블록 라이트(회복)",
   );
 });
 
@@ -174,15 +174,15 @@ test("wendler-531: operator와 같은 카탈로그", () => {
 test("gzclp: AMRAP≥25 증량·미달 유지·강등·소진 문구", () => {
   assert.equal(
     buildCatalogRow("gzclp", { progressionTarget: "PULL", eventType: "INCREASE", reason: "increase:amrap>=25:+2.5kg" }, "ko"),
-    "풀업 — AMRAP ≥25렙 달성 → 증량 (+2.5)",
+    "풀업 — AMRAP ≥25회 달성 → 증량 (+2.5)",
   );
   assert.equal(
     buildCatalogRow("gzclp", { target: "랫풀다운", eventType: "HOLD", reason: "hold:amrap<25" }, "ko"),
-    "랫풀다운 — AMRAP 25렙 미달 → 같은 무게 재도전",
+    "랫풀다운 — AMRAP 25회 미달 → 같은 무게 재도전",
   );
   assert.equal(
     buildCatalogRow("gzclp", { progressionTarget: "SQUAT", eventType: "HOLD", reason: "stage-down:0->1" }, "ko"),
-    "스쿼트 — 실패 → 렙 스킴 강등(무게 유지, 단계 0→1)",
+    "스쿼트 — 실패 → 반복 구간 강등(무게 유지, 단계 0→1)",
   );
   assert.equal(
     buildCatalogRow(
@@ -222,7 +222,7 @@ test("greyskull: AMRAP 구간별 증량과 실패 1/2를 설명", () => {
       { progressionTarget: "BENCH", eventType: "INCREASE", reason: "increase:amrap-7reps:single:+2.5kg", before: { workKg: 60 }, after: { workKg: 62.5 } },
       "ko",
     ),
-    "벤치프레스 — AMRAP 7렙(5–9) → 1단계 증량 60 → 62.5 (+2.5) · 다음 노출 새 무게 적용",
+    "벤치프레스 — AMRAP 7회(5–9) → 1단계 증량 60 → 62.5 (+2.5) · 다음 노출 새 무게 적용",
   );
   assert.equal(
     buildCatalogRow(
@@ -230,7 +230,7 @@ test("greyskull: AMRAP 구간별 증량과 실패 1/2를 설명", () => {
       { progressionTarget: "BENCH", eventType: "HOLD", reason: "hold:failure-streak", before: { failureStreak: 0 }, after: { workKg: 60, failureStreak: 1 } },
       "ko",
     ),
-    "벤치프레스 — AMRAP 5렙 미달 → 무게 유지 · 연속 미달 1/2, 다음 노출 5렙 이상 목표",
+    "벤치프레스 — AMRAP 5회 미달 → 무게 유지 · 연속 미달 1/2, 다음 노출 5회 이상 목표",
   );
 });
 
@@ -241,7 +241,7 @@ test("PULL 타깃은 이벤트에 실린 실제 종목명으로 표시 (Greyskul
       { progressionTarget: "PULL", target: "Barbell Row", eventType: "INCREASE", reason: "increase:amrap-7reps:single:+2.5kg", before: { workKg: 50 }, after: { workKg: 52.5 } },
       "ko",
     ),
-    "바벨 로우 — AMRAP 7렙(5–9) → 1단계 증량 50 → 52.5 (+2.5) · 다음 노출 새 무게 적용",
+    "바벨 로우 — AMRAP 7회(5–9) → 1단계 증량 50 → 52.5 (+2.5) · 다음 노출 새 무게 적용",
   );
   // 영어 줄은 카탈로그 이름 그대로.
   assert.match(
@@ -255,7 +255,7 @@ test("PULL 타깃은 이벤트에 실린 실제 종목명으로 표시 (Greyskul
   // 종목명이 없거나 타깃 키 그대로면 기존 로케일 라벨.
   assert.equal(
     buildCatalogRow("gzclp", { progressionTarget: "PULL", target: "PULL", eventType: "INCREASE", reason: "increase:amrap>=25:+2.5kg" }, "ko"),
-    "풀업 — AMRAP ≥25렙 달성 → 증량 (+2.5)",
+    "풀업 — AMRAP ≥25회 달성 → 증량 (+2.5)",
   );
 });
 

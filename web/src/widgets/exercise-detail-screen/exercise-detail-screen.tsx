@@ -1,5 +1,6 @@
 "use client";
 
+import { exerciseCategoryLabel } from "@/lib/exercise-category-label";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { V2Card, V2Chip, V2Hairline, V2SectionHeader } from "@/components/v2/primitives";
@@ -394,7 +395,7 @@ export function ExerciseDetailScreen({
             description={
               <div style={{ display: "flex", gap: "var(--v2-s-2)", flexWrap: "wrap" }}>
                 {exercise.category ? (
-                  <V2Chip tone="neutral">{exercise.category}</V2Chip>
+                  <V2Chip tone="neutral">{exerciseCategoryLabel(exercise.category, locale)}</V2Chip>
                 ) : null}
                 <V2Chip tone="accent" icon="bolt">
                   {locale === "ko" ? "최근 90일" : "Last 90 days"}

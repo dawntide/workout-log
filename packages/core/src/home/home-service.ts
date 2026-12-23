@@ -993,8 +993,10 @@ function buildStrengthProgress(prs: HomePrItem[], plannedExercises: HomeTodayExe
     result.push({
       exerciseName: match.exerciseName,
       exerciseId: match.exerciseId,
-      bestE1rm: Math.round(match.best.e1rm),
-      latestE1rm: Math.round(match.latest.e1rm),
+      // 통계·PR 화면과 같은 0.1kg 단위. 정수로 반올림하면 홈이 "73.0"(실제 72.9)처럼
+      // 거짓 소수점을 보였다(2026-12-23 검수).
+      bestE1rm: Math.round(match.best.e1rm * 10) / 10,
+      latestE1rm: Math.round(match.latest.e1rm * 10) / 10,
       improvement: Math.round(match.improvement),
       trend: match.improvement > 1 ? "up" : match.improvement < -1 ? "down" : "flat",
     });

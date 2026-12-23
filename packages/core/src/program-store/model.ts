@@ -326,9 +326,35 @@ function difficultyText(tags: string[], locale: ProgramStoreLocale) {
   return t(locale, "일반", "Standard");
 }
 
-function typeText(type: ProgramTemplate["type"], locale: ProgramStoreLocale) {
-  return type === "LOGIC" ? t(locale, "자동 진행", "Auto Progression") : t(locale, "세션 고정", "Fixed Sessions");
+/**
+ * 자동 증량이 붙은 템플릿인가. LOGIC 타입만 보면 Greyskull·StrongLifts처럼 MANUAL 정의에
+ * 진행 규칙(레지스트리 family)이 붙은 프로그램이 "세션 고정·직접 조절"로 소개됐다
+ * (2026-12-23 검수). REF5·LOGIC 또는 진행 레지스트리에 걸리는 정의면 자동이다.
+ */
+export function templateHasAutoProgression(template: ProgramTemplate): boolean {
+  if (template.type === "LOGIC" || isRef5Template(template)) return true;
+  const def = toJsonRecord(template.latestVersion?.definition);
+  return (
+    lookupProgramFamily({
+      slug: template.slug,
+      kind: typeof def?.kind === "string" ? def.kind : null,
+      family: typeof def?.programFamily === "string" ? def.programFamily : null,
+    }) !== null
+  );
 }
+
+function typeText(template: ProgramTemplate, locale: ProgramStoreLocale) {
+  return templateHasAutoProgression(template)
+    ? t(locale, "자동 진행", "Auto Progression")
+    : t(locale, "세션 고정", "Fixed Sessions");
+}
+
+/** 앱이 직접 만든 공개 템플릿 — "시중 프로그램"이 아니다. */
+const IN_HOUSE_TEMPLATE_SLUGS = new Set([
+  "manual",
+  "coach-prescribed",
+  "asymptote-protocol",
+]);
 
 function frequencyText(sessionsPerWeek: number | undefined, locale: ProgramStoreLocale) {
   if (!sessionsPerWeek) return "-";
@@ -377,20 +403,21 @@ export function toProgramListItems(
   return templates
     .map((template) => {
       const source: ProgramListItem["source"] = template.visibility === "PUBLIC" ? "MARKET" : "CUSTOM";
+      const inHouse =
+        source === "MARKET" &&
+        (IN_HOUSE_TEMPLATE_SLUGS.has(template.slug) || isRef5Template(template));
       const subtitle = source === "MARKET"
-        ? t(locale, "시중 프로그램", "Official Library")
+        ? inHouse
+          ? t(locale, "앱 자체 프로그램", "Built for this app")
+          : t(locale, "시중 프로그램", "Official Library")
         : t(locale, "사용자 커스터마이징", "Custom Build");
       const fallbackDesc =
         source === "MARKET"
           ? t(locale, "시중 프로그램 라이브러리에서 제공되는 기본 템플릿입니다.", "A curated template from the public program library.")
           : t(locale, "사용자가 생성/커스터마이징한 프로그램입니다.", "A user-created or customized training program.");
-      const tagsText = Array.isArray(template.tags) && template.tags.length > 0
-        ? `${t(locale, "태그", "Tags")}: ${template.tags.join(", ")}`
-        : "";
-      const versionText = template.latestVersion
-        ? `v${template.latestVersion.version}`
-        : t(locale, "버전 없음", "No version");
-      const description = [getProgramDescription(template, locale) ?? "", tagsText, versionText].filter(Boolean).join(" / ") || fallbackDesc;
+      // 설명에는 소개 문장만 둔다. 예전에는 "/ 태그: manual, … / v1"을 덧붙여 카드에 내부 키가
+      // 그대로 보였다(2026-12-23 검수). 태그는 검색어(programListItemSearchText)에 따로 들어간다.
+      const description = getProgramDescription(template, locale) || fallbackDesc;
 
       return {
         key: `${source.toLowerCase()}-${template.id}`,
@@ -467,7 +494,7 @@ export function getProgramDetailInfo(
   const tags = Array.isArray(template.tags) ? template.tags : [];
 
   const difficultyValue = difficultyText(tags, locale);
-  const typeValue = typeText(template.type, locale);
+  const typeValue = typeText(template, locale);
 
   if (!def) {
     return {

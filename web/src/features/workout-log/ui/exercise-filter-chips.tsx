@@ -6,18 +6,10 @@ import {
   EXERCISE_EQUIPMENT_FILTERS,
 } from "@workout/core/exercise/search-filters";
 import type { AppLocale } from "@/lib/i18n/messages";
+import { exerciseCategoryLabel } from "@/lib/exercise-category-label";
 
 const ALL = "all";
 
-const CATEGORY_LABELS: Record<string, string> = {
-  Legs: "하체",
-  Back: "등",
-  Chest: "가슴",
-  Shoulder: "어깨",
-  Arm: "팔",
-  Core: "코어",
-  Glute: "둔근",
-};
 
 const EQUIPMENT_LABELS: Record<string, { ko: string; en: string }> = {
   barbell: { ko: "바벨", en: "Barbell" },
@@ -114,7 +106,7 @@ export function ExerciseFilterChips({
         allLabel={ko ? "전체 부위" : "All parts"}
         values={EXERCISE_CATEGORY_FILTERS}
         // 영문 로케일에서는 카탈로그 값이 곧 표시명이다(Legs/Back/…).
-        labelOf={(value) => (ko ? (CATEGORY_LABELS[value] ?? value) : value)}
+        labelOf={(value) => exerciseCategoryLabel(value, ko ? "ko" : "en")}
         value={category}
         onChange={onCategoryChange}
       />

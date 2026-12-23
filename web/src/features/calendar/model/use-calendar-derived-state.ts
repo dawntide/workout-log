@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import {
   dateOnlyInTimezone,
   extractSessionDateInTimezone,
-  sessionKeyToWDLabel,
+  sessionKeyToReadableLabel,
 } from "@/features/calendar/lib/format";
 import { isRef5PlanParams } from "@/lib/workout-record/ref5-plan";
 import { parseSessionKey } from "@workout/core/session-key";
@@ -385,16 +385,17 @@ export function useCalendarDerivedState({
   const loggedDayLabel = useMemo(() => {
     if (!currentSelectedLog?.generatedSessionId) return selectedDayLabel;
     return (
-      sessionKeyToWDLabel(
+      sessionKeyToReadableLabel(
         generatedById.get(currentSelectedLog.generatedSessionId)?.sessionKey ?? "",
+        locale,
       ) ?? selectedDayLabel
     );
-  }, [currentSelectedLog, generatedById, selectedDayLabel]);
+  }, [currentSelectedLog, generatedById, locale, selectedDayLabel]);
 
   const selectedSessionWDLabel = useMemo(() => {
     if (!selectedSession) return null;
-    return sessionKeyToWDLabel(selectedSession.sessionKey);
-  }, [selectedSession]);
+    return sessionKeyToReadableLabel(selectedSession.sessionKey, locale);
+  }, [locale, selectedSession]);
 
   const recentPastLogs = useMemo(() => {
     return allPlanLogs

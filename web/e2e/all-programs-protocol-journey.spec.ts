@@ -609,15 +609,15 @@ test("Greyskull: AMRAP 7 단일·10 더블·실패 1/2·2/2 리셋 선택", asyn
 
   const single = await completeSession({ page, testInfo, planId, date: startDate, repRule: amrap(7) });
   const singleKg = targetsFor(single.progression, "SQUAT")[0]?.[1].workKg;
-  await assertFeedback(page, planId, addDays(startDate, 2), [/AMRAP 7렙\(5–9\)/, /1단계 증량/, /다음 노출 새 무게/]);
+  await assertFeedback(page, planId, addDays(startDate, 2), [/AMRAP 7회\(5–9\)/, /1단계 증량/, /다음 노출 새 무게/]);
 
   const doubled = await completeSession({ page, testInfo, planId, date: addDays(startDate, 2), repRule: amrap(10) });
   const doubledKg = targetsFor(doubled.progression, "SQUAT")[0]?.[1].workKg;
   expect(doubledKg! - singleKg!).toBeGreaterThan(2.5);
-  await assertFeedback(page, planId, addDays(startDate, 4), [/AMRAP 10렙\(10\+\)/, /2단계 증량/]);
+  await assertFeedback(page, planId, addDays(startDate, 4), [/AMRAP 10회\(10\+\)/, /2단계 증량/]);
 
   await completeSession({ page, testInfo, planId, date: addDays(startDate, 4), repRule: failSquatAmrap });
-  await assertFeedback(page, planId, addDays(startDate, 6), [/스쿼트/, /AMRAP 5렙 미달/, /1\/2/, /5렙 이상 목표/]);
+  await assertFeedback(page, planId, addDays(startDate, 6), [/스쿼트/, /AMRAP 5회 미달/, /1\/2/, /5회 이상 목표/]);
 
   const reset = await completeSession({
     page,
@@ -637,7 +637,7 @@ test("Greyskull: AMRAP 7 단일·10 더블·실패 1/2·2/2 리셋 선택", asyn
     page,
     planId,
     addDays(startDate, 8),
-    [/AMRAP 5렙 미달 2회 연속/, /무게 리셋/, /새 무게로 재시작/],
+    [/AMRAP 5회 미달 2회 연속/, /무게 리셋/, /새 무게로 재시작/],
   );
   expect(browserFailures).toEqual([]);
 });
@@ -719,7 +719,7 @@ test("GZCLP: T1 5×3→6×2→10×1→85% 리셋과 T3 AMRAP 양쪽 분기", asy
   const first = await completeSession({ page, testInfo, planId, date: startDate, repRule: d1Rule(0, 20) });
   const initialD1Kg = first.progression.state?.targets.D1_s0?.workKg;
   expect(first.progression.state?.targets.D1_s0?.stage).toBe(1);
-  await assertFeedback(page, planId, addDays(startDate, 2), [/단계 0→1/, /무게 유지/, /AMRAP 25렙 미달/, /같은 무게 재도전/]);
+  await assertFeedback(page, planId, addDays(startDate, 2), [/단계 0→1/, /무게 유지/, /AMRAP 25회 미달/, /같은 무게 재도전/]);
 
   for (let session = 1; session <= 3; session += 1) {
     await completeSession({ page, testInfo, planId, date: addDays(startDate, session * 2) });
@@ -730,7 +730,7 @@ test("GZCLP: T1 5×3→6×2→10×1→85% 리셋과 T3 AMRAP 양쪽 분기", asy
   await expect(stageOneFirstCard.locator('input[aria-label*="반복"]')).toHaveCount(6);
   const second = await completeSession({ page, testInfo, planId, date: addDays(startDate, 8), repRule: d1Rule(1, 25) });
   expect(second.progression.state?.targets.D1_s0?.stage).toBe(2);
-  await assertFeedback(page, planId, addDays(startDate, 10), [/단계 1→2/, /AMRAP ≥25렙 달성/, /증량/]);
+  await assertFeedback(page, planId, addDays(startDate, 10), [/단계 1→2/, /AMRAP ≥25회 달성/, /증량/]);
 
   for (let session = 5; session <= 7; session += 1) {
     await completeSession({ page, testInfo, planId, date: addDays(startDate, session * 2) });
@@ -749,7 +749,7 @@ test("GZCLP: T1 5×3→6×2→10×1→85% 리셋과 T3 AMRAP 양쪽 분기", asy
     page,
     planId,
     addDays(startDate, 18),
-    [/스킴 소진/, /무게 리셋/, /AMRAP 25렙 미달/, /같은 무게 재도전/],
+    [/스킴 소진/, /무게 리셋/, /AMRAP 25회 미달/, /같은 무게 재도전/],
     testInfo,
     "gzclp-stage-reset-feedback.png",
   );
@@ -951,11 +951,11 @@ test("Asymptote: 12회 블록 AMRAP +2.5/HOLD/-5·라이트와 파생 TM 피드�
     page,
     planId,
     addDays(startDate, 24),
-    [/SQ — AMRAP 8렙/, /PULL — AMRAP 6렙.*TM 유지/, /BP — AMRAP 2렙.*다음 블록 라이트/, /DL — SQ 연동 갱신/],
+    [/SQ — AMRAP 8회/, /PULL — AMRAP 6회.*TM 유지/, /BP — AMRAP 2회.*다음 블록 라이트/, /DL — SQ 연동 갱신/],
     testInfo,
     "asymptote-block-feedback.png",
   );
-  await expect(page.getByRole("status").filter({ hasText: /라이트 블록 \(회복\)/ })).toContainText(/직전 AMRAP 0~2렙/);
+  await expect(page.getByRole("status").filter({ hasText: /라이트 블록 \(회복\)/ })).toContainText(/직전 AMRAP 0~2회/);
   expect(browserFailures).toEqual([]);
 });
 
@@ -1010,7 +1010,7 @@ test("Asymptote: 두 드라이버 렙 급감 누적 시 조기 디로드 원인�
   await openSession(page, planId, addDays(startDate, 4));
   const banner = page.getByRole("status").filter({ hasText: /조기 디로드 발동/ });
   await expect(banner).toBeVisible();
-  await expect(banner).toContainText(/메인 리프트 2개에서 렙 급감이 누적/);
+  await expect(banner).toContainText(/메인 리프트 2개에서 반복 수 급감이 누적/);
   await expect(banner).toContainText(/회복 사이클로 점프/);
   await expect(banner).toContainText(/TM은 유지/);
   await page.screenshot({ path: testInfo.outputPath("asymptote-early-deload.png"), fullPage: true });

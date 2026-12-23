@@ -1,5 +1,6 @@
 "use client";
 
+import { isWorkoutSetCompleted } from "@/lib/workout-record/entry-state";
 import {
   useEffect,
   useMemo,
@@ -172,10 +173,21 @@ export function WorkoutExerciseCard({ exerciseId, onExerciseAction }: Props) {
 
   let filledSets = 0;
   if (exercise.source === "PROGRAM") {
+    // 하단 진행률(completedSetsCountAtom)과 같은 판정을 쓴다 — 프로그램 처방은 직접 친
+    // 0회도 수행 기록이다. 카드만 0을 빼서 "0/3"과 "1/9"가 어긋났다(2026-12-23 검수).
     const inputs = exerciseCard.programEntryState?.repsInputs ?? [];
     for (let i = 0; i < totalSets; i++) {
-      const v = (inputs[i] ?? "").trim();
-      if (exercise.ref5 ? v !== "" : v && Number(v) > 0) filledSets++;
+      if (
+        isWorkoutSetCompleted({
+          source: exercise.source,
+          isRef5: Boolean(exercise.ref5),
+          isProgramPrescription: Boolean(exercise.plannedSetMeta),
+          repsInput: inputs[i] ?? "",
+          recordedReps: exercise.set.repsPerSet[i],
+        })
+      ) {
+        filledSets++;
+      }
     }
   } else {
     filledSets = exercise.ref5
@@ -187,9 +199,13 @@ export function WorkoutExerciseCard({ exerciseId, onExerciseAction }: Props) {
     filledSets >= totalSets &&
     (!exercise.ref5 || Boolean(exercise.ref5.terminationReason));
 
+  // 처방 요약("3 × 5+")은 입력에 따라 바뀌면 안 된다 — 프로그램 처방은 입력 상태에 고정된
+  // 목표 반복을 쓴다(set.repsPerSet은 입력한 실제 반복으로 덮인다).
   const prescriptionReps = exercise.ref5
     ? (exercise.plannedSetMeta?.repsPerSet ?? exercise.set.repsPerSet)
-    : exercise.set.repsPerSet;
+    : exercise.source === "PROGRAM"
+      ? (exerciseCard.programEntryState?.plannedRepsPerSet ?? exercise.set.repsPerSet)
+      : exercise.set.repsPerSet;
   const allSame =
     prescriptionReps.length > 0 &&
     prescriptionReps.every((r) => r === prescriptionReps[0]);
