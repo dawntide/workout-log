@@ -96,14 +96,19 @@ export function WorkoutSetRow({
     };
   }, [focusChain, exercise.id, setIndex]);
 
+  // 프로그램 처방의 목표 반복은 입력 상태에 고정된 plannedRepsPerSet을 쓴다 —
+  // set.repsPerSet은 입력한 실제 반복으로 덮이므로, 거기서 읽으면 목표가 입력을 따라가
+  // "미달"이 절대 안 뜨고 0회도 완료로 보였다(2026-12-23 검수).
+  const entryPlannedReps = programEntryState[exercise.id]?.plannedRepsPerSet?.[setIndex];
   const { plannedReps, repsRaw } = useMemo(
     () =>
       resolveWorkoutSetRepsEntry(
         exercise,
         setIndex,
         programEntryState[exercise.id]?.repsInputs[setIndex] ?? "",
+        entryPlannedReps,
       ),
-    [exercise, programEntryState, setIndex],
+    [entryPlannedReps, exercise, programEntryState, setIndex],
   );
 
   const weightValue = useMemo(() => {
@@ -155,7 +160,17 @@ export function WorkoutSetRow({
     (raw: string) => {
       repsEditedRef.current = true;
       const cleaned = raw.replace(/[^0-9]/g, "");
-      const num = cleaned === "" ? 0 : Number(cleaned);
+      if (cleaned === "") {
+        // 칸을 비우면 미입력으로 되돌린다(완료 취소). 0회는 직접 0을 쳐야 기록된다.
+        onExerciseAction({
+          type: "CHANGE_SET_REPS",
+          setIndex,
+          value: null,
+          restoreReps: plannedReps,
+        });
+        return;
+      }
+      const num = Number(cleaned);
       if (!Number.isFinite(num)) return;
       onExerciseAction({
         type: "CHANGE_SET_REPS",

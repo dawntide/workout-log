@@ -133,7 +133,7 @@ export function DesignSystemCatalog() {
       >
         <div>
           <p className="v2-eyebrow" style={{ marginBottom: "var(--v2-s-1)" }}>
-            IronGraph · V2 Quiet Premium
+            Workout Log · V2 Quiet Premium
           </p>
           <h1 className="v2-h1">Design System Catalog</h1>
           <p

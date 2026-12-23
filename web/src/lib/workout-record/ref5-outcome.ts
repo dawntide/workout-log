@@ -21,6 +21,8 @@ export function resolveWorkoutSetRepsEntry(
   exercise: WorkoutExerciseViewModel,
   setIndex: number,
   programInput = "",
+  // 프로그램 처방의 고정 목표 반복(입력 상태 plannedRepsPerSet). 없으면 set.repsPerSet.
+  programPlannedReps?: number,
 ) {
   const frozenPlannedReps = Number(exercise.plannedSetMeta?.repsPerSet[setIndex] ?? 0);
   const plannedReps = exercise.ref5
@@ -30,7 +32,7 @@ export function resolveWorkoutSetRepsEntry(
           0,
       )
     : exercise.source === "PROGRAM"
-      ? Number(exercise.set.repsPerSet[setIndex] ?? 0)
+      ? Number(programPlannedReps ?? exercise.set.repsPerSet[setIndex] ?? 0)
       : Number.isFinite(frozenPlannedReps) && frozenPlannedReps > 0
         ? frozenPlannedReps
         : 0;

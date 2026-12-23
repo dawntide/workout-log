@@ -73,7 +73,7 @@ export function MoreScreen() {
         <V2NavRow
           as="a"
           href="/settings/data-export"
-          icon="cloud_upload"
+          icon="download"
           label={locale === "ko" ? "데이터 내보내기" : "Export Data"}
           description={
             locale === "ko" ? "JSON · CSV 다운로드" : "JSON · CSV download"
@@ -119,7 +119,7 @@ export function MoreScreen() {
         <V2NavRow
           as="a"
           href="/settings/plate-inventory"
-          icon="fitness_center"
+          icon="weight"
           label={locale === "ko" ? "바·원판" : "Bar & Plates"}
           description={
             locale === "ko"

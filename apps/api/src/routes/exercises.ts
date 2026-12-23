@@ -29,6 +29,13 @@ import { apiError, resolveLocale } from "../lib/http";
  */
 const SEARCH_SCAN_LIMIT = 200;
 
+/**
+ * 한 번에 돌려주는 최대 개수. 종목 관리 화면이 전체 카탈로그(운영 761종)를 한 번에
+ * 받아 가상 스크롤로 그린다 — 200에서 자르면 목록이 중간에 끊기고 "전체 종목 200"으로
+ * 보였다(2026-12-23 검수). 응답 모양은 그대로다.
+ */
+const LIST_MAX = 1000;
+
 function normalizeEquipmentFilter(raw: string | undefined): ExerciseEquipment | null {
   const value = String(raw ?? "").trim().toLowerCase();
   if (!value) return null;
@@ -104,7 +111,7 @@ async function rejectUnlessCatalogAdmin(c: Context<AppEnv>, locale: "ko" | "en")
   );
 }
 
-// GET /api/exercises — search the dictionary (empty query = all, up to 200),
+// GET /api/exercises — search the dictionary (empty query = all, up to LIST_MAX),
 // each item with its aliases.
 exercisesRoutes.get("/", async (c) => {
   try {
@@ -112,7 +119,7 @@ exercisesRoutes.get("/", async (c) => {
     const query = (c.req.query("query") ?? "").trim();
     const limitRaw = Number(c.req.query("limit") ?? "20");
     const limit = Number.isFinite(limitRaw)
-      ? Math.min(Math.max(Math.floor(limitRaw), 1), 200)
+      ? Math.min(Math.max(Math.floor(limitRaw), 1), LIST_MAX)
       : 20;
     const categoryFilter = (c.req.query("category") ?? "").trim();
     const equipmentFilter = normalizeEquipmentFilter(c.req.query("equipment"));

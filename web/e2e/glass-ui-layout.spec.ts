@@ -534,7 +534,7 @@ test.describe("glass UI layout and touch targets", () => {
       await waitForFontsAndRender(page);
 
       // Stats1RMDetailed는 dynamic(ssr: false)라 마운트를 기다린다.
-      const btn7d = page.getByRole("button", { name: "7D", exact: true });
+      const btn7d = page.getByRole("button", { name: "7일", exact: true });
       await expect(btn7d).toBeVisible({ timeout: NAV_TIMEOUT });
 
       const selectors = page.locator(".stats-1rm-selectors");
@@ -669,7 +669,7 @@ test.describe("glass UI layout and touch targets", () => {
       }
 
       await page.setViewportSize({ width: 390, height: 844 });
-      for (const label of ["7D", "1M", "3M", "ALL"]) {
+      for (const label of ["7일", "1개월", "3개월", "1년"]) {
         await expectTapTarget44x44(
           page.getByRole("button", { name: label, exact: true }),
           `통계 ${label} (${colorScheme})`,
@@ -1280,7 +1280,7 @@ test.describe("glass UI layout and touch targets", () => {
       await expect(sheetPanel).toBeHidden({ timeout: NAV_TIMEOUT });
 
       // 기본 프리셋(1M) 복귀 확인
-      await page.getByRole("button", { name: "1M", exact: true }).click();
+      await page.getByRole("button", { name: "1개월", exact: true }).click();
       await expect
         .poll(async () => rangeBtn.evaluate((el) => window.getComputedStyle(el).boxShadow))
         .toBe("none");

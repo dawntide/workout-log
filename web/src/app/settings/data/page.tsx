@@ -191,15 +191,15 @@ export default function SettingsDataPage() {
           <V2NavRow
             as="div"
             label={locale === "ko" ? "서버 통계 캐시" : "Server Stats Cache"}
-            description={locale === "ko" ? "e1rm, 볼륨, PR 등 집계 결과물" : "Aggregated outputs such as e1RM, volume, and PR stats"}
-            value="Stats"
+            description={locale === "ko" ? "추정 1RM, 볼륨, PR 같은 집계 결과" : "Aggregated outputs such as e1RM, volume, and PR stats"}
+            value={locale === "ko" ? "통계" : "Stats"}
             trailing="none"
           />
           <V2NavRow
             as="div"
             label={locale === "ko" ? "브라우저 캐시" : "Browser Cache"}
-            description={locale === "ko" ? "Service Worker가 보관하는 오프라인용 리소스 캐시" : "Offline resource cache stored by the Service Worker"}
-            value="SW Cache"
+            description={locale === "ko" ? "오프라인에서도 앱이 열리도록 기기에 보관한 파일" : "Offline resource cache stored by the Service Worker"}
+            value={locale === "ko" ? "기기" : "SW Cache"}
             trailing="none"
           />
         </V2SettingsGroup>
@@ -269,7 +269,7 @@ export default function SettingsDataPage() {
           <V2NavRow
             as="a"
             href="/settings/data-export"
-            label={locale === "ko" ? "데이터 Export" : "Data Export"}
+            label={locale === "ko" ? "데이터 내보내기" : "Data Export"}
             description={mergeRowSubtitle(
               "Backup",
               locale === "ko" ? "초기화 전에 JSON / CSV 백업을 생성합니다." : "Create a JSON / CSV backup before resetting.",
@@ -286,7 +286,7 @@ export default function SettingsDataPage() {
           <V2NavRow
             as="div"
             label={locale === "ko" ? "삭제되는 데이터" : "Data Removed"}
-            description={locale === "ko" ? "운동기록, 세트, 생성 세션, 플랜, 커스텀 프로그램, 통계 캐시, 사용자 설정, UX 이벤트" : "Workout logs, sets, generated sessions, plans, custom programs, stats cache, user settings, and UX events"}
+            description={locale === "ko" ? "운동기록, 세트, 예정 세션, 플랜, 내가 만든 프로그램, 통계 캐시, 설정, 사용 기록" : "Workout logs, sets, generated sessions, plans, custom programs, stats cache, user settings, and UX events"}
             value={locale === "ko" ? "내 계정" : "This account"}
             trailing="none"
           />
@@ -294,14 +294,14 @@ export default function SettingsDataPage() {
             as="div"
             label={locale === "ko" ? "다시 세팅되는 데이터" : "Data Re-Seeded"}
             description={locale === "ko" ? "기본 프로그램 템플릿과 기본 운동종목 카탈로그" : "Base program templates and the default exercise catalog"}
-            value="Base Seed"
+            value={locale === "ko" ? "기본값" : "Base Seed"}
             trailing="none"
           />
           <V2NavRow
             as="div"
             label={locale === "ko" ? "생성되지 않는 데이터" : "Data Not Recreated"}
             description={locale === "ko" ? "예시 플랜이나 데모 기록은 다시 만들지 않습니다." : "Demo plans and sample history are not recreated."}
-            value={locale === "ko" ? "Demo 없음" : "No Demo"}
+            value={locale === "ko" ? "예시 없음" : "No Demo"}
             trailing="none"
           />
         </V2SettingsGroup>

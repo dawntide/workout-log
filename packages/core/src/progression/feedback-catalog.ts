@@ -189,7 +189,7 @@ const asymptoteCatalog: FamilyCatalog = {
     if (!match) return null;
     const kind = match[1]!;
     const reps = Number(match[2]);
-    const repsLabel = locale === "ko" ? `AMRAP ${reps}렙` : `AMRAP ${reps} reps`;
+    const repsLabel = locale === "ko" ? `AMRAP ${reps}회` : `AMRAP ${reps} reps`;
 
     if (kind === "hold") {
       return locale === "ko"
@@ -292,24 +292,24 @@ const greyskullCatalog: FamilyCatalog = {
     const double = /^increase:amrap-(\d+)reps:double:/.exec(reason);
     if (double) {
       return locale === "ko"
-        ? `${label} — AMRAP ${double[1]}렙(10+) → 2단계 증량${deltaSuffix(decision)} · 다음 노출 새 무게 적용`
+        ? `${label} — AMRAP ${double[1]}회(10+) → 2단계 증량${deltaSuffix(decision)} · 다음 노출 새 무게 적용`
         : `${label} — AMRAP ${double[1]} reps (10+) → double increase${deltaSuffix(decision)} · new weight applies next exposure`;
     }
     const single = /^increase:amrap-(\d+)reps:single:/.exec(reason);
     if (single) {
       return locale === "ko"
-        ? `${label} — AMRAP ${single[1]}렙(5–9) → 1단계 증량${deltaSuffix(decision)} · 다음 노출 새 무게 적용`
+        ? `${label} — AMRAP ${single[1]}회(5–9) → 1단계 증량${deltaSuffix(decision)} · 다음 노출 새 무게 적용`
         : `${label} — AMRAP ${single[1]} reps (5–9) → single increase${deltaSuffix(decision)} · new weight applies next exposure`;
     }
     if (reason === "hold:failure-streak") {
       const count = failureCountAfterDecision(decision, 2);
       return locale === "ko"
-        ? `${label} — AMRAP 5렙 미달 → 무게 유지 · 연속 미달 ${count}/2, 다음 노출 5렙 이상 목표`
+        ? `${label} — AMRAP 5회 미달 → 무게 유지 · 연속 미달 ${count}/2, 다음 노출 5회 이상 목표`
         : `${label} — AMRAP under 5 reps → weight held · miss ${count}/2, aim for 5+ next exposure`;
     }
     if (reason.startsWith("reset:")) {
       return locale === "ko"
-        ? `${label} — AMRAP 5렙 미달 2회 연속 → 무게 리셋${deltaSuffix(decision)} · 다음 노출 새 무게로 재시작`
+        ? `${label} — AMRAP 5회 미달 2회 연속 → 무게 리셋${deltaSuffix(decision)} · 다음 노출 새 무게로 재시작`
         : `${label} — two consecutive AMRAP misses under 5 → weight reset${deltaSuffix(decision)} · restart at the new weight`;
     }
     return null;
@@ -379,12 +379,12 @@ const gzclpCatalog: FamilyCatalog = {
     if (reason.startsWith("increase:amrap>=25:")) {
       const inc = parseIncrementFromReason(reason);
       return locale === "ko"
-        ? `${label} — AMRAP ≥25렙 달성 → 증량${inc ? ` (${inc})` : ""}`
+        ? `${label} — AMRAP ≥25회 달성 → 증량${inc ? ` (${inc})` : ""}`
         : `${label} — AMRAP hit ≥25 reps → increase${inc ? ` (${inc})` : ""}`;
     }
     if (reason === "hold:amrap<25") {
       return locale === "ko"
-        ? `${label} — AMRAP 25렙 미달 → 같은 무게 재도전`
+        ? `${label} — AMRAP 25회 미달 → 같은 무게 재도전`
         : `${label} — AMRAP under 25 reps → retry at the same weight`;
     }
     if (reason.startsWith("increase:stage-clear:")) {
@@ -396,7 +396,7 @@ const gzclpCatalog: FamilyCatalog = {
     const stageMatch = /^stage-down:(\d+)->(\d+)$/.exec(reason);
     if (stageMatch) {
       return locale === "ko"
-        ? `${label} — 실패 → 렙 스킴 강등(무게 유지, 단계 ${stageMatch[1]}→${stageMatch[2]})`
+        ? `${label} — 실패 → 반복 구간 강등(무게 유지, 단계 ${stageMatch[1]}→${stageMatch[2]})`
         : `${label} — failed → rep-scheme drop (weight held, stage ${stageMatch[1]}→${stageMatch[2]})`;
     }
     if (reason.startsWith("reset:stage-exhausted:")) {
@@ -477,7 +477,7 @@ export function buildEarlyDeloadBanner(
     title: locale === "ko" ? "⚠️ 조기 디로드 발동" : "⚠️ Early deload triggered",
     body:
       locale === "ko"
-        ? `메인 리프트 2개에서 렙 급감이 누적돼 회복 사이클로 점프했어요${abbrev ? ` (${abbrev})` : ""}. TM은 유지됩니다.`
+        ? `메인 리프트 2개에서 반복 수 급감이 누적돼 회복 사이클로 점프했어요${abbrev ? ` (${abbrev})` : ""}. TM은 유지됩니다.`
         : `Rep regression stacked up on two main lifts${abbrev ? ` (${abbrev})` : ""} — jumped to the recovery cycle. TM is unchanged.`,
   };
 }

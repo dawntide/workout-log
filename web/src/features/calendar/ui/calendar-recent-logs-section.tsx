@@ -5,7 +5,7 @@ import { V2Chip } from "@/components/v2/primitives";
 import {
   dateOnlyInTimezone,
   formatCalendarDay,
-  sessionKeyToWDLabel,
+  sessionKeyToReadableLabel,
 } from "@/features/calendar/lib/format";
 import type {
   CalendarRecentGeneratedSession,
@@ -51,8 +51,9 @@ export const CalendarRecentLogsSection = memo(function CalendarRecentLogsSection
             timezone,
           );
           const sessionLabel = log.generatedSessionId
-            ? (sessionKeyToWDLabel(
+            ? (sessionKeyToReadableLabel(
                 generatedById.get(log.generatedSessionId)?.sessionKey ?? "",
+                locale,
               ) ?? null)
             : null;
 

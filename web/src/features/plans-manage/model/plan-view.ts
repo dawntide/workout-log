@@ -209,14 +209,24 @@ export function normalizeSearchText(...values: Array<string | null | undefined>)
     .join(" ");
 }
 
-export function planTypeChipTone(type: Plan["type"]) {
+/**
+ * MANUAL 타입이어도 Greyskull·StrongLifts처럼 자동 증량이 켜진 플랜이 있다(params.autoProgression).
+ * 그런 플랜을 "수동"이라 부르면 실제 동작과 반대라 "자동 진행"으로 보인다(2026-12-23 검수).
+ */
+function isAutoProgressingManualPlan(type: Plan["type"], params: unknown) {
+  if (type !== "MANUAL" || !params || typeof params !== "object") return false;
+  return (params as { autoProgression?: unknown }).autoProgression === true;
+}
+
+export function planTypeChipTone(type: Plan["type"], params?: unknown) {
   if (type === "COMPOSITE") return "info" as const;
-  if (type === "MANUAL") return "neutral" as const;
+  if (type === "MANUAL" && !isAutoProgressingManualPlan(type, params)) return "neutral" as const;
   return "accent" as const;
 }
 
-export function planTypeLabel(type: Plan["type"], locale: "ko" | "en") {
+export function planTypeLabel(type: Plan["type"], locale: "ko" | "en", params?: unknown) {
   if (type === "COMPOSITE") return locale === "ko" ? "복합" : "Composite";
+  if (isAutoProgressingManualPlan(type, params)) return locale === "ko" ? "자동 진행" : "Auto";
   if (type === "MANUAL") return locale === "ko" ? "수동" : "Manual";
   return locale === "ko" ? "프로그램" : "Program";
 }

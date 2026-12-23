@@ -36,7 +36,9 @@ import type {
 export type ExerciseRowAction =
   | { type: "CHANGE_WEIGHT"; setIndex: number; value: number }
   | { type: "APPLY_TARGET_WEIGHTS" }
-  | { type: "CHANGE_SET_REPS"; setIndex: number; value: number }
+  // value가 null이면 반복 칸을 비운 것이다(미입력). 0은 "0회 수행"이라는 기록이라 다르다.
+  // restoreReps는 칸을 비울 때 세트 반복을 되돌릴 처방값(입력 상태의 plannedRepsPerSet).
+  | { type: "CHANGE_SET_REPS"; setIndex: number; value: number | null; restoreReps?: number }
   | { type: "CHANGE_SET_RPE"; setIndex: number; value: number }
   | { type: "CHANGE_SET_TYPE"; setIndex: number; value: WorkoutSetType | null }
   | { type: "CHANGE_REF5_TERMINATION_REASON"; value: Ref5TerminationReason }
@@ -167,18 +169,29 @@ export function buildExerciseActionUpdate(
     }
     case "CHANGE_SET_REPS": {
       const { setIndex, value } = action;
-      const repsPerSet = patchSetRepsAtIndex(exercise.set.repsPerSet, setIndex, value);
       if (exercise.source === "PROGRAM") {
+        // 프로그램 처방은 입력 칸(repsInputs)이 "수행했는가"를 정한다. 칸을 비우면(null)
+        // 미입력으로 되돌리고, 세트 반복도 처방값으로 되돌린다 — 0을 넣으면 "0회 수행"이
+        // 기록으로 남아 완료 취소가 되지 않던 문제(2026-12-23 검수).
         return {
-          draftUpdater: (prev) => patchSeedExercise(prev, exerciseId, { set: { repsPerSet } }),
           programEntryStateUpdater: (prev) => {
             const current = createFallbackProgramEntryState(exercise, prev[exerciseId]);
             const repsInputs = current.repsInputs.slice();
-            repsInputs[setIndex] = String(value);
+            repsInputs[setIndex] = value === null ? "" : String(value);
             return { ...prev, [exerciseId]: { ...current, repsInputs } };
+          },
+          draftUpdater: (prev) => {
+            const planned =
+              action.restoreReps ??
+              createFallbackProgramEntryState(exercise).plannedRepsPerSet[setIndex];
+            const nextReps =
+              value === null ? Math.max(0, Number(planned ?? 0) || 0) : value;
+            const repsPerSet = patchSetRepsAtIndex(exercise.set.repsPerSet, setIndex, nextReps);
+            return patchSeedExercise(prev, exerciseId, { set: { repsPerSet } });
           },
         };
       }
+      const repsPerSet = patchSetRepsAtIndex(exercise.set.repsPerSet, setIndex, value ?? 0);
       return {
         draftUpdater: (prev) => updateUserExercise(prev, exerciseId, { set: { repsPerSet } }),
       };

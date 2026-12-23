@@ -121,12 +121,20 @@ export const Stats1RMControls = memo(function Stats1RMControls({
       <div style={{ marginTop: "2px" }}>
         <div style={{ background: "var(--v2-glass-inset, var(--v2-paper-2))", borderRadius: "var(--v2-r-1)", padding: "var(--v2-s-1)" }}>
           <div style={{ display: "flex", gap: "2px" }}>
-            {[
-              { label: "7D", value: 7 },
-              { label: "1M", value: 30 },
-              { label: "3M", value: 90 },
-              { label: "ALL", value: 365 },
-            ].map((option) => {
+            {(locale === "ko"
+              ? [
+                  { label: "7일", value: 7 },
+                  { label: "1개월", value: 30 },
+                  { label: "3개월", value: 90 },
+                  { label: "1년", value: 365 },
+                ]
+              : [
+                  { label: "7D", value: 7 },
+                  { label: "1M", value: 30 },
+                  { label: "3M", value: 90 },
+                  { label: "1Y", value: 365 },
+                ]
+            ).map((option) => {
               const isActive = rangePreset === option.value;
               return (
                 <button

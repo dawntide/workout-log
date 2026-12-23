@@ -1288,7 +1288,7 @@ test("REF5 과거 로그 수정·삭제 후 정방향 재계산", async ({ page 
   });
   await expect(recentSection.getByRole("button")).toHaveCount(3);
   await recentSection.getByRole("button").last().click();
-  const editFirstLink = page.getByRole("link", { name: "기록수정" });
+  const editFirstLink = page.getByRole("link", { name: "기록 수정" });
   await expect(editFirstLink).toHaveAttribute("href", new RegExp(firstLogId));
   await editFirstLink.click();
   await expect(page.getByLabel("REF5 종료 사유").first()).toBeVisible({ timeout: 20_000 });
@@ -1311,7 +1311,7 @@ test("REF5 과거 로그 수정·삭제 후 정방향 재계산", async ({ page 
   });
   await expect(recentSection.getByRole("button")).toHaveCount(3);
   await recentSection.getByRole("button").first().click();
-  await expect(page.getByRole("link", { name: "기록수정" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "기록 수정" })).toHaveAttribute(
     "href",
     new RegExp(thirdLogId),
   );
@@ -1355,7 +1355,7 @@ test("REF5 과거 로그 수정·삭제 후 정방향 재계산", async ({ page 
   await moveConflictSheet.getByRole("button", { name: "확인", exact: true }).first().click();
   await expect(moveConflictSheet).toBeHidden();
   // 이동이 실제로 막혔는지 — 선택 날짜가 그대로여야 한다.
-  await expect(page.getByRole("link", { name: "기록수정" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "기록 수정" })).toHaveAttribute(
     "href",
     new RegExp(thirdLogId),
   );

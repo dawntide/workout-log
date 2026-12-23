@@ -111,8 +111,10 @@ function TodayDeck({
 
   const weekText =
     locale === "ko"
-      ? `이번 주 ${weekly.activeDays}일 운동했어요`
-      : `${weekly.activeDays} day${weekly.activeDays === 1 ? "" : "s"} trained this week`;
+      // 요일 줄은 달력 주가 아니라 오늘까지 최근 7일이다 — "이번 주"라 쓰면 지난주 기록이
+      // 이번 주로 세어져 보였다(2026-12-23 검수).
+      ? `최근 7일 중 ${weekly.activeDays}일 운동했어요`
+      : `${weekly.activeDays} day${weekly.activeDays === 1 ? "" : "s"} trained in the last 7 days`;
 
   const statusLine = !hasPlan
     ? locale === "ko"
@@ -262,7 +264,7 @@ function TodayDeck({
         </div>
       ) : null}
 
-      {/* 이번 주 — 요일별 운동 여부와 세션·세트 합계 */}
+      {/* 최근 7일 — 요일별 운동 여부와 세션·세트 합계 */}
       <div style={{ padding: "var(--v2-s-4) 0 0" }}>
         <V2Card radius="var(--v2-r-4)">
           <div
@@ -275,7 +277,7 @@ function TodayDeck({
             }}
           >
             <h2 className="v2-h3" style={{ margin: 0 }}>
-              {locale === "ko" ? "이번 주" : "This week"}
+              {locale === "ko" ? "최근 7일" : "Last 7 days"}
             </h2>
             <span className="v2-mono-label" style={{ color: "var(--v2-ink-3)" }}>
               {locale === "ko"
@@ -447,7 +449,7 @@ function TodayDeck({
                           marginTop: 2,
                         }}
                       >
-                        1RM {s.bestE1rm.toFixed(1)} kg
+                        {locale === "ko" ? "추정 1RM" : "e1RM"} {s.bestE1rm.toFixed(1)} kg
                         {s.improvement > 0
                           ? ` · +${s.improvement.toFixed(1)}`
                           : ""}

@@ -265,8 +265,11 @@
   flex-shrink: 0;
 }
 
+/* 투명 체크박스가 그림(트랙) 위에 있어야 탭이 체크박스에 닿는다. 트랙이 뒤 형제라
+   위에 그려지고 label 밖에서 쓰이면 탭이 트랙에서 끝나 토글되지 않았다(2026-12-23 검수). */
 .v2-switch > input[type="checkbox"] {
   position: absolute;
+  z-index: 1;
   opacity: 0;
   inset: 0;
   width: 100%;
@@ -281,6 +284,7 @@
 
 .v2-switch-track {
   position: relative;
+  pointer-events: none;
   display: inline-block;
   width: 50px;
   height: 30px;

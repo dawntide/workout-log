@@ -148,10 +148,14 @@ export function WeeklyVolumeSection({
           ? "danger"
           : "neutral";
 
+  // 전반 4주가 0이면 비율이 의미가 없다(0 대비 +100%로 보였다, 2026-12-23 검수).
+  const noPrior = priorTotal <= 0 && recentTotal > 0;
   const deltaText =
     deltaPct == null
       ? "—"
-      : `${deltaPct > 0 ? "+" : ""}${deltaPct.toFixed(1)}%`;
+      : noPrior
+        ? locale === "ko" ? "새로 시작" : "New"
+        : `${deltaPct > 0 ? "+" : ""}${deltaPct.toFixed(1)}%`;
 
   return (
     <section style={{ display: "grid", gap: "var(--v2-s-3)" }}>
@@ -212,9 +216,11 @@ export function WeeklyVolumeSection({
               {deltaText}
             </V2Chip>
             <span className="v2-small" style={{ color: "var(--v2-ink-3)" }}>
-              {locale === "ko"
-                ? `전반 4주 ${formatTonnage(priorTotal)} 대비`
-                : `vs. prior 4 weeks ${formatTonnage(priorTotal)}`}
+              {noPrior
+                ? locale === "ko" ? "전반 4주 기록 없음" : "No prior 4 weeks"
+                : locale === "ko"
+                  ? `전반 4주 ${formatTonnage(priorTotal)} 대비`
+                  : `vs. prior 4 weeks ${formatTonnage(priorTotal)}`}
             </span>
           </div>
         </div>
