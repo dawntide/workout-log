@@ -11,6 +11,7 @@ import {
   ref5StartConfigValidationMessage,
   requestOneRmStatsForProgramStart,
   requestRef5StartRecommendation,
+  firstLoadHint,
   resolveStartTmPercent,
   shouldLoadOneRmRecommendations,
   startLoadKg,
@@ -324,4 +325,14 @@ test("단순 LP는 1RM의 80%에서 시작하고, 다른 프로그램의 비율�
   assert.equal(percentFor("wendler-531", { tmPercent: 0.9 }), 0.9);
   assert.equal(startLoadKg(50, 0.8), 40);
   assert.equal(startLoadKg(103, 0.8), 82.5);
+});
+
+test("첫 처방 안내: 단순 LP는 한 무게, GZCLP는 단계별 무게, 1RM을 쓰지 않는 운동은 안내 없음", () => {
+  const linear = { key: "BENCH", label: "Bench", firstLoads: [{ tier: null, percent: 1 }] };
+  const tiered = { key: "BENCH", label: "Bench", firstLoads: [{ tier: "T1", percent: 0.75 }, { tier: "T2", percent: 0.55 }] };
+  assert.equal(firstLoadHint(linear, 100, 0.8, "ko"), "첫 처방 80kg · 1RM의 80%");
+  assert.equal(firstLoadHint(linear, 100, 0.8, "en"), "First session 80kg · 80% of 1RM");
+  assert.equal(firstLoadHint(tiered, 100, 1, "ko"), "첫 처방 T1 75kg(75%) · T2 55kg(55%)");
+  assert.equal(firstLoadHint({ key: "EX_POWER_CLEAN", label: "Power Clean" }, 50, 0.8, "ko"), null);
+  assert.equal(firstLoadHint(linear, 0, 0.8, "ko"), null);
 });

@@ -103,7 +103,8 @@ const PROGRAMS: readonly ProgramScenario[] = [
     slug: "gzclp",
     inventoryName: "GZCLP (Base T1/T2/T3)",
     search: "GZCLP",
-    expectedOneRmInputs: 6,
+    // T3(풀다운·로우·풀업·레그프레스)는 1RM을 쓰지 않으므로 묻지 않는다.
+    expectedOneRmInputs: 4,
     expectedExerciseCards: 3,
     expectedSetCount: 11,
     startMode: "ONE_RM",

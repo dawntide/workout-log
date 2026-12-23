@@ -1,5 +1,5 @@
 # 인계 문서 (덮어쓰기)
-- 갱신: 2026-12-23 KST / 브랜치: claude/lp-start-weight-17980020363175 / 기준: cba7470(#836) / 작성 도구: Claude Code
+- 갱신: 2026-12-23 KST / 브랜치: claude/gzclp-start-weight-1798002825 / 기준: 83f8733(#837) / 작성 도구: Claude Code
 
 작업을 마치거나 중단할 때 이 문서를 **덮어써서** 갱신한다. 이력은 `docs/decisions.md`와 git에 있다. "현재 상태"는 2026-12-15에 운영 DB(Dev 계정, 읽기 전용)로 다시 확인했다(마지막 세션 12/14, rev 69). "다음 할 일 / 열린 항목"은 2026-11-03 메모리 이전분이라 검증하지 않은 항목이 섞여 있다.
 
@@ -14,8 +14,11 @@
 
 ## 진행 중
 
-- **단순 LP 첫 처방이 시작 무게를 따르게(12/23, draft PR, 병합 승인 대기)**: Greyskull·Starting Strength·StrongLifts·PPL·PHUL은 첫 기록 전까지 시작 화면에서 넣은 값 대신 시드 예시 무게를 처방했고, 다음 세션부터는 넣은 1RM의 100%를 기준으로 증량했다(벤치 1RM 100이면 62.5 → 102.5). 이제 1RM의 80%를 시작 무게로 저장하고 첫 처방부터 그 무게를 쓴다. 시작 화면은 입력 칸 아래에 "첫 처방 80kg · 1RM의 80%"를 보인다. 진행 상태가 있는 플랜과 기록이 연결된 세션은 바뀌지 않는다. 결정·대안은 `decisions.md` 2026-12-23 "단순 LP 첫 처방". 바꾼 곳: `generateSession.ts`(`applyManualRuntimeWeightOverrides`), `program-registry.ts`(`LINEAR_START_PERCENT`), 시작 화면 컨트롤러·시트, `web/integration/reliability.test.ts`. [미확인] 시작 화면 실제 모습, 전체 E2E(야간), iOS 실기기.
-  - **발견(미수정)**: GZCLP도 같은 증상이다(로컬 계산으로 확인: 벤치 1RM 100 → 첫 처방 60, 다음 102.5). 슬롯 키만 읽는 `plannedExercisesFromSlottedLpManualSession`과 family 키로 폴백하는 reducer가 어긋난다. Texas Method도 같은 경로를 쓰지만 강도일 증상은 확인하지 않았다. 단계별 시작 비율(T1/T2/T3, 볼륨/강도)을 정해야 해서 이번 범위에 넣지 않았다.
+- **GZCLP 첫 처방이 입력한 1RM을 따르게(12/23, draft PR, 병합 승인 대기)**: 첫 처방이 시드 예시 무게였고 다음 처방은 넣은 1RM을 넘었다(벤치 1RM 100이면 T2 60 → 102.5, 랫풀다운 45 → 100). 이제 T1은 1RM의 75%, T2는 55%에서 시작하고 성공하면 한 단계씩 오른다. T3는 예시 무게에서 시작해 실제 든 무게로 이어지며, 시작 화면은 T3용 1RM을 묻지 않는다. 결정·근거·대안은 `decisions.md` 2026-12-23 "GZCLP 첫 처방". 바꾼 곳: `generateSession.ts`, `reducer.ts`(`deriveInitialState`), `program-registry.ts`(`GZCLP_START_PERCENT`), `model.ts`(`OneRmTarget.firstLoads`), 시작 화면 컨트롤러·시트, E2E 입력 칸 수. [미확인] 브라우저 화면, iOS 실기기.
+  - 같은 PR에서 #837의 틀린 안내를 고친다: 파워 클린과 PPL·PHUL 보조 운동은 예시 무게로 처방되는데 "첫 처방 …"이 떴다.
+  - **발견(미수정)**: ① Texas Method도 같은 증상이다(로컬 계산: 스쿼트 1RM 100 → 강도일 105, 다음 강도일 102.5×5, 볼륨 92.5×5×5). 볼륨·강도 시작 비율을 정해야 한다. ② 단순 LP 시작 화면은 처방에 쓰이지 않는 운동(파워 클린, PPL·PHUL 보조)의 1RM도 묻는다.
+- **단순 LP 첫 처방이 시작 무게를 따르게(12/23, #837 병합 `83f8733`, 사용자 승인, 운영 배포)**: Greyskull·Starting Strength·StrongLifts·PPL·PHUL은 첫 기록 전까지 시작 화면에서 넣은 값 대신 시드 예시 무게를 처방했고, 다음 세션부터는 넣은 1RM의 100%를 기준으로 증량했다(벤치 1RM 100이면 62.5 → 102.5). 이제 1RM의 80%를 시작 무게로 저장하고 첫 처방부터 그 무게를 쓴다. 시작 화면은 입력 칸 아래에 "첫 처방 80kg · 1RM의 80%"를 보인다. 진행 상태가 있는 플랜과 기록이 연결된 세션은 바뀌지 않는다. 결정·대안은 `decisions.md` 2026-12-23 "단순 LP 첫 처방". 바꾼 곳: `generateSession.ts`(`applyManualRuntimeWeightOverrides`), `program-registry.ts`(`LINEAR_START_PERCENT`), 시작 화면 컨트롤러·시트, `web/integration/reliability.test.ts`. 운영 시작 화면(Starting Strength, 500px 라이트)에서 메인 운동 안내를 확인했다. [미확인] 전체 E2E(야간), 플랜을 만들어 첫 처방 보기, iOS 실기기.
+  - GZCLP의 같은 증상은 위 항목에서 고친다.
 - **Greyskull 처방에 실제 무게 반영(12/23, #836 병합 `cba7470c`, 사용자 승인, 운영 배포)**: 사용자가 "실제 무게 반영"을 골랐다(범위는 Greyskull만). 처방보다 무겁게 들고 작업 세트를 전부 목표 횟수로 채우면 다음 처방이 가장 가벼운 작업 세트 무게에서 증량된다(처방 52.5, 62.5×5×3 → 65). 규칙·경계 사례·버린 대안은 `decisions.md` 2026-12-23 "Greyskull 처방에 실제 무게 반영". 바꾼 곳: `reducer.ts`(`collectGreyskullCompletedLoads`), `autoProgression.ts`(`loadBasis` 표식), `feedback-catalog.ts`(문구), `web/integration/reliability.test.ts`. [미확인] 운영 화면, 브라우저 E2E "Greyskull: AMRAP 7 …"(야간 실행), iOS 실기기.
   - 검수 때의 "62.5를 손으로 더 무겁게 넣었다"는 추정은 틀렸다. 앱이 첫 처방으로 62.5(시드 예시 무게)를 냈다. 위 "단순 LP 첫 처방" 항목에서 고친다. 운영 홈은 병합 뒤 정상으로 열리고 테스트 계정의 다음 처방(55·52.5·52.5)은 그대로다. 새 규칙이 적용된 기록 저장은 운영에서 해 보지 않았다.
 - **시트 안 타일 중립 회색(12/23, #834 병합 `f1113a6`, 사용자 승인, 운영 배포)**: 사용자가 "최근 디자인 방향과 안 맞으면 규칙도 개선"하자고 해서, 12/17 #821에서 남긴 "시트 안 타일 = paper-2"(Paper 테마 베이지)를 `--v2-glass-sheet-tile`(라이트 글자색 5%, 다크 paper-2 72%)로 바꿨다. `design-guide.md` 유리 절, `a11y-contrast-check.mjs` 시트 타일 검사 갱신. 결정·대안은 `decisions.md` 2026-12-23 "시트 안 타일". [미확인] 운영 화면, iOS 실기기.

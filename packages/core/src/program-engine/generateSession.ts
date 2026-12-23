@@ -30,6 +30,8 @@ import type { SnapshotV3, SnapshotBlock, LogicBlockSource } from "./snapshot";
 import { mapExerciseNameToTarget as inferTargetFromExerciseName } from "@workout/core/strength-engine/target-mapping";
 import { EXERCISE_NAMES } from "@workout/core/exercise/catalog";
 import {
+  GZCLP_START_PERCENT,
+  exerciseSlotKey,
   lookupProgramFamily,
   usesPercentDerivedSets,
   type ProgramFamilyEntry,
@@ -1252,13 +1254,26 @@ export function plannedExercisesFromSlottedLpManualSession(
         } satisfies PlannedExercise;
       }
 
-      // AUTO 슬롯 무게: reducer workKg → 슬롯 시작무게 → 저장 세트 무게 순으로 폴백.
+      // AUTO 슬롯 무게: reducer workKg → (gzclp T1/T2) 1RM×단계 비율 → 슬롯 시작무게 → 저장 세트 무게.
+      // params의 family 키(SQUAT/BENCH/…)는 1RM이라 슬롯 무게로 그대로 쓰면 안 되고 비율을 곱해야 한다.
+      // reducer는 gzclp에서 family 키를 읽지 않으므로(deriveInitialState) 첫 기록 뒤에도 끊기지 않는다.
       const slotWorkKg = pickTrainingMaxKgByKeys(effectiveParams, defaults, [slotKey]);
       const startWeightKg =
         typeof slot?.startWeightKg === "number" && slot.startWeightKg > 0
           ? slot.startWeightKg
           : null;
-      const effectiveKg = slotWorkKg !== null && slotWorkKg > 0 ? slotWorkKg : startWeightKg;
+      const gzclpStartPercent = family === "gzclp" ? GZCLP_START_PERCENT[slot?.tier ?? ""] : undefined;
+      const oneRmKg = gzclpStartPercent
+        ? pickTrainingMaxKgByKeys(effectiveParams, defaults, [progressionTarget ?? exerciseSlotKey(exerciseName)])
+        : null;
+      const percentStartKg =
+        gzclpStartPercent && oneRmKg !== null ? roundToNearest2p5(oneRmKg * gzclpStartPercent) : 0;
+      const effectiveKg =
+        slotWorkKg !== null && slotWorkKg > 0
+          ? slotWorkKg
+          : percentStartKg > 0
+            ? percentStartKg
+            : startWeightKg;
 
       // madcow/nsuns: 세트 무게를 슬롯 workKg(주간 탑세트 / TM)의 퍼센트로 파생한다.
       // 한 운동의 workKg를 여러 요일이 공유하므로, 진행 판정은 slot.driver 슬롯 하나만 맡고

@@ -188,6 +188,13 @@ export function usesLinearStartWeight(family: string | null | undefined): boolea
   return lookupProgramFamily({ family })?.weightOverrideMode === "family-target";
 }
 
+/**
+ * GZCLP 첫 처방 = 시작 화면에서 넣은 1RM × 이 값(단계별). r/gzcl 위키는 T1을 5RM의 85%, T2를 5RM의
+ * 60~70%에서 시작하라고 한다. 5RM ≈ 1RM×0.87로 환산해 T1 0.75, T2 0.55. T3는 원전에 기준이 없고
+ * 풀다운·로우·풀업이 한 PULL 1RM을 나눠 쓰게 되므로 여기 넣지 않는다(시드 예시 무게에서 시작).
+ */
+export const GZCLP_START_PERCENT: Partial<Record<string, number>> = { T1: 0.75, T2: 0.55 };
+
 // slug / kind / family 중 하나로 레지스트리 엔트리를 찾는다. fork는 family로, 원본은 slug/kind로 매칭된다.
 // 우선순위: family > slug > kind (fork의 family가 가장 신뢰도 높은 식별자).
 export function lookupProgramFamily(opts: {
