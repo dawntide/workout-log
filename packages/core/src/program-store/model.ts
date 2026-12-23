@@ -9,8 +9,9 @@ import {
 
 export { ASYMPTOTE_HYBRID_TM_PERCENT };
 import {
-  GZCLP_START_PERCENT,
+  SLOT_START_PERCENT,
   lookupProgramFamily,
+  slotStartPercent,
   usesLinearStartWeight,
   usesPercentDerivedSets,
 } from "./program-registry";
@@ -62,7 +63,7 @@ export type OneRmTarget = {
   key: string;
   label: string;
   fallbackKey?: string | null;
-  /** 이 1RM에서 첫 처방 무게가 나오는 자리(tier는 gzclp만). 저장되는 기준 무게(1RM×tmPercent)에
+  /** 이 1RM에서 첫 처방 무게가 나오는 자리(tier는 gzclp 계층·texas 요일). 저장되는 기준 무게(1RM×tmPercent)에
    *  percent를 곱한 값이 첫 처방이다. 없으면 이 1RM이 첫 처방을 직접 정하지 않는다. */
   firstLoads?: Array<{ tier: string | null; percent: number }>;
 };
@@ -970,19 +971,18 @@ function oneRmTargetsFromManualDefinition(rawDefinition: unknown, family: string
       }
       let inferred = inferProgressionTargetFromExerciseName(exerciseName);
       let firstLoad: { tier: string | null; percent: number } | null = null;
-      if (family === "gzclp") {
-        // 1RM은 T1/T2 첫 처방에만 쓰인다. T3·CUSTOM 행은 물어봐도 쓰이지 않으므로 묻지 않는다.
+      const slotRoles = family ? SLOT_START_PERCENT[family] : undefined;
+      if (family && slotRoles) {
+        // 첫 처방에 쓰이지 않는 행(gzclp T3, texas 풀업, CUSTOM)의 1RM은 물어봐도 쓰이지 않으므로 묻지 않는다.
         const note = String(item?.sets?.[0]?.note ?? "");
         const savedSlot = item?.slot as ProgramSlotMeta | null | undefined;
-        const tier =
-          (savedSlot?.progressionKey
-            ? savedSlot
-            : buildSlottedLpSlot(note, family, String(session?.key ?? ""), index, 0)
-          ).tier ?? null;
-        const percent = GZCLP_START_PERCENT[tier ?? ""];
+        const slot = savedSlot?.progressionKey
+          ? savedSlot
+          : buildSlottedLpSlot(note, family, String(session?.key ?? ""), index, 0);
+        const percent = slotStartPercent(family, slot, exerciseName);
         if (rowType === "CUSTOM" || !percent) continue;
         inferred = normalizeProgressionTarget(item?.progressionTarget) ?? inferred;
-        firstLoad = { tier, percent };
+        firstLoad = { tier: slot.tier ?? slot.texasRole ?? null, percent };
       } else if (usesLinearStartWeight(family) && inferred && item?.role !== "ASSIST") {
         // 보조 운동과 진행 대상이 아닌 운동(파워 클린 등)은 시드 예시 무게로 처방된다.
         firstLoad = { tier: null, percent: 1 };
@@ -994,8 +994,9 @@ function oneRmTargetsFromManualDefinition(rawDefinition: unknown, family: string
         out.push(entry);
       }
       if (firstLoad && !entry.firstLoads?.some((load) => load.tier === firstLoad.tier)) {
-        entry.firstLoads = [...(entry.firstLoads ?? []), firstLoad].sort((a, b) =>
-          String(a.tier).localeCompare(String(b.tier)),
+        const order = Object.keys(slotRoles ?? {});
+        entry.firstLoads = [...(entry.firstLoads ?? []), firstLoad].sort(
+          (a, b) => order.indexOf(String(a.tier)) - order.indexOf(String(b.tier)),
         );
       }
     }

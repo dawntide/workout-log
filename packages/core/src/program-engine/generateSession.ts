@@ -30,9 +30,9 @@ import type { SnapshotV3, SnapshotBlock, LogicBlockSource } from "./snapshot";
 import { mapExerciseNameToTarget as inferTargetFromExerciseName } from "@workout/core/strength-engine/target-mapping";
 import { EXERCISE_NAMES } from "@workout/core/exercise/catalog";
 import {
-  GZCLP_START_PERCENT,
   exerciseSlotKey,
   lookupProgramFamily,
+  slotStartPercent,
   usesPercentDerivedSets,
   type ProgramFamilyEntry,
 } from "@workout/core/program-store/program-registry";
@@ -1254,20 +1254,19 @@ export function plannedExercisesFromSlottedLpManualSession(
         } satisfies PlannedExercise;
       }
 
-      // AUTO 슬롯 무게: reducer workKg → (gzclp T1/T2) 1RM×단계 비율 → 슬롯 시작무게 → 저장 세트 무게.
+      // AUTO 슬롯 무게: reducer workKg → 1RM×슬롯 시작 비율(gzclp/texas) → 슬롯 시작무게 → 저장 세트 무게.
       // params의 family 키(SQUAT/BENCH/…)는 1RM이라 슬롯 무게로 그대로 쓰면 안 되고 비율을 곱해야 한다.
-      // reducer는 gzclp에서 family 키를 읽지 않으므로(deriveInitialState) 첫 기록 뒤에도 끊기지 않는다.
+      // reducer도 이 프로그램들에선 family 키를 읽지 않으므로(deriveInitialState) 첫 기록 뒤에도 끊기지 않는다.
       const slotWorkKg = pickTrainingMaxKgByKeys(effectiveParams, defaults, [slotKey]);
       const startWeightKg =
         typeof slot?.startWeightKg === "number" && slot.startWeightKg > 0
           ? slot.startWeightKg
           : null;
-      const gzclpStartPercent = family === "gzclp" ? GZCLP_START_PERCENT[slot?.tier ?? ""] : undefined;
-      const oneRmKg = gzclpStartPercent
+      const startPercent = slotStartPercent(family, slot, exerciseName);
+      const oneRmKg = startPercent
         ? pickTrainingMaxKgByKeys(effectiveParams, defaults, [progressionTarget ?? exerciseSlotKey(exerciseName)])
         : null;
-      const percentStartKg =
-        gzclpStartPercent && oneRmKg !== null ? roundToNearest2p5(oneRmKg * gzclpStartPercent) : 0;
+      const percentStartKg = startPercent && oneRmKg !== null ? roundToNearest2p5(oneRmKg * startPercent) : 0;
       const effectiveKg =
         slotWorkKg !== null && slotWorkKg > 0
           ? slotWorkKg
@@ -1328,7 +1327,8 @@ export function plannedExercisesFromSlottedLpManualSession(
           : null;
       // texas 주간(v2) V/R: 같은 target의 I workKg × 계수(볼륨 0.9 / 회복 0.8)로 무게를 파생한다.
       // progressionKey를 흘리지 않고 skipProgression으로 reducer 판정에서도 명시 제외한다.
-      // I 무게가 오르면 다음 주 V/R도 자동으로 따라 오른다. I workKg가 아직 없으면 seed 무게 폴백.
+      // I 무게가 오르면 다음 주 V/R도 자동으로 따라 오른다. I workKg가 아직 없으면(첫 강도일 전,
+      // 강도일에 없는 로우·OHP) 위의 1RM×시작 비율 → seed 무게 순으로 폴백.
       if (txRole === "volume" || txRole === "recovery") {
         const iKg = Number(effectiveParams?.texasIntensityByTarget?.[progressionTarget ?? ""]) || 0;
         const factor = txRole === "volume" ? 0.9 : 0.8;

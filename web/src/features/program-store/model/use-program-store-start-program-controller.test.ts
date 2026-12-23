@@ -333,6 +333,10 @@ test("첫 처방 안내: 단순 LP는 한 무게, GZCLP는 단계별 무게, 1RM
   assert.equal(firstLoadHint(linear, 100, 0.8, "ko"), "첫 처방 80kg · 1RM의 80%");
   assert.equal(firstLoadHint(linear, 100, 0.8, "en"), "First session 80kg · 80% of 1RM");
   assert.equal(firstLoadHint(tiered, 100, 1, "ko"), "첫 처방 T1 75kg(75%) · T2 55kg(55%)");
+  const weekly = { key: "SQUAT", label: "Squat", firstLoads: [
+    { tier: "volume", percent: 0.765 }, { tier: "recovery", percent: 0.68 }, { tier: "intensity", percent: 0.85 },
+  ] };
+  assert.equal(firstLoadHint(weekly, 100, 1, "ko"), "첫 처방 볼륨 77.5kg(77%) · 회복 67.5kg(68%) · 강도 85kg(85%)");
   assert.equal(firstLoadHint({ key: "EX_POWER_CLEAN", label: "Power Clean" }, 50, 0.8, "ko"), null);
   assert.equal(firstLoadHint(linear, 0, 0.8, "ko"), null);
 });

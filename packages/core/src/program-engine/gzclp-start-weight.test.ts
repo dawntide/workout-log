@@ -109,10 +109,6 @@ test("gzclp: 진행 상태와 1RM 없는 플랜의 처방은 그대로다", () =
   assert.deepEqual(weights(plan(1, perform(plan(1, null, noOneRm), {}, undefined, noOneRm), noOneRm)), [105, 62.5, 45]);
 });
 
-test("texas-method는 이 비율을 쓰지 않는다", () => {
-  assert.deepEqual(weights(plan(1, null, startParams, "texas-method")), [100, 60, 45]);
-});
-
 const templateOf = (slug: string, definition: unknown) =>
   ({ id: slug, slug, name: slug, type: "MANUAL", visibility: "PUBLIC", description: null, tags: [],
     latestVersion: { id: `${slug}-v1`, version: 1, definition, defaults: {} } }) as unknown as ProgramTemplate;

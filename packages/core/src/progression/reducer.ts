@@ -427,10 +427,10 @@ function deriveInitialState(input: {
       input.outcomes.get(key)?.progressionTarget ??
       parseProgressionTarget(key) ??
       "SQUAT";
-    // gzclp: params의 family 키는 1RM이다. 슬롯 출발점으로 쓰면 첫 기록 다음 처방이 1RM으로 튄다.
-    // 첫 처방은 플래너가 1RM×단계 비율로 냈으니, 슬롯은 그날 실제로 든 무게에서 출발한다.
+    // gzclp·texas: params의 family 키는 1RM이다. 슬롯 출발점으로 쓰면 첫 기록 다음 처방이 1RM으로 튄다.
+    // 첫 처방은 플래너가 1RM×슬롯 비율로 냈으니, 슬롯은 그날 실제로 든 무게에서 출발한다.
     const fromPlan =
-      input.program === "gzclp"
+      input.program === "gzclp" || input.program === "texas-method"
         ? (toFiniteNumber((input.planParams as { trainingMaxKg?: Record<string, unknown> } | null)?.trainingMaxKg?.[key]) ?? 0)
         : readTrainingMaxForKey(input.planParams, key, progressionTarget);
     const fromOutcome = input.outcomes.get(key)?.averageWeightKg ?? 0;

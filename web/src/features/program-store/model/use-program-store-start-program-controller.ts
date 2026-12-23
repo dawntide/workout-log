@@ -608,6 +608,12 @@ export function startLoadKg(oneRmKg: number, tmPercent: number) {
   return roundToNearest2p5(oneRmKg * tmPercent);
 }
 
+const FIRST_LOAD_ROLE_LABEL: Record<string, { ko: string; en: string }> = {
+  volume: { ko: "볼륨", en: "Volume" },
+  recovery: { ko: "회복", en: "Recovery" },
+  intensity: { ko: "강도", en: "Intensity" },
+};
+
 /** 입력 칸 아래 "첫 처방" 안내. 처방 엔진이 이 1RM을 실제로 쓰는 자리만 나온다. */
 export function firstLoadHint(
   target: OneRmTarget,
@@ -628,7 +634,9 @@ export function firstLoadHint(
       ? `첫 처방 ${first!.kg}kg · 1RM의 ${first!.ofOneRm}%`
       : `First session ${first!.kg}kg · ${first!.ofOneRm}% of 1RM`;
   }
-  const byTier = loads.map(({ tier, kg, ofOneRm }) => `${tier} ${kg}kg(${ofOneRm}%)`).join(" · ");
+  const byTier = loads
+    .map(({ tier, kg, ofOneRm }) => `${FIRST_LOAD_ROLE_LABEL[tier ?? ""]?.[locale] ?? tier} ${kg}kg(${ofOneRm}%)`)
+    .join(" · ");
   return ko ? `첫 처방 ${byTier}` : `First session ${byTier}`;
 }
 

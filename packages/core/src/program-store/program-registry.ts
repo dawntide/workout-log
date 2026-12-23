@@ -9,6 +9,8 @@
 //
 // lib에 두어 model(lib)·generateSession(server)·reducer(server)가 모두 import한다(server→lib 정상).
 
+import { isBodyweightExerciseName } from "../bodyweight-load";
+
 export type ProgramFlowStyle = "uniform" | "slotted";
 
 // fork 후 처방에 쓸 플래너.
@@ -189,11 +191,29 @@ export function usesLinearStartWeight(family: string | null | undefined): boolea
 }
 
 /**
- * GZCLP 첫 처방 = 시작 화면에서 넣은 1RM × 이 값(단계별). r/gzcl 위키는 T1을 5RM의 85%, T2를 5RM의
- * 60~70%에서 시작하라고 한다. 5RM ≈ 1RM×0.87로 환산해 T1 0.75, T2 0.55. T3는 원전에 기준이 없고
- * 풀다운·로우·풀업이 한 PULL 1RM을 나눠 쓰게 되므로 여기 넣지 않는다(시드 예시 무게에서 시작).
+ * 슬롯별로 독립 진행하는 프로그램(gzclp/texas)의 첫 처방 = 시작 화면에서 넣은 1RM × 이 값.
+ * 5RM ≈ 1RM×0.87로 환산했다. 순서는 시작 화면 안내의 표시 순서다.
+ *  - gzclp: r/gzcl 위키의 T1 = 5RM의 85%, T2 = 5RM의 60~70%. T3는 원전에 기준이 없고 풀다운·로우·풀업이
+ *    한 PULL 1RM을 나눠 쓰게 되므로 넣지 않는다(시드 예시 무게에서 시작).
+ *  - texas: 강도일은 지금의 5RM에서 시작한다. 볼륨·회복일은 처방이 강도일에서 파생하는 계수(0.9/0.8)를
+ *    곱한 값이라, 첫 강도일 뒤 파생으로 바뀌어도 끊기지 않는다.
  */
-export const GZCLP_START_PERCENT: Partial<Record<string, number>> = { T1: 0.75, T2: 0.55 };
+export const SLOT_START_PERCENT: Partial<Record<string, Partial<Record<string, number>>>> = {
+  gzclp: { T1: 0.75, T2: 0.55 },
+  "texas-method": { volume: 0.85 * 0.9, recovery: 0.85 * 0.8, intensity: 0.85 },
+};
+
+/** 슬롯 역할(gzclp tier / texas 요일)의 시작 비율. 1RM으로 첫 처방을 정하지 않는 슬롯은 null. */
+export function slotStartPercent(
+  family: string | null | undefined,
+  slot: { tier?: string | null; texasRole?: string | null } | null | undefined,
+  exerciseName: string,
+): number | null {
+  // texas의 풀업은 맨몸 3×8이다. PULL 1RM(총중량)의 비율을 쓰면 체중보다 가벼운 처방이 나온다.
+  if (family === "texas-method" && isBodyweightExerciseName(exerciseName)) return null;
+  const role = slot?.tier ?? slot?.texasRole;
+  return (role && SLOT_START_PERCENT[family ?? ""]?.[role]) || null;
+}
 
 // slug / kind / family 중 하나로 레지스트리 엔트리를 찾는다. fork는 family로, 원본은 slug/kind로 매칭된다.
 // 우선순위: family > slug > kind (fork의 family가 가장 신뢰도 높은 식별자).
