@@ -590,3 +590,20 @@ test("templateHasAutoProgression: Greyskull(MANUAL+레지스트리)은 자동, M
   assert.equal(gs.subtitle, "시중 프로그램");
   assert.equal(ms.subtitle, "앱 자체 프로그램");
 });
+
+test("주기가 여러 주인 세션 고정 프로그램은 세션 수 대신 주당 횟수와 주기를 보여 준다", () => {
+  const sessions = ["V", "R", "I", "V2", "R2", "I2"].map((key) => ({ key, items: [] }));
+  const template: ProgramTemplate = {
+    ...ref5Template,
+    slug: "texas-method",
+    type: "MANUAL",
+    latestVersion: { id: "v2", version: 2, definition: { kind: "manual", schedule: { sessionsPerWeek: 3 }, sessions }, defaults: null },
+  };
+  assert.equal(getProgramScheduleLabel(template, "ko"), "주 3회 · 2주 사이클");
+  const info = getProgramDetailInfo(template, "ko");
+  assert.equal(info.scheduleLabel, "주 3회 · 2주 사이클");
+  assert.equal(info.stats.find((stat) => stat.key === "frequency")?.value, "주 3회");
+  assert.equal(info.stats.find((stat) => stat.key === "cycle")?.value, "2주");
+  assert.equal(info.stats.find((stat) => stat.key === "split"), undefined);
+  assert.equal(info.sessions?.length, 6);
+});

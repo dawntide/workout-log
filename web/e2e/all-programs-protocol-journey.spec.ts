@@ -643,7 +643,7 @@ test("Greyskull: AMRAP 7 단일·10 더블·실패 1/2·2/2 리셋 선택", asyn
   expect(browserFailures).toEqual([]);
 });
 
-test("Texas Method: V/R/I 역할 → 강도일 실패 1/3·2/3·3/3 동적 슬롯 리셋", async ({ page }, testInfo) => {
+test("Texas Method: V/R/I 역할·벤치/프레스 격주 → 강도일 실패 1/3·2/3·3/3 동적 슬롯 리셋", async ({ page }, testInfo) => {
   const browserFailures = observeBrowser(page);
   await signup(page, "texas");
   const { planId, startDate } = await activateProgram(page, PROGRAM.texas);
@@ -678,6 +678,13 @@ test("Texas Method: V/R/I 역할 → 강도일 실패 1/3·2/3·3/3 동적 슬�
           }
         : undefined,
     });
+
+    // 홀수 주는 벤치가 볼륨·강도일, 짝수 주는 프레스가 볼륨·강도일이다. 회복일에는 다른 쪽이 온다.
+    const oddWeek = Math.floor(session / 3) % 2 === 0;
+    const benchDay = oddWeek !== (session % 3 === 1);
+    const lifts = result.snapshot.map(({ exerciseName }) => exerciseName);
+    expect(lifts.some((name) => /Bench Press/.test(name))).toBe(benchDay);
+    expect(lifts.some((name) => /Overhead Press/.test(name))).toBe(!benchDay);
 
     if (isIntensity) {
       const squat = targetsFor(result.progression, "SQUAT").find(([key]) => key.startsWith("I_"));

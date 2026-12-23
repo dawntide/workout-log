@@ -11,7 +11,11 @@ import {
   programVersion,
   workoutLog,
 } from "@workout/core/db/schema";
-import { extractTrainingMaxOverridesFromState, extractStageOverridesFromState } from "../progression/reducer";
+import {
+  extractTrainingMaxOverridesFromState,
+  extractStageOverridesFromState,
+  isTexasIntensityKey,
+} from "../progression/reducer";
 import {
   ASYMPTOTE_CYCLE_COEF,
   ASYMPTOTE_LIGHT_CYCLE_COEF,
@@ -25,6 +29,7 @@ import {
 } from "./asymptote";
 import { isBodyweightExerciseName } from "../bodyweight-load";
 import { roundToNearest2p5 } from "./round";
+import { scheduleKeyFor, scheduleSessionsPerWeek } from "./session-schedule";
 import type { ManualSet, ManualItem, ManualSession, ManualDefinition, OperatorDefinition, AsymptoteDefinition, Wendler531Definition } from "../program-dsl/schema";
 import type { PlanParams, ProgramDefaults } from "../program-dsl/plan-params";
 import type { SnapshotV3, SnapshotBlock, LogicBlockSource } from "./snapshot";
@@ -273,8 +278,7 @@ function deriveSessionContext(input: {
     }
     if (startDate && !hasExplicitWeek && !hasExplicitDay) {
       const deltaDays = Math.floor((dateOnlyToUtcMs(dateFromInput) - dateOnlyToUtcMs(startDate)) / 86_400_000);
-      const schedule = Array.isArray(params?.schedule) ? params.schedule : [];
-      const sessionsPerWeek = schedule.length > 0 ? schedule.length : clampPositiveInt(params?.sessionsPerWeek, 7);
+      const sessionsPerWeek = scheduleSessionsPerWeek(params) ?? clampPositiveInt(params?.sessionsPerWeek, 7);
       const normalizedDelta = Math.max(0, deltaDays);
       week = Math.floor(normalizedDelta / sessionsPerWeek) + 1;
       day = (normalizedDelta % sessionsPerWeek) + 1;
@@ -1586,8 +1590,9 @@ function collectTexasIntensityTargets(programSessions: unknown): Set<string> | n
   if (!Array.isArray(programSessions)) return null;
   const out = new Set<string>();
   for (const session of programSessions as ManualSession[]) {
-    if (session?.key !== "I" || !Array.isArray(session.items)) continue;
-    for (const item of session.items as ManualItem[]) {
+    if (!Array.isArray(session?.items)) continue;
+    for (const [index, item] of (session.items as ManualItem[]).entries()) {
+      if (!isTexasIntensityKey(item?.slot?.progressionKey || `${session.key}_s${index}`)) continue;
       const rowType = normalizeManualRowType(
         item?.rowType ?? item?.slotRole ?? item?.meta?.rowType ?? item?.meta?.slotRole,
       );
@@ -1602,7 +1607,7 @@ function collectTexasIntensityTargets(programSessions: unknown): Set<string> | n
 }
 
 // texas 주간 모델(v2): I(강도일) 슬롯 workKg를 progressionTarget별로 모은다. I 슬롯키는 `I_s{n}`
-// 규약(sessionKey "I"). 처방이 같은 target의 V/R 슬롯을 이 값×계수(0.9/0.8)로 파생하는 데 쓴다.
+// 규약(격주 구성의 짝수 주는 `I2_s{n}`). 처방이 같은 target의 V/R 슬롯을 이 값×계수(0.9/0.8)로 파생하는 데 쓴다.
 function extractTexasIntensityByTarget(runtimeState: unknown): Record<string, number> {
   const out: Record<string, number> = {};
   const targets =
@@ -1611,7 +1616,7 @@ function extractTexasIntensityByTarget(runtimeState: unknown): Record<string, nu
       : null;
   if (!targets || typeof targets !== "object") return out;
   for (const [key, value] of Object.entries(targets as Record<string, unknown>)) {
-    if (!/^I_s\d+$/.test(key)) continue;
+    if (!isTexasIntensityKey(key)) continue;
     const tgt = (value as { progressionTarget?: unknown })?.progressionTarget;
     const wk = Number((value as { workKg?: unknown })?.workKg);
     if (typeof tgt === "string" && tgt && Number.isFinite(wk) && wk > 0) out[tgt] = wk;
@@ -1922,10 +1927,7 @@ async function buildSession(
     const { version, template } = row;
 
     if (p.type === "MANUAL") {
-      const schedule = Array.isArray(effectivePlanParams.schedule)
-        ? effectivePlanParams.schedule
-        : [];
-      const chosenKey = schedule[sessionCtx.day - 1] ?? schedule[(sessionCtx.day - 1) % schedule.length];
+      const chosenKey = scheduleKeyFor(effectivePlanParams, sessionCtx.week, sessionCtx.day) as string | null | undefined;
       if (!chosenKey) {
         snapshot.manualSession = null;
         snapshot.manualError = "No schedule entry for this day. Provide plan.params.schedule.";
@@ -2132,15 +2134,7 @@ export function previewSessionExercises(
   if (!input.rootVersion) return [];
 
   if (input.planType === "MANUAL") {
-    const schedule = Array.isArray(
-      (effectivePlanParams as Record<string, unknown> | null)?.schedule,
-    )
-      ? ((effectivePlanParams as Record<string, unknown>).schedule as unknown[])
-      : [];
-    if (schedule.length === 0) return [];
-    const chosenKey =
-      schedule[input.day - 1] ??
-      schedule[(input.day - 1) % schedule.length];
+    const chosenKey = scheduleKeyFor(effectivePlanParams, input.week, input.day);
     if (typeof chosenKey !== "string" || !chosenKey) return [];
 
     const manualSession = pickManualSession(

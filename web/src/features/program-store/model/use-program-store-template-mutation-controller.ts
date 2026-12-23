@@ -12,6 +12,7 @@ import {
   isRef5Template,
   makeForkSlug,
   resolveProgramFamily,
+  templateSessionsPerWeek,
   toManualDefinition,
   type ProgramListItem,
   type ProgramSessionDraft,
@@ -250,6 +251,7 @@ export function useProgramStoreTemplateMutationController({
         const definition = toManualDefinition(draft.sessions, {
           operatorStyle: isOperatorTemplate(draft.baseTemplate),
           programFamily: resolveProgramFamily(draft.baseTemplate),
+          sessionsPerWeek: templateSessionsPerWeek(draft.baseTemplate),
         });
         await putProgramVersionDefinition(fork.version.id, definition);
 

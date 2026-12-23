@@ -203,7 +203,7 @@ test("texas-method: 강도일 성공과 실패 누적을 주간 파생 무게까
       { progressionTarget: "SQUAT", eventType: "INCREASE", reason: "increase:weekly:+2.5kg", before: { workKg: 90 }, after: { workKg: 92.5 } },
       "ko",
     ),
-    "스쿼트 — 강도일 처방 완료 → 주간 기준 증량 90 → 92.5 (+2.5) · 다음 주 볼륨·회복 무게도 연동",
+    "스쿼트 — 강도일 처방 완료 → 주간 기준 증량 90 → 92.5 (+2.5) · 다음 볼륨·회복일 무게도 연동",
   );
   assert.equal(
     buildCatalogRow(

@@ -5,6 +5,7 @@ import {
   ASYMPTOTE_AMRAP_TARGETS_BY_SESSION,
   deriveAsymptoteAuxTms,
 } from "../program-engine/asymptote";
+import { scheduleSessionsPerWeek } from "../program-engine/session-schedule";
 import {
   MADCOW_FAIL_RESET_THRESHOLD,
   MADCOW_RESET_FACTOR,
@@ -355,6 +356,11 @@ function initTargetState(progressionTarget: ProgressionTarget, initialWorkKg: nu
     successStreak: 0,
     failureStreak: 0,
   };
+}
+
+/** texas 강도일 슬롯 키. 격주 구성의 짝수 주 강도일은 세션 키가 `I2`다. */
+export function isTexasIntensityKey(key: string): boolean {
+  return /^I2?_s\d+$/.test(key);
 }
 
 // 정석 stage/주간 모델(v2) 옵트인 플래그. 기존 플랜은 부재로 기존 LP 유지(forward-only) →
@@ -851,7 +857,7 @@ export function reduceProgressionState(input: {
         progressionTarget,
         readIncrementOverride(input.planParams, key, progressionTarget),
       );
-      const isIntensitySlot = /^I_s\d+$/.test(key);
+      const isIntensitySlot = isTexasIntensityKey(key);
       const failReason = isIntensitySlot ? "intensity-fail" : "slot-fail";
       if (success) {
         next.workKg = toPositiveRounded2p5(next.workKg + txRule.increaseKg);
@@ -1067,17 +1073,20 @@ export function reduceProgressionState(input: {
     input.program === "stronglifts-5x5" ||
     input.program === "greyskull-lp"
       ? 2
-      : input.program === "texas-method" || input.program === "madcow-5x5"
-        ? 3
-        : input.program === "gzclp"
-          ? 4
-          : input.program === "nsuns-lp"
-            ? 5
-            : input.program === "reddit-ppl"
-              ? 6
-              : input.program === "phul"
-                ? 4
-                : null;
+      : input.program === "texas-method"
+        ? // 격주 구성은 6세션 일정을 주 3회로 돈다. 일정이 없는 플랜은 V/R/I 3세션이다.
+          (scheduleSessionsPerWeek(input.planParams as Record<string, unknown> | null) ?? 3)
+        : input.program === "madcow-5x5"
+          ? 3
+          : input.program === "gzclp"
+            ? 4
+            : input.program === "nsuns-lp"
+              ? 5
+              : input.program === "reddit-ppl"
+                ? 6
+                : input.program === "phul"
+                  ? 4
+                  : null;
   const hasLoggedProgramSet = input.sets.some((set) => {
     if (set.isExtra || isWarmupSetType(set.setType)) return false;
     const reps = toFiniteNumber(set.reps);

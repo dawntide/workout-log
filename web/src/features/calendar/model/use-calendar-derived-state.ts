@@ -7,6 +7,7 @@ import {
   sessionKeyToReadableLabel,
 } from "@/features/calendar/lib/format";
 import { isRef5PlanParams } from "@/lib/workout-record/ref5-plan";
+import { scheduleKeyFor, scheduleSessionsPerWeek } from "@workout/core/program-engine/session-schedule";
 import { parseSessionKey } from "@workout/core/session-key";
 import {
   formatPerformedHistoryCompact,
@@ -164,13 +165,11 @@ function computePlanContextForDate(plan: CalendarPlan | null, dateOnly: string) 
     if (delta < 0) planned = false;
     const normalized = Math.max(0, delta);
     if (plan.type === "MANUAL") {
-      const schedule = Array.isArray(params.schedule) ? params.schedule : [];
-      const span = Math.max(1, schedule.length || 1);
+      const span = scheduleSessionsPerWeek(params) ?? 1;
       day = (normalized % span) + 1;
       week = Math.floor(normalized / span) + 1;
-      if (schedule.length > 0) {
-        scheduleKey = String(schedule[(day - 1) % schedule.length]);
-      }
+      const chosenKey = scheduleKeyFor(params, week, day);
+      if (chosenKey != null) scheduleKey = String(chosenKey);
     } else {
       const sessionsPerWeek = Math.max(1, Number(params.sessionsPerWeek ?? 7));
       day = (normalized % sessionsPerWeek) + 1;

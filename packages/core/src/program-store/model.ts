@@ -231,7 +231,7 @@ const PROGRAM_DESCRIPTIONS: Record<ProgramStoreLocale, Partial<Record<string, st
     "stronglifts-5x5":
       "Mehdi가 대중화한 초보자 선형 진행 프로그램입니다. 스타팅 스트렝스와 비슷하지만 대부분의 메인 리프트를 5×5로 수행하고 데드리프트는 볼륨을 낮게 유지합니다. 중량은 작고 예측 가능한 폭으로 증가하며, 리셋 규칙이 단순해 초보자도 거의 마찰 없이 운영할 수 있습니다.",
     "texas-method":
-      "세션마다 중량을 올리는 선형 성장을 졸업한 중급 리프터를 위한 주간 비선형(undulating) 진행 프로그램입니다. 한 주 안에 볼륨일·회복일·강도일을 배치해 스트레스·회복·최대 출력을 함께 순환시킵니다. 초보자 수준의 회복 속도는 지났지만 여전히 예측 가능한 진행을 원하는 사람에게 좋은 다리 역할을 합니다.",
+      "세션마다 중량을 올리는 선형 성장을 졸업한 중급 리프터를 위한 주간 비선형(undulating) 진행 프로그램입니다. 한 주 안에 볼륨일·회복일·강도일을 배치해 스트레스·회복·최대 출력을 함께 순환시킵니다. 벤치 프레스와 오버헤드프레스는 매주 자리를 맞바꿔, 한 주는 볼륨·강도일에 무겁게 하고 다음 주는 회복일에 가볍게 합니다. 초보자 수준의 회복 속도는 지났지만 여전히 예측 가능한 진행을 원하는 사람에게 좋은 다리 역할을 합니다.",
     gzclp:
       "Cody LeFever가 만든 T1·T2·T3 계층 구조의 선형 진행 프로그램입니다. T1은 고중량 스트렝스 훈련, T2는 추가 볼륨, T3는 고반복 작업 능력과 근비대를 담당합니다. 고전적인 초보 LP보다 다양한 종목을 원하는 초보자와 초기 중급자에게 잘 맞습니다.",
     "wendler-531":
@@ -271,7 +271,7 @@ const PROGRAM_DESCRIPTIONS: Record<ProgramStoreLocale, Partial<Record<string, st
     "stronglifts-5x5":
       "A novice linear progression popularized by Mehdi. It resembles Starting Strength, but most main lifts are performed for 5x5 while deadlift stays lower in volume. Weight increases happen in small, predictable jumps, and the reset rules are simple enough that new lifters can run it with very little friction.",
     "texas-method":
-      "A weekly undulating progression for intermediate lifters who have outgrown session-to-session linear gains. The standard flow is volume day, recovery day, and intensity day within the same week, letting stress, recovery, and peak output cycle together. It is a strong bridge for athletes who still want predictable progression without novice-level recovery speed.",
+      "A weekly undulating progression for intermediate lifters who have outgrown session-to-session linear gains. The standard flow is volume day, recovery day, and intensity day within the same week, letting stress, recovery, and peak output cycle together. Bench press and overhead press swap places every week: heavy on the volume and intensity days one week, light on the recovery day the next. It is a strong bridge for athletes who still want predictable progression without novice-level recovery speed.",
     gzclp:
       "Cody LeFever's tiered linear progression built around T1, T2, and T3 work. T1 lifts emphasize heavy strength practice, T2 movements drive additional volume, and T3 slots add high-rep work capacity and hypertrophy. It is a good fit for beginners and early intermediates who want more exercise variety than classic novice LPs.",
     "wendler-531":
@@ -397,6 +397,17 @@ function splitText(count: number, locale: ProgramStoreLocale) {
   return locale === "ko" ? `${count}분할` : `${count}-day split`;
 }
 
+/**
+ * 주기가 여러 주인 세션 고정 정의(Texas Method 격주: 6세션, 주 3회)의 주당 횟수와 주기 길이.
+ * 한 주 주기면 null — 세션 수를 그대로 분할 수로 보여 준다.
+ */
+function multiWeekRotation(def: Record<string, unknown>): { sessionsPerWeek: number; weeks: number } | null {
+  const count = Array.isArray(def.sessions) ? def.sessions.length : 0;
+  const sessionsPerWeek = Number(toJsonRecord(def.schedule)?.sessionsPerWeek);
+  if (!(sessionsPerWeek > 0) || count <= sessionsPerWeek || count % sessionsPerWeek !== 0) return null;
+  return { sessionsPerWeek, weeks: count / sessionsPerWeek };
+}
+
 function durationText(locale: ProgramStoreLocale) {
   return t(locale, "무제한", "Open Ended");
 }
@@ -486,6 +497,10 @@ export function getProgramScheduleLabel(
   }
 
   if (def.kind === "manual" && Array.isArray(def.sessions) && def.sessions.length > 0) {
+    const rotation = multiWeekRotation(def);
+    if (rotation) {
+      return `${frequencyText(rotation.sessionsPerWeek, locale)} · ${cycleDetailText(rotation.weeks, locale)}`;
+    }
     const sessions = def.sessions as Array<{ key: string }>;
     const keys = sessions.map((s) => s.key).join("/");
     return `${splitText(sessions.length, locale)} · ${keys}`;
@@ -738,6 +753,22 @@ export function getProgramDetailInfo(
         return { name: item.exerciseName, setsReps, hasAmrap };
       }),
     }));
+
+    const rotation = multiWeekRotation(def);
+    if (rotation) {
+      return {
+        scheduleLabel: getProgramScheduleLabel(template, locale),
+        stats: [
+          { key: "difficulty", label: statLabel("difficulty", locale), value: difficultyValue },
+          { key: "frequency", label: statLabel("frequency", locale), value: frequencyText(rotation.sessionsPerWeek, locale) },
+          { key: "cycle", label: statLabel("cycle", locale), value: cycleText(rotation.weeks, locale) },
+          { key: "type", label: statLabel("type", locale), value: typeValue },
+        ],
+        sessions,
+        modules: null,
+        progressionNote: null,
+      };
+    }
 
     const sessionCount = sessions.length;
     const scheduleLabel =
@@ -1467,14 +1498,33 @@ function uniformSetRows(exercise: ProgramExerciseDraft, note: string | undefined
   }));
 }
 
+/** 세션 고정 정의가 따로 적어 둔 주당 횟수(Texas Method 격주). 없으면 null. */
+export function templateSessionsPerWeek(template: ProgramTemplate): number | null {
+  const def = toJsonRecord(template.latestVersion?.definition);
+  if (def?.kind !== "manual") return null;
+  const value = Number(toJsonRecord(def.schedule)?.sessionsPerWeek);
+  return value > 0 ? value : null;
+}
+
 export function toManualDefinition(
   sessions: ProgramSessionDraft[],
-  options?: { operatorStyle?: boolean; programFamily?: string | null },
+  options?: { operatorStyle?: boolean; programFamily?: string | null; sessionsPerWeek?: number | null },
 ) {
+  // 여러 주가 한 진행 키를 이어 쓰는 슬롯(Texas Method 격주)에서 한 주의 운동만 바꾸면, 서로 다른 운동이
+  // 무게를 나눠 쓰게 된다. 뒤쪽 슬롯을 자기 자리 키로 떼어 낸다. 운동별 공유 키(EX_)는 대상이 아니다.
+  const nameByKey = new Map<string, string>();
+  const ownedSlot = (slot: ProgramSlotMeta, name: string, sessionKey: string, index: number): ProgramSlotMeta => {
+    const key = slot.progressionKey;
+    if (!key || !/_s\d+$/.test(key)) return slot;
+    const owner = nameByKey.get(key);
+    if (owner !== undefined && owner !== name) return { ...slot, progressionKey: `${sessionKey}_s${index}` };
+    nameByKey.set(key, name);
+    return slot;
+  };
   const normalized: ManualDefinitionSession[] = sessions.map((session) => ({
     key: session.key,
     name: `Session ${session.key}`,
-    items: session.exercises.map((exercise) => {
+    items: session.exercises.map((exercise, index) => {
       const fallbackNote =
         exercise.note.trim() ||
         (exercise.mode === "MARKET" && exercise.marketTemplateSlug
@@ -1486,14 +1536,20 @@ export function toManualDefinition(
         role: "MAIN" as const,
         rowType: exercise.rowType ?? undefined,
         progressionTarget: exercise.progressionTarget ?? undefined,
-        slot: exercise.slot ?? undefined,
+        slot: exercise.slot
+          ? ownedSlot(exercise.slot, exercise.exerciseName.trim(), session.key, index)
+          : undefined,
         sets: preservedSetRows(exercise) ?? uniformSetRows(exercise, fallbackNote),
       };
     }),
   }));
 
+  const sessionsPerWeek = Number(options?.sessionsPerWeek);
+  const keepsRotation = sessionsPerWeek > 0 && normalized.length % sessionsPerWeek === 0;
+
   return {
     kind: "manual",
+    ...(keepsRotation ? { schedule: { sessionsPerWeek } } : {}),
     operatorStyle: options?.operatorStyle === true,
     programFamily: options?.programFamily ?? undefined,
     sessions: normalized,

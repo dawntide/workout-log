@@ -365,8 +365,8 @@ const texasCatalog: FamilyCatalog = {
     const label = displayLabel(decision, locale);
     if (reason.startsWith("increase:weekly:")) {
       return locale === "ko"
-        ? `${label} — 강도일 처방 완료 → 주간 기준 증량${deltaSuffix(decision)} · 다음 주 볼륨·회복 무게도 연동`
-        : `${label} — intensity prescription completed → weekly base increased${deltaSuffix(decision)} · next week's volume and recovery loads follow`;
+        ? `${label} — 강도일 처방 완료 → 주간 기준 증량${deltaSuffix(decision)} · 다음 볼륨·회복일 무게도 연동`
+        : `${label} — intensity prescription completed → weekly base increased${deltaSuffix(decision)} · the next volume and recovery loads follow`;
     }
     if (reason === "hold:intensity-fail") {
       const count = failureCountAfterDecision(decision, 3);

@@ -473,6 +473,23 @@ test("순환형 프로그램: A/B, V/R/I, D1~D4를 저장마다 전진하고 주
   }
 });
 
+test("순환형 프로그램: Texas 2주 주기(주 3회, 6세션)도 3회마다 주차를 넘기고, 주당 횟수가 없는 6세션 일정은 6회를 한 주로 센다", () => {
+  const schedule = ["V", "R", "I", "V2", "R2", "I2"];
+  const advance = (planParams: unknown, day: number) => {
+    const { nextState } = reduceProgressionState({
+      program: "texas-method",
+      previousState: { cycle: 1, week: 1, day, targets: {}, lastAppliedLogId: null },
+      planParams,
+      logId: "rotate-texas-biweekly",
+      sets: [{ exerciseName: "Back Squat", reps: 5, weightKg: 100 }],
+    });
+    return [nextState.week, nextState.day];
+  };
+  assert.deepEqual(advance({ schedule, sessionsPerWeek: 3 }, 3), [2, 1]);
+  assert.deepEqual(advance({ schedule }, 3), [1, 4]);
+  assert.deepEqual(advance({ schedule }, 6), [2, 1]);
+});
+
 test("순환형 프로그램: 0렙 실패도 수행한 세션으로 전진한다", () => {
   const result = reduceProgressionState({
     program: "gzclp",

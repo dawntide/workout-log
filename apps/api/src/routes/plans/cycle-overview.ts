@@ -25,6 +25,7 @@ import {
   isRef5PlanParams,
   readRef5PlanProtocolVersion,
 } from "@workout/core/program-engine/ref5-integration";
+import { scheduleSessionsPerWeek } from "@workout/core/program-engine/session-schedule";
 import { buildRef5Status } from "@workout/core/program-engine/ref5-status";
 import {
   REF5_IDENTIFIERS,
@@ -116,8 +117,8 @@ export function registerCycleOverviewRoute(plansRoutes: Hono<AppEnv>) {
   }
 
   function sessionsPerWeekFromParams(params: Record<string, unknown>): number | null {
-    const schedule = params.schedule;
-    if (Array.isArray(schedule) && schedule.length > 0) return schedule.length;
+    const perWeek = scheduleSessionsPerWeek(params);
+    if (perWeek !== null) return perWeek;
     const explicit = Number(params.sessionsPerWeek);
     if (Number.isFinite(explicit) && explicit > 0) return Math.floor(explicit);
     return null;

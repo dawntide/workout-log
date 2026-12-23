@@ -163,3 +163,71 @@ test("texas 시작 화면: 리프트마다 실제로 쓰는 요일의 첫 처방
     ],
   );
 });
+
+// ── 버전 2: 벤치와 오버헤드프레스를 격주로 맞바꾸는 2주 주기(Starting Strength 원문) ──
+// 홀수 주는 벤치가 볼륨·강도일, 프레스가 회복일이고 짝수 주는 반대다. 스쿼트·데드리프트·로우는 매주 나오므로
+// 짝수 주 슬롯이 홀수 주의 진행 키를 이어 쓴다.
+const shared = (item: ReturnType<typeof row>, progressionKey: string, texasRole: string) => ({
+  ...item,
+  slot: { progressionKey, texasRole, startWeightKg: item.sets[0]!.targetWeightKg },
+});
+const biweeklySessions = [
+  { key: "V", items: sessions[0]!.items },
+  { key: "R", items: sessions[1]!.items },
+  { key: "I", items: sessions[2]!.items },
+  { key: "V2", items: [row("High-Bar Back Squat", 5, 5, 120, "volume day"), row("Overhead Press", 5, 5, 60, "volume day"), shared(row("Barbell Row", 5, 5, 75, "volume day"), "V_s2", "volume")] },
+  { key: "R2", items: [row("High-Bar Back Squat", 2, 5, 95, "recovery day"), row("Bench Press", 3, 5, 75, "recovery day"), row("Pull-Up", 3, 8, null, "recovery day")] },
+  { key: "I2", items: [shared(row("High-Bar Back Squat", 1, 5, 130, "intensity top set"), "I_s0", "intensity"), row("Overhead Press", 1, 5, 67.5, "intensity top set"), shared(row("Deadlift", 1, 5, 150, "intensity top set"), "I_s2", "intensity")] },
+];
+const biweeklyParams = { ...startParams, schedule: biweeklySessions.map((s) => s.key), sessionsPerWeek: 3 };
+const biweeklyPlan = (week: number, day: number, runtimeState: unknown) =>
+  previewSessionExercises({
+    planType: "MANUAL", planParams: biweeklyParams, runtimeState, week, day,
+    rootVersion: { definition: { kind: "manual", programFamily: "texas-method", schedule: { sessionsPerWeek: 3 }, sessions: biweeklySessions } },
+  });
+
+/** weeks주를 순서대로 수행하고 주마다 운동별 처방 무게를 모은다. */
+const runBiweekly = (weeks: number, repsFor?: (week: number, name: string, reps: number) => number) => {
+  let state: unknown = {};
+  const log: Record<string, number | null>[] = [];
+  for (let week = 1; week <= weeks; week += 1) {
+    const prescribed: Record<string, number | null> = {};
+    for (const [index, dayName] of ["V", "R", "I"].entries()) {
+      const exercises = biweeklyPlan(week, index + 1, state);
+      for (const exercise of exercises) prescribed[`${dayName} ${exercise.exerciseName}`] = exercise.sets[0]!.targetWeightKg ?? null;
+      state = perform(exercises, state, biweeklyParams, (name, reps) => repsFor?.(week, name, reps) ?? reps);
+      const { week: w, day: d } = state as { week: number; day: number };
+      assert.deepEqual([w, d], index === 2 ? [week + 1, 1] : [week, index + 2]);
+    }
+    log.push(prescribed);
+  }
+  return log;
+};
+const series = (log: Record<string, number | null>[], key: string) => log.map((week) => week[key]);
+
+test("texas 격주: 벤치와 오버헤드프레스가 볼륨·강도일과 회복일을 매주 맞바꾼다", () => {
+  const log = runBiweekly(6);
+  // 자기 강도일을 채운 뒤에만 2.5kg 오르므로 2주에 한 번이다.
+  assert.deepEqual(series(log, "V Bench Press"), [60, undefined, 62.5, undefined, 65, undefined]);
+  assert.deepEqual(series(log, "R Bench Press"), [undefined, 55, undefined, 57.5, undefined, 60]);
+  assert.deepEqual(series(log, "I Bench Press"), [67.5, undefined, 70, undefined, 72.5, undefined]);
+  // 프레스 회복일도 프레스 자신의 강도일 무게에서 파생된다.
+  assert.deepEqual(series(log, "R Overhead Press"), [35, undefined, 35, undefined, 37.5, undefined]);
+  assert.deepEqual(series(log, "V Overhead Press"), [undefined, 37.5, undefined, 40, undefined, 42.5]);
+  assert.deepEqual(series(log, "I Overhead Press"), [undefined, 42.5, undefined, 45, undefined, 47.5]);
+});
+
+test("texas 격주: 매주 나오는 스쿼트·데드리프트·로우는 두 주가 한 무게를 이어 매주 오른다", () => {
+  const log = runBiweekly(4);
+  assert.deepEqual(series(log, "I High-Bar Back Squat"), [85, 87.5, 90, 92.5]);
+  assert.deepEqual(series(log, "V High-Bar Back Squat"), [77.5, 80, 80, 82.5]); // 강도일×0.9
+  assert.deepEqual(series(log, "I Deadlift"), [102.5, 107.5, 112.5, 117.5]);
+  assert.deepEqual(series(log, "V Barbell Row"), [52.5, 55, 57.5, 60]);
+});
+
+test("texas 격주: 스쿼트 3주 연속 미달은 홀수·짝수 주를 이어서 세고, 프레스 판정은 강도일 문구를 쓴다", () => {
+  const log = runBiweekly(4, (_week, name, reps) => (name === "High-Bar Back Squat" && reps === 5 ? 3 : reps));
+  assert.deepEqual(series(log, "I High-Bar Back Squat"), [85, 85, 85, 77.5]); // 85 × 0.9 = 76.5
+  const press = judge(biweeklyPlan(2, 3, {}), {}, biweeklyParams).targetDecisions.find((d) => d.progressionTarget === "OHP");
+  assert.deepEqual([press?.key, press?.reason], ["I2_s1", "increase:weekly:+2.5kg"]);
+});

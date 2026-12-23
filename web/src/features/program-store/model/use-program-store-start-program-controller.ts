@@ -39,6 +39,7 @@ import {
   type Ref5StartRecommendation,
   type Ref5StartRecommendationItem,
 } from "@workout/core/program-engine/ref5-start-calibration";
+import { scheduleSessionsPerWeek } from "@workout/core/program-engine/session-schedule";
 import type { PlanItem } from "./types";
 import { formatProgramDisplayName } from "./view";
 
@@ -526,7 +527,7 @@ function readOneRmFromPlanParams(
   return null;
 }
 
-function defaultStartPlanParamsFromTemplate(template: ProgramTemplate) {
+export function defaultStartPlanParamsFromTemplate(template: ProgramTemplate) {
   const params: Record<string, unknown> = {};
   const definition = template.latestVersion?.definition as
     | {
@@ -554,7 +555,8 @@ function defaultStartPlanParamsFromTemplate(template: ProgramTemplate) {
 
     if (manualKeys.length > 0) {
       params.schedule = manualKeys;
-      params.sessionsPerWeek = manualKeys.length;
+      // 주기가 여러 주인 정의(Texas Method 격주)만 자기 주당 횟수를 적어 둔다. 나머지는 세션 수가 곧 한 주다.
+      params.sessionsPerWeek = scheduleSessionsPerWeek(params);
     }
   }
 
