@@ -488,3 +488,16 @@ Paper의 흰색 불투명도 48%, 면 반사광 최대 20%, 블러 22px를 선�
 - 이미지 최적화 RCE(GHSA-2464-fhr4-w9xw SVG, GHSA-2xp9-vwfh-vxw4 AVIF): `next/image`는 앱 아이콘 한 곳뿐이고 외부 이미지를 받지 않아 공격자가 이미지를 넣을 길이 안 보인다(추정). 직접 호스팅으로 돌아가면 이 경로가 살아나므로 sharp 0.35.5 이상을 유지한다.
 - Drizzle(GHSA-gpj5-g38j-94v9): `sql.identifier()` 0곳, `.as()`는 고정 문자열, `sql.raw`는 day/week/month로 좁힌 값과 카탈로그에서 읽은 테이블명뿐이라 해당 없음.
 대안과 버린 이유: ① 16.2.x 안의 최신 패치(치명적 권고의 수정 버전이 16.3.3~16.4.1이라 못 막는다), ② React 19.3·TypeScript 7 함께(메이저·동작 변화가 섞이면 원인을 가르기 어렵다), ③ `web/AGENTS.md`를 받아들이기(지침이 두 벌이 된다).
+
+### 2026-12-23 Hono 4.13.27 · MCP SDK 1.32.3으로 올리고 zod는 그대로
+
+**(2026-12-23) Next.js·Drizzle 업데이트 뒤 남은 npm 보안 권고가 해당되는지 사용자가 확인을 요청했고, 결과를 보고 "draft PR 만들기"를 골랐다.**
+결정:
+- hono 4.12.27 → 4.13.27, @hono/node-server 1.19.14 → 1.19.20, @modelcontextprotocol/sdk 1.30.0 → 1.32.3. 셋 다 메이저 버전 안이고 앱 코드는 안 바꿨다.
+- lockfile에서 MCP SDK가 끌어오는 cross-spawn·proxy-addr·body-parser·qs·ip-address·fast-uri도 수정 버전으로 올렸다(cross-spawn은 eslint 등 개발 도구도 같이 쓴다).
+이 앱에 해당하는지(코드로 확인, 올리기 전 운영 기준 해당 없음):
+- Hono: 앱은 본체만 import하고 cors·csrf·validator·parseBody·mount·jsx·serveStatic·Lambda 어댑터를 쓰지 않는다. 와일드카드 미들웨어를 건너뛰는 GHSA-h7mg-cq63-vhpq는 RegExpRouter만 해당하는데, 이 앱의 라우트 표로 만든 복제 앱은 TrieRouter를 골랐고 인코딩된 줄바꿈을 넣은 경로까지 `requireAuth`가 모두 401을 냈다. 라우터 선택은 라우트 구성에 따라 바뀌는 우연이라 올려 둔다.
+- MCP SDK: stdio 서버만 쓴다. 권고는 HTTP 서버·OAuth·Windows 명령 실행 쪽이다.
+- zod(GHSA-mrhx-c7xc-m3w5): `program-dsl`의 파서는 테스트에서만 호출한다(운영 코드는 타입만 import). 3.x에는 수정 버전이 없다.
+대안과 버린 이유: ① zod 4로 올리기(메이저 변경인데 운영 경로에서 안 쓴다 — 요청 본문을 zod로 파싱하기 시작하면 다시 본다), ② Hono 5(메이저), ③ `pnpm update --depth Infinity`(Babel까지 올라가 React Compiler 빌드 결과가 같이 바뀐다).
+남은 권고: source-map-js·@babel/core·browserslist·semver·baseline-browser-mapping·esbuild(빌드·개발 때만), @hono/node-server 1.x의 serveStatic(안 씀, 2.1.3에서 수정), zod.
