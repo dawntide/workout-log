@@ -16,6 +16,10 @@ import {
   type ProgramTemplate,
 } from "@workout/core/program-store/model";
 import {
+  LINEAR_START_PERCENT,
+  usesLinearStartWeight,
+} from "@workout/core/program-store/program-registry";
+import {
   REF5_RUNTIME_SCHEMA_VERSION,
   deriveRef5AuxiliaryCaps,
   deriveRef5ControlRefs,
@@ -76,6 +80,8 @@ export type StartProgramDraft = {
   timezone: string;
   today: string;
   tmPercent: number;
+  /** 입력한 1RM × tmPercent가 곧 첫 처방 무게인 프로그램(단순 LP). 입력 칸 아래에 그 무게를 보여준다. */
+  showsFirstLoad: boolean;
   targets: OneRmTarget[];
   oneRmInputs: Record<string, string>;
   recommendations: Record<string, OneRmRecommendation>;
@@ -579,7 +585,7 @@ function defaultStartPlanParamsFromTemplate(template: ProgramTemplate) {
   return params;
 }
 
-function resolveStartTmPercent(template: ProgramTemplate) {
+export function resolveStartTmPercent(template: ProgramTemplate) {
   const tmPercentRaw = Number(toJsonRecord(template.latestVersion?.defaults)?.tmPercent);
   // 하이브리드: 앱의 asymptote는 Async 레이어가 얹힌 엔진이라 시작 TM을 0.87로 잡는다(원본 0.83보다
   // 덜 보수적). 저장된 defaults.tmPercent(0.83)를 의도적으로 오버라이드.
@@ -595,7 +601,13 @@ function resolveStartTmPercent(template: ProgramTemplate) {
       return 0.9;
     }
   }
-  return Number.isFinite(tmPercentRaw) && tmPercentRaw > 0 ? tmPercentRaw : 1;
+  if (Number.isFinite(tmPercentRaw) && tmPercentRaw > 0) return tmPercentRaw;
+  return usesLinearStartWeight(resolveProgramFamily(template)) ? LINEAR_START_PERCENT : 1;
+}
+
+/** 입력한 1RM에서 저장할 기준 무게. 화면의 "첫 처방" 안내와 저장이 같은 식을 쓴다. */
+export function startLoadKg(oneRmKg: number, tmPercent: number) {
+  return roundToNearest2p5(oneRmKg * tmPercent);
 }
 
 function replaceAbortController(ref: { current: AbortController | null }) {
@@ -935,6 +947,7 @@ export function useProgramStoreStartProgramController({
         timezone,
         today,
         tmPercent,
+        showsFirstLoad: !ref5 && usesLinearStartWeight(resolveProgramFamily(template)),
         targets,
         oneRmInputs,
         recommendations: {},
@@ -1133,8 +1146,9 @@ export function useProgramStoreStartProgramController({
         }
 
         oneRepMaxKg[target.key] = parsed;
-        trainingMaxKg[target.key] = roundToNearest2p5(
-          parsed * startProgramDraft.tmPercent,
+        trainingMaxKg[target.key] = startLoadKg(
+          parsed,
+          startProgramDraft.tmPercent,
         );
 
         const fallbackKey = String(target.fallbackKey ?? "").trim().toUpperCase();
