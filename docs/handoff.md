@@ -1,5 +1,5 @@
 # 인계 문서 (덮어쓰기)
-- 갱신: 2026-12-23 KST / 브랜치: claude/greyskull-actual-weight-k8pfg0 / 기준: f1113a6(#834) / 작성 도구: Claude Code
+- 갱신: 2026-12-23 KST / 브랜치: claude/lp-start-weight-17980020363175 / 기준: cba7470(#836) / 작성 도구: Claude Code
 
 작업을 마치거나 중단할 때 이 문서를 **덮어써서** 갱신한다. 이력은 `docs/decisions.md`와 git에 있다. "현재 상태"는 2026-12-15에 운영 DB(Dev 계정, 읽기 전용)로 다시 확인했다(마지막 세션 12/14, rev 69). "다음 할 일 / 열린 항목"은 2026-11-03 메모리 이전분이라 검증하지 않은 항목이 섞여 있다.
 
@@ -14,8 +14,10 @@
 
 ## 진행 중
 
-- **Greyskull 처방에 실제 무게 반영(12/23, draft PR, 병합 승인 대기)**: 사용자가 "실제 무게 반영"을 골랐다(범위는 Greyskull만). 처방보다 무겁게 들고 작업 세트를 전부 목표 횟수로 채우면 다음 처방이 가장 가벼운 작업 세트 무게에서 증량된다(처방 52.5, 62.5×5×3 → 65). 규칙·경계 사례·버린 대안은 `decisions.md` 2026-12-23 "Greyskull 처방에 실제 무게 반영". 바꾼 곳: `reducer.ts`(`collectGreyskullCompletedLoads`), `autoProgression.ts`(`loadBasis` 표식), `feedback-catalog.ts`(문구), `web/integration/reliability.test.ts`. [미확인] 운영 화면, 브라우저 E2E "Greyskull: AMRAP 7 …"(야간 실행), iOS 실기기.
-  - **발견(미수정, 사용자 결정 필요)**: Greyskull 등 `weightOverrideMode: "family-target"` 프로그램(Starting Strength·StrongLifts·PPL·PHUL 포함, 코드상)은 첫 기록 전까지 시작 때 입력한 무게 대신 템플릿 예시 무게를 처방한다. `applyManualRuntimeWeightOverrides`가 `plan_runtime_state`만 읽고 `params.trainingMaxKg`는 읽지 않기 때문이다. 운영 읽기 조회로 확인: 테스트 계정은 시작 무게 50인데 12/16 첫 처방이 스쿼트 90·벤치 62.5·로우 57.5였고 그대로 기록됐다. 즉 "62.5를 손으로 더 무겁게 넣었다"는 검수 때의 추정은 틀렸고, 앱이 62.5를 처방한 뒤 다음 처방을 52.5로 낮춘 것이다. 다른 프로그램 처방도 바뀌는 수정이라 이 PR에 넣지 않았다.
+- **단순 LP 첫 처방이 시작 무게를 따르게(12/23, draft PR, 병합 승인 대기)**: Greyskull·Starting Strength·StrongLifts·PPL·PHUL은 첫 기록 전까지 시작 화면에서 넣은 값 대신 시드 예시 무게를 처방했고, 다음 세션부터는 넣은 1RM의 100%를 기준으로 증량했다(벤치 1RM 100이면 62.5 → 102.5). 이제 1RM의 80%를 시작 무게로 저장하고 첫 처방부터 그 무게를 쓴다. 시작 화면은 입력 칸 아래에 "첫 처방 80kg · 1RM의 80%"를 보인다. 진행 상태가 있는 플랜과 기록이 연결된 세션은 바뀌지 않는다. 결정·대안은 `decisions.md` 2026-12-23 "단순 LP 첫 처방". 바꾼 곳: `generateSession.ts`(`applyManualRuntimeWeightOverrides`), `program-registry.ts`(`LINEAR_START_PERCENT`), 시작 화면 컨트롤러·시트, `web/integration/reliability.test.ts`. [미확인] 시작 화면 실제 모습, 전체 E2E(야간), iOS 실기기.
+  - **발견(미수정)**: GZCLP도 같은 증상이다(로컬 계산으로 확인: 벤치 1RM 100 → 첫 처방 60, 다음 102.5). 슬롯 키만 읽는 `plannedExercisesFromSlottedLpManualSession`과 family 키로 폴백하는 reducer가 어긋난다. Texas Method도 같은 경로를 쓰지만 강도일 증상은 확인하지 않았다. 단계별 시작 비율(T1/T2/T3, 볼륨/강도)을 정해야 해서 이번 범위에 넣지 않았다.
+- **Greyskull 처방에 실제 무게 반영(12/23, #836 병합 `cba7470c`, 사용자 승인, 운영 배포)**: 사용자가 "실제 무게 반영"을 골랐다(범위는 Greyskull만). 처방보다 무겁게 들고 작업 세트를 전부 목표 횟수로 채우면 다음 처방이 가장 가벼운 작업 세트 무게에서 증량된다(처방 52.5, 62.5×5×3 → 65). 규칙·경계 사례·버린 대안은 `decisions.md` 2026-12-23 "Greyskull 처방에 실제 무게 반영". 바꾼 곳: `reducer.ts`(`collectGreyskullCompletedLoads`), `autoProgression.ts`(`loadBasis` 표식), `feedback-catalog.ts`(문구), `web/integration/reliability.test.ts`. [미확인] 운영 화면, 브라우저 E2E "Greyskull: AMRAP 7 …"(야간 실행), iOS 실기기.
+  - 검수 때의 "62.5를 손으로 더 무겁게 넣었다"는 추정은 틀렸다. 앱이 첫 처방으로 62.5(시드 예시 무게)를 냈다. 위 "단순 LP 첫 처방" 항목에서 고친다. 운영 홈은 병합 뒤 정상으로 열리고 테스트 계정의 다음 처방(55·52.5·52.5)은 그대로다. 새 규칙이 적용된 기록 저장은 운영에서 해 보지 않았다.
 - **시트 안 타일 중립 회색(12/23, #834 병합 `f1113a6`, 사용자 승인, 운영 배포)**: 사용자가 "최근 디자인 방향과 안 맞으면 규칙도 개선"하자고 해서, 12/17 #821에서 남긴 "시트 안 타일 = paper-2"(Paper 테마 베이지)를 `--v2-glass-sheet-tile`(라이트 글자색 5%, 다크 paper-2 72%)로 바꿨다. `design-guide.md` 유리 절, `a11y-contrast-check.mjs` 시트 타일 검사 갱신. 결정·대안은 `decisions.md` 2026-12-23 "시트 안 타일". [미확인] 운영 화면, iOS 실기기.
 
 - **운영 검수 11건 수정(12/23, #833 병합 `16384cf`, 사용자 승인, 13:12 운영 배포)**: 운영 500px 라이트·다크로 세트 완료 취소·미달 표시·휴식 스위치 탭·종목 761종·통계 기간 라벨·캘린더 "2주차 1일차"·플랜 "자동 진행"·기록 복구 문구 확인. 로그인 화면은 로그아웃하지 않아 못 봤다. 바꾼 문구에 걸린 E2E 4개는 병합 후 야간 실행에서 확인 필요. 운영(vd4f8f84)을 테스트 계정(Greyskull LP)으로 500px 라이트·다크 검수한 뒤 사용자가 "전부"를 골랐다(처방 무게 규칙 4번은 설계 변경이라 제외, 이슈 #727은 안 건드림). 결정과 버린 대안은 `decisions.md` 2026-12-23 "운영 검수 11건".

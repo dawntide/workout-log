@@ -1618,14 +1618,20 @@ function mergePlanParamsWithRuntimeState(planParams: unknown, runtimeState: unkn
 // uniform LP(greyskull/SS/SL 등)의 처방 무게 채우기: reducer가 family 키로 굴린 workKg를
 // 운동명→target 매핑으로 각 세트에 덮어쓴다. fork는 새 slug를 받으므로 slug가 아니라 레지스트리의
 // weightOverrideMode("family-target")로 판정해야 fork 후에도 무게가 흐른다.
+//
+// 첫 기록 전에는 runtimeState가 없으므로 시작 때 정한 params.trainingMaxKg를 쓴다. reducer가 첫
+// 기록의 출발점으로 삼는 값(readTrainingMaxForKey)과 같아야 한다 — 안 그러면 첫 세션만 시드 예시
+// 무게로 처방되고, 다음 세션은 시작 무게 기준으로 뚝 떨어지거나 튄다.
 export function applyManualRuntimeWeightOverrides(
   entry: ProgramFamilyEntry | null,
   exercises: PlannedExercise[],
   runtimeState: unknown,
+  planParams?: unknown,
 ) {
   if (entry?.weightOverrideMode !== "family-target") return exercises;
   const runtimeTrainingMax = extractTrainingMaxOverridesFromState(runtimeState);
-  if (Object.keys(runtimeTrainingMax).length < 1) return exercises;
+  const startTrainingMax = (planParams as { trainingMaxKg?: Record<string, unknown> } | null | undefined)
+    ?.trainingMaxKg;
 
   return exercises.map((exercise) => {
     // 진행에서 제외된 보조 행은 무게도 덮어쓰지 않는다. 운동명으로 family를 되짚는 방식이라
@@ -1633,7 +1639,8 @@ export function applyManualRuntimeWeightOverrides(
     if (exercise.skipProgression === true) return exercise;
     const target = inferTargetFromExerciseName(exercise.exerciseName);
     if (!target) return exercise;
-    const weight = runtimeTrainingMax[target];
+    const startKg = toNumberOrNull(startTrainingMax?.[target]);
+    const weight = runtimeTrainingMax[target] ?? (startKg !== null ? roundToNearest2p5(startKg) : 0);
     if (!Number.isFinite(weight) || weight <= 0) return exercise;
     return {
       ...exercise,
@@ -1928,6 +1935,7 @@ async function buildSession(
               enforcePlannedReps: enforceUniformLpReps,
             }),
             runtimeState,
+            p.params,
           );
         }
       }
@@ -2143,6 +2151,7 @@ export function previewSessionExercises(
         manualEntry,
         exercises,
         input.runtimeState,
+        input.planParams,
       );
     }
 
