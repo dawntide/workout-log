@@ -44,6 +44,41 @@ test("backdated creates and reordered edits keep the newly submitted progression
   }
 });
 
+test("Greyskull continues from the actual load, but rebuild keeps logs judged under the old rule", async () => {
+  const [user] = await db.insert(appUser).values({ email: `reliability-${randomUUID()}@example.com`, passwordHash: "test" }).returning();
+  try {
+    const [template] = await db.insert(programTemplate).values({ slug: `reliability-${randomUUID()}`, name: "Test", type: "LOGIC", visibility: "PRIVATE", ownerUserId: user.id }).returning();
+    const [version] = await db.insert(programVersion).values({ templateId: template.id, version: 1, definition: { kind: "greyskull-lp" } }).returning();
+    const [userPlan] = await db.insert(plan).values({ userId: user.id, name: "Test", type: "SINGLE", rootProgramVersionId: version.id, params: { autoProgression: true, progressionModel: "v2", trainingMaxKg: { BENCH: 52.5 } } }).returning();
+    const bench = (weightKg: number) => [1, 2, 3].map((setNumber) => ({
+      exerciseName: "Bench Press", reps: 5, weightKg, setNumber, meta: setNumber === 3 ? { amrap: true } : {} }));
+    const base = { userId: user.id, timezone: "UTC", locale: "en" as const, planId: userPlan.id };
+    const benchKg = async () => {
+      const [runtime] = await db.select().from(planRuntimeState).where(eq(planRuntimeState.planId, userPlan.id));
+      return (runtime.state as { targets: { BENCH: { workKg: number } } }).targets.BENCH.workKg;
+    };
+    const first = await upsertWorkoutLogService({ ...base, sets: bench(62.5), performedAt: new Date("2026-09-01T12:00:00Z") });
+    assert.equal(await benchKg(), 65);
+    // An edit replays under the same rule: 60 is still above the 52.5 prescription.
+    await upsertWorkoutLogService({ ...base, logId: first.log.id, sets: bench(60) });
+    assert.equal(await benchKg(), 62.5);
+
+    // Make the event look like one judged before the rule existed (no marker).
+    const [event] = await db.select().from(planProgressEvent).where(eq(planProgressEvent.logId, first.log.id));
+    const { loadBasis: _marker, ...legacyMeta } = event.meta as Record<string, unknown>;
+    await db.update(planProgressEvent).set({ meta: legacyMeta }).where(eq(planProgressEvent.id, event.id));
+    await upsertWorkoutLogService({ ...base, logId: first.log.id, sets: bench(60) });
+    assert.equal(await benchKg(), 55);
+    // The replayed event stays marked as old, so a full rebuild (backdated create) keeps it too.
+    // 08-31: 52.5 → 55 (as prescribed), 09-01 (old rule): 55 → 57.5, not 62.5.
+    await upsertWorkoutLogService({ ...base, sets: bench(52.5), performedAt: new Date("2026-08-31T12:00:00Z") });
+    assert.equal(await benchKg(), 57.5);
+  } finally {
+    await db.transaction((tx) => deleteUserDomainData(tx, user.id));
+    await db.delete(appUser).where(eq(appUser.id, user.id));
+  }
+});
+
 for (const completed of [false, true]) test(`REF5 import restores ${completed ? "completed" : "started"} sessions and rolls back invalid snapshots`, async () => {
   const [user] = await db.insert(appUser).values({ email: `reliability-${randomUUID()}@example.com`, passwordHash: "test" }).returning();
   try {

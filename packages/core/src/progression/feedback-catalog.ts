@@ -19,6 +19,8 @@ export type FeedbackDecision = {
   reason?: unknown;
   before?: { workKg?: unknown; successStreak?: unknown; failureStreak?: unknown };
   after?: { workKg?: unknown; failureStreak?: unknown };
+  /** Greyskull: 처방보다 무겁게 완수해 증량의 출발점이 된 실제 무게. */
+  actualBaseKg?: unknown;
 };
 
 export type ProgressFeedbackEvent = {
@@ -283,6 +285,13 @@ function failureCountAfterDecision(decision: FeedbackDecision, threshold: number
   return Number.isFinite(before) ? Math.min(threshold, Math.max(1, before + 1)) : threshold;
 }
 
+// 처방보다 무겁게 완수한 날은 "처방 → 다음 무게" 폭이 증량 단계보다 커 보인다. 어디서 이어갔는지 밝힌다.
+function actualBasePrefix(decision: FeedbackDecision, locale: FeedbackLocale): string {
+  const base = decision.actualBaseKg === undefined ? null : toKg(decision.actualBaseKg);
+  if (base === null) return "";
+  return locale === "ko" ? `실제 든 ${formatKg(base)}kg에서 ` : `from the ${formatKg(base)}kg you lifted, `;
+}
+
 const greyskullCatalog: FamilyCatalog = {
   isNotableHold: (reason) => reason === "hold:failure-streak",
   title: (locale) => (locale === "ko" ? "Greyskull AMRAP 판정" : "Greyskull AMRAP judgment"),
@@ -292,14 +301,20 @@ const greyskullCatalog: FamilyCatalog = {
     const double = /^increase:amrap-(\d+)reps:double:/.exec(reason);
     if (double) {
       return locale === "ko"
-        ? `${label} — AMRAP ${double[1]}회(10+) → 2단계 증량${deltaSuffix(decision)} · 다음 노출 새 무게 적용`
-        : `${label} — AMRAP ${double[1]} reps (10+) → double increase${deltaSuffix(decision)} · new weight applies next exposure`;
+        ? `${label} — AMRAP ${double[1]}회(10+) → ${actualBasePrefix(decision, locale)}2단계 증량${deltaSuffix(decision)} · 다음 노출 새 무게 적용`
+        : `${label} — AMRAP ${double[1]} reps (10+) → ${actualBasePrefix(decision, locale)}double increase${deltaSuffix(decision)} · new weight applies next exposure`;
     }
     const single = /^increase:amrap-(\d+)reps:single:/.exec(reason);
     if (single) {
       return locale === "ko"
-        ? `${label} — AMRAP ${single[1]}회(5–9) → 1단계 증량${deltaSuffix(decision)} · 다음 노출 새 무게 적용`
-        : `${label} — AMRAP ${single[1]} reps (5–9) → single increase${deltaSuffix(decision)} · new weight applies next exposure`;
+        ? `${label} — AMRAP ${single[1]}회(5–9) → ${actualBasePrefix(decision, locale)}1단계 증량${deltaSuffix(decision)} · 다음 노출 새 무게 적용`
+        : `${label} — AMRAP ${single[1]} reps (5–9) → ${actualBasePrefix(decision, locale)}single increase${deltaSuffix(decision)} · new weight applies next exposure`;
+    }
+    // 정석(v2) 이전 플랜은 AMRAP 구간 없이 단일 증량만 한다.
+    if (reason.startsWith("increase:+") && decision.actualBaseKg !== undefined) {
+      return locale === "ko"
+        ? `${label} — ${actualBasePrefix(decision, locale)}증량${deltaSuffix(decision)} · 다음 노출 새 무게 적용`
+        : `${label} — ${actualBasePrefix(decision, locale)}increase${deltaSuffix(decision)} · new weight applies next exposure`;
     }
     if (reason === "hold:failure-streak") {
       const count = failureCountAfterDecision(decision, 2);

@@ -4,6 +4,7 @@ import { reduceProgressionState } from "./reducer";
 import {
   applyTargetDecisionsToReduced,
   buildProgressionEventMeta,
+  readLoadBasisFromMeta,
   readStoredDecisionsFromMeta,
   type ProgressionTargetDecision,
 } from "./autoProgression";
@@ -266,4 +267,20 @@ test("사용자 HOLD override: meta.targetDecisions도 실제 유지 결과로 �
   assert.equal(meta.targetDecisions[0]?.reason, "override:per-target:hold");
   assert.equal(meta.targetDecisions[0]?.after.workKg, 100);
   assert.ok(meta.reducerTargetDecisions, "자동 리셋 원안은 감사용으로 보존");
+});
+
+test("Greyskull 증량 기준: 새 판정은 actual로 남고, 표식 없는 옛 이벤트는 처방 기준으로 읽는다", () => {
+  const input = {
+    previousState: {},
+    planParams: { progressionModel: "v2", trainingMaxKg: { BENCH: 52.5 } },
+    logId: "basis-log",
+    sets: [{ exerciseName: "Bench Press", reps: 5, weightKg: 62.5, meta: { amrap: true } }],
+  };
+  const reduced = reduceProgressionState({ ...input, program: "greyskull-lp" });
+  assert.equal(readLoadBasisFromMeta(buildProgressionEventMeta(reduced, {})), "actual");
+  assert.equal(readLoadBasisFromMeta({ targetDecisions: [] }), "prescribed");
+  assert.equal(readLoadBasisFromMeta(null), "prescribed");
+  // 다른 프로그램의 이벤트 meta는 그대로다.
+  const other = reduceProgressionState({ ...input, program: "stronglifts-5x5" });
+  assert.equal("loadBasis" in buildProgressionEventMeta(other, {}), false);
 });
