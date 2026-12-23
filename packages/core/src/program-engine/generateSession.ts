@@ -132,6 +132,9 @@ export type PlannedExercise = {
   // 처방/세션 수행에는 포함되지만 progression reducer의 중량 판정에서는 제외한다.
   // Texas v2 V/R은 I 작업중량에서 파생되므로 I 세션만 진행 기준이다.
   skipProgression?: boolean;
+  // madcow/nsuns: progressionKey가 운동별 EX_ 키인 진행 행. 저장 경로가 이 표식을 보고 키와 처방
+  // reps를 plannedRef로 흘린다. operator의 EX_ 키는 family 진행이라 표식을 달지 않는다.
+  slotProgression?: boolean;
 };
 
 export type { PlannedSet };
@@ -1315,6 +1318,7 @@ export function plannedExercisesFromSlottedLpManualSession(
           stage: null,
           texasRole: null,
           skipProgression: isDriver ? undefined : true,
+          slotProgression: isDriver ? true : undefined,
         } satisfies PlannedExercise;
       }
 

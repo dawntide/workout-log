@@ -501,3 +501,15 @@ Paper의 흰색 불투명도 48%, 면 반사광 최대 20%, 블러 22px를 선�
 - zod(GHSA-mrhx-c7xc-m3w5): `program-dsl`의 파서는 테스트에서만 호출한다(운영 코드는 타입만 import). 3.x에는 수정 버전이 없다.
 대안과 버린 이유: ① zod 4로 올리기(메이저 변경인데 운영 경로에서 안 쓴다 — 요청 본문을 zod로 파싱하기 시작하면 다시 본다), ② Hono 5(메이저), ③ `pnpm update --depth Infinity`(Babel까지 올라가 React Compiler 빌드 결과가 같이 바뀐다).
 남은 권고: source-map-js·@babel/core·browserslist·semver·baseline-browser-mapping·esbuild(빌드·개발 때만), @hono/node-server 1.x의 serveStatic(안 씀, 2.1.3에서 수정), zod.
+
+### 2026-12-23 Madcow·nSuns 진행 키
+
+**(2026-12-23) 사용자가 "#839 병합+버그 PR"을 골랐다.**
+원인: 두 프로그램은 운동별 `EX_…` 키로 처방하는데, 기록 저장은 `{세션}_s{n}` 꼴의 키만 `plannedRef`로 실었다. 판정은 운동 이름에서 되짚은 family 키(SQUAT/BENCH/…)에 쌓이고, 처방은 `params.trainingMaxKg`의 `EX_` 시작값을 먼저 읽어 무게가 그대로였다. nSuns는 벤치·클로즈그립·인클라인이 한 상태에 섞였다. 처방 reps도 빠져 미달이 성공으로 세였다.
+결정:
+- 진행을 맡은 행(driver)에 `slotProgression: true`를 달고, 저장 경로는 이 표식이 있으면 키와 처방 reps를 싣는다. Operator의 `EX_` 키는 family 진행이라 표식이 없고 동작도 그대로다.
+- 저장한 기록을 다시 편집할 때 스냅샷에서 키를 복원한다. 같은 자리를 쓰는 GZCLP·Texas도 함께 고쳐진다.
+- 키 없이 저장된 옛 기록은 다시 해석하지 않는다. 다음 성공부터 **마지막으로 처방한 무게**에서 오른다(`EX_` 값이 있는 플랜은 그 값, family 값만 있는 플랜은 family 상태).
+nSuns 규칙은 바꾸지 않았다. 95% AMRAP이 0~1회면 홀드, 2주 연속이면 TM ×0.9다. 지금까지는 판정이 처방에 닿지 않아 보이지 않던 규칙이다.
+대안과 버린 이유: ① 저장 경로가 `EX_` 키를 모두 싣기(커스터마이즈한 Operator의 family 진행이 끊긴다), ② reducer가 운동 이름으로 `EX_` 키를 만들기(처방 reps가 없어 미달을 못 세고, 옛 기록 재계산 때 멈춰 있던 처방이 한꺼번에 오른다), ③ 밀린 증량을 소급하기(든 적 없는 무게로 뛴다).
+[미확인] 브라우저 화면, iOS 실기기.

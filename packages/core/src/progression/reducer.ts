@@ -433,8 +433,15 @@ function deriveInitialState(input: {
       input.program === "gzclp" || input.program === "texas-method"
         ? (toFiniteNumber((input.planParams as { trainingMaxKg?: Record<string, unknown> } | null)?.trainingMaxKg?.[key]) ?? 0)
         : readTrainingMaxForKey(input.planParams, key, progressionTarget);
+    // madcow·nsuns: 2026-12-23 전 기록은 키 없이 저장돼 상태가 family 키에 쌓였다. 처방은 EX_ 값이
+    // 없는 플랜에서만 그 상태를 읽었으므로, 같은 경우에만 이어받아 마지막 처방 무게에서 출발한다.
+    const legacyFamilyKg =
+      (input.program === "madcow-5x5" || input.program === "nsuns-lp") &&
+      toFiniteNumber((input.planParams as { trainingMaxKg?: Record<string, unknown> } | null)?.trainingMaxKg?.[key]) === null
+        ? (toFiniteNumber((previousTargets[progressionTarget] as TargetRuntimeState | undefined)?.workKg) ?? 0)
+        : 0;
     const fromOutcome = input.outcomes.get(key)?.averageWeightKg ?? 0;
-    baseTargets[key] = initTargetState(progressionTarget, fromPlan > 0 ? fromPlan : fromOutcome);
+    baseTargets[key] = initTargetState(progressionTarget, legacyFamilyKg || fromPlan || fromOutcome);
   }
 
   const cycle = Math.max(1, Math.floor(toFiniteNumber(prev.cycle) ?? 1));
