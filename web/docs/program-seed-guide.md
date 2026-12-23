@@ -241,7 +241,9 @@ pnpm db:verify:programs
 
 **단순 LP(greyskull/SS/StrongLifts/PPL/PHUL)의 시작 무게** — 시작 화면의 1RM × 0.8(`LINEAR_START_PERCENT`, 템플릿 `defaults.tmPercent`가 있으면 그 값)을 `params.trainingMaxKg`에 저장하고, 첫 기록 전 처방과 reducer의 출발점이 모두 이 값을 쓴다. 시드의 `targetWeightKg`는 시작 무게가 없는 플랜의 예시 무게다.
 
-**GZCLP의 시작 무게** — `params.trainingMaxKg`에는 1RM이 family 키로 들어 있다. 진행 상태가 없는 슬롯은 T1 = 1RM×0.75, T2 = 1RM×0.55(`GZCLP_START_PERCENT`)로 처방하고, reducer는 그날 실제로 든 무게에서 출발한다(family 키를 슬롯 무게로 읽지 않는다). T3는 시드 `targetWeightKg`에서 시작한다. 시드 세트의 `percent`는 여전히 쓰지 않는다.
+**GZCLP의 시작 무게** — `params.trainingMaxKg`에는 1RM이 family 키로 들어 있다. 진행 상태가 없는 슬롯은 T1 = 1RM×0.75, T2 = 1RM×0.55(`SLOT_START_PERCENT`)로 처방하고, reducer는 그날 실제로 든 무게에서 출발한다(family 키를 슬롯 무게로 읽지 않는다). T3는 시드 `targetWeightKg`에서 시작한다. 시드 세트의 `percent`는 여전히 쓰지 않는다.
+
+**Texas Method의 시작 무게** — GZCLP와 같은 방식이다. 첫 강도일 기록 전에는 강도 = 1RM×0.85, 볼륨 = 강도×0.9, 회복 = 강도×0.8로 처방한다(`SLOT_START_PERCENT`). 강도일에 없는 로우·OHP는 이 무게가 유지되고, 풀업은 맨몸이다.
 
 ### 5-5b. 퍼센트 파생 슬롯 (madcow / nsuns)
 
