@@ -37,7 +37,7 @@ fork는 **새 slug**를 받으므로 slug 기반 식별이 깨진다. 그래서 
 | `operator` | per-exercise(EX_ 키) TM × 주차 스킴 |
 | `asymptote` | 슬롯 `coef` × 블록 사이클 계수 × TM |
 | `wendler-531` | 주차 % × TM + FSL(첫세트% 5×5)/BBB(50% 5×10) 보조 슬롯 |
-| `slotted-lp` (gzclp/texas) | 슬롯별 독립 workKg (없으면 `slot.startWeightKg` → 저장 무게 폴백) |
+| `slotted-lp` (gzclp/texas) | 슬롯별 독립 workKg (없으면 gzclp T1/T2는 1RM×단계 비율 → `slot.startWeightKg` → 저장 무게 폴백) |
 | `generic` (greyskull/SS/SL) | `applyManualRuntimeWeightOverrides`가 family-target workKg로 덮음 |
 
 ## 진행 흐름

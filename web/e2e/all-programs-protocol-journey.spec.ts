@@ -119,7 +119,8 @@ const PROGRAM = {
     slug: "gzclp",
     inventoryName: "GZCLP (Base T1/T2/T3)",
     search: "GZCLP",
-    oneRmInputs: 6,
+    // T3(풀다운·로우·풀업·레그프레스)는 1RM을 쓰지 않으므로 묻지 않는다.
+    oneRmInputs: 4,
   },
   greyskull: {
     slug: "greyskull-lp",

@@ -8,7 +8,12 @@ import {
 } from "./asymptote-blueprint";
 
 export { ASYMPTOTE_HYBRID_TM_PERCENT };
-import { lookupProgramFamily, usesPercentDerivedSets } from "./program-registry";
+import {
+  GZCLP_START_PERCENT,
+  lookupProgramFamily,
+  usesLinearStartWeight,
+  usesPercentDerivedSets,
+} from "./program-registry";
 import { isCoachProgramDefinition } from "../program-engine/coach-prescription";
 import {
   tacticalBarbellCluster,
@@ -57,6 +62,9 @@ export type OneRmTarget = {
   key: string;
   label: string;
   fallbackKey?: string | null;
+  /** 이 1RM에서 첫 처방 무게가 나오는 자리(tier는 gzclp만). 저장되는 기준 무게(1RM×tmPercent)에
+   *  percent를 곱한 값이 첫 처방이다. 없으면 이 1RM이 첫 처방을 직접 정하지 않는다. */
+  firstLoads?: Array<{ tier: string | null; percent: number }>;
 };
 
 export type ProgramExerciseMode = "MARKET" | "MANUAL";
@@ -928,7 +936,7 @@ export function selectDisplayStrengthBaselineKeys(keys: string[]): string[] {
   return present.filter((key, index) => present.indexOf(key) === index && !shadowed.has(key));
 }
 
-function oneRmTargetsFromManualDefinition(rawDefinition: unknown): OneRmTarget[] {
+function oneRmTargetsFromManualDefinition(rawDefinition: unknown, family: string | null): OneRmTarget[] {
   const definition = rawDefinition as ManualDefinition;
   if (definition?.kind !== "manual" || !Array.isArray(definition.sessions)) return [];
   const operatorStyle = definition?.operatorStyle === true || String(definition?.programFamily ?? "").trim().toLowerCase() === "operator";
@@ -940,7 +948,7 @@ function oneRmTargetsFromManualDefinition(rawDefinition: unknown): OneRmTarget[]
   const out: OneRmTarget[] = [];
   for (const session of definition.sessions) {
     const items = Array.isArray(session?.items) ? session.items : [];
-    for (const item of items) {
+    for (const [index, item] of items.entries()) {
       const rowType =
         normalizeProgramRowType(item?.rowType) ??
         normalizeProgramRowType(item?.slotRole) ??
@@ -960,11 +968,35 @@ function oneRmTargetsFromManualDefinition(rawDefinition: unknown): OneRmTarget[]
         }
         continue;
       }
-      const inferred = inferProgressionTargetFromExerciseName(exerciseName);
+      let inferred = inferProgressionTargetFromExerciseName(exerciseName);
+      let firstLoad: { tier: string | null; percent: number } | null = null;
+      if (family === "gzclp") {
+        // 1RM은 T1/T2 첫 처방에만 쓰인다. T3·CUSTOM 행은 물어봐도 쓰이지 않으므로 묻지 않는다.
+        const note = String(item?.sets?.[0]?.note ?? "");
+        const savedSlot = item?.slot as ProgramSlotMeta | null | undefined;
+        const tier =
+          (savedSlot?.progressionKey
+            ? savedSlot
+            : buildSlottedLpSlot(note, family, String(session?.key ?? ""), index, 0)
+          ).tier ?? null;
+        const percent = GZCLP_START_PERCENT[tier ?? ""];
+        if (rowType === "CUSTOM" || !percent) continue;
+        inferred = normalizeProgressionTarget(item?.progressionTarget) ?? inferred;
+        firstLoad = { tier, percent };
+      } else if (usesLinearStartWeight(family) && inferred && item?.role !== "ASSIST") {
+        // 보조 운동과 진행 대상이 아닌 운동(파워 클린 등)은 시드 예시 무게로 처방된다.
+        firstLoad = { tier: null, percent: 1 };
+      }
       const key = inferred ? inferred : manualExerciseKey(exerciseName);
-      const label = inferred ? targetLabel(inferred) : exerciseName;
-      if (!out.some((entry) => entry.key === key)) {
-        out.push({ key, label });
+      let entry = out.find((candidate) => candidate.key === key);
+      if (!entry) {
+        entry = { key, label: inferred ? targetLabel(inferred) : exerciseName };
+        out.push(entry);
+      }
+      if (firstLoad && !entry.firstLoads?.some((load) => load.tier === firstLoad.tier)) {
+        entry.firstLoads = [...(entry.firstLoads ?? []), firstLoad].sort((a, b) =>
+          String(a.tier).localeCompare(String(b.tier)),
+        );
       }
     }
   }
@@ -980,7 +1012,7 @@ export function extractOneRmTargetsFromTemplate(template: ProgramTemplate): OneR
     .map(canonicalTarget)
     .filter(Boolean)
     .map((key) => ({ key, label: targetLabel(key) }));
-  const fromManual = oneRmTargetsFromManualDefinition(definition);
+  const fromManual = oneRmTargetsFromManualDefinition(definition, resolveProgramFamily(template));
   const merged: OneRmTarget[] = [];
   for (const target of [...fromLogic, ...fromManual]) {
     if (!merged.some((entry) => entry.key === target.key)) {

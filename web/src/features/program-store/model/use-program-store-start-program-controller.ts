@@ -80,8 +80,6 @@ export type StartProgramDraft = {
   timezone: string;
   today: string;
   tmPercent: number;
-  /** 입력한 1RM × tmPercent가 곧 첫 처방 무게인 프로그램(단순 LP). 입력 칸 아래에 그 무게를 보여준다. */
-  showsFirstLoad: boolean;
   targets: OneRmTarget[];
   oneRmInputs: Record<string, string>;
   recommendations: Record<string, OneRmRecommendation>;
@@ -610,6 +608,30 @@ export function startLoadKg(oneRmKg: number, tmPercent: number) {
   return roundToNearest2p5(oneRmKg * tmPercent);
 }
 
+/** 입력 칸 아래 "첫 처방" 안내. 처방 엔진이 이 1RM을 실제로 쓰는 자리만 나온다. */
+export function firstLoadHint(
+  target: OneRmTarget,
+  oneRmKg: number,
+  tmPercent: number,
+  locale: "ko" | "en",
+): string | null {
+  if (!target.firstLoads?.length || !(oneRmKg > 0)) return null;
+  const loads = target.firstLoads.map(({ tier, percent }) => ({
+    tier,
+    kg: roundToNearest2p5(startLoadKg(oneRmKg, tmPercent) * percent),
+    ofOneRm: Math.round(tmPercent * percent * 100),
+  }));
+  const ko = locale === "ko";
+  const [first] = loads;
+  if (first!.tier === null) {
+    return ko
+      ? `첫 처방 ${first!.kg}kg · 1RM의 ${first!.ofOneRm}%`
+      : `First session ${first!.kg}kg · ${first!.ofOneRm}% of 1RM`;
+  }
+  const byTier = loads.map(({ tier, kg, ofOneRm }) => `${tier} ${kg}kg(${ofOneRm}%)`).join(" · ");
+  return ko ? `첫 처방 ${byTier}` : `First session ${byTier}`;
+}
+
 function replaceAbortController(ref: { current: AbortController | null }) {
   ref.current?.abort();
   const controller = new AbortController();
@@ -947,7 +969,6 @@ export function useProgramStoreStartProgramController({
         timezone,
         today,
         tmPercent,
-        showsFirstLoad: !ref5 && usesLinearStartWeight(resolveProgramFamily(template)),
         targets,
         oneRmInputs,
         recommendations: {},
