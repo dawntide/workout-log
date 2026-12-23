@@ -23,6 +23,7 @@ import {
   floorToMultiple2p5,
   type AsymptoteTopSetSpec,
 } from "./asymptote";
+import { isBodyweightExerciseName } from "../bodyweight-load";
 import { roundToNearest2p5 } from "./round";
 import type { ManualSet, ManualItem, ManualSession, ManualDefinition, OperatorDefinition, AsymptoteDefinition, Wendler531Definition } from "../program-dsl/schema";
 import type { PlanParams, ProgramDefaults } from "../program-dsl/plan-params";
@@ -1213,7 +1214,10 @@ export function plannedExercisesFromSlottedLpManualSession(
   effectiveParams: PlanParams,
   defaults: ProgramDefaults,
   family?: string | null,
+  // 정의의 모든 세션. texas가 강도일에 없는 리프트를 가려낼 때만 읽는다(없으면 V/R은 모두 판정 제외).
+  programSessions?: unknown,
 ): PlannedExercise[] {
+  const texasIntensityTargets = collectTexasIntensityTargets(programSessions);
   const session = (manualSession ?? null) as { items?: unknown; key?: unknown } | null;
   const items: ManualItem[] =
     session && Array.isArray(session.items) ? session.items : [];
@@ -1331,12 +1335,19 @@ export function plannedExercisesFromSlottedLpManualSession(
           : null;
       // texas 주간(v2) V/R: 같은 target의 I workKg × 계수(볼륨 0.9 / 회복 0.8)로 무게를 파생한다.
       // progressionKey를 흘리지 않고 skipProgression으로 reducer 판정에서도 명시 제외한다.
-      // I 무게가 오르면 다음 주 V/R도 자동으로 따라 오른다. I workKg가 아직 없으면(첫 강도일 전,
-      // 강도일에 없는 로우·OHP) 위의 1RM×시작 비율 → seed 무게 순으로 폴백.
+      // I 무게가 오르면 다음 주 V/R도 자동으로 따라 오른다. I workKg가 아직 없으면(첫 강도일 전)
+      // 위의 1RM×시작 비율 → seed 무게 순으로 폴백.
+      // 강도일에 없는 리프트(기본 구성의 로우·OHP)는 따라갈 기준이 없으므로 자기 슬롯이 직접 매주
+      // 판정한다. 맨몸 풀업은 무게를 처방하지 않아 뺀다.
       if (txRole === "volume" || txRole === "recovery") {
         const iKg = Number(effectiveParams?.texasIntensityByTarget?.[progressionTarget ?? ""]) || 0;
         const factor = txRole === "volume" ? 0.9 : 0.8;
         const derivedKg = iKg > 0 ? roundToNearest2p5(iKg * factor) : effectiveKg;
+        const judgesItself =
+          texasIntensityTargets !== null &&
+          progressionTarget !== null &&
+          !texasIntensityTargets.has(progressionTarget) &&
+          !isBodyweightExerciseName(exerciseName);
         const txSets = setRows.map((s) => {
           const base = mapManualSet(s);
           if (derivedKg !== null && derivedKg > 0) base.targetWeightKg = derivedKg;
@@ -1351,11 +1362,11 @@ export function plannedExercisesFromSlottedLpManualSession(
           order: toNumberOrNull(item?.order) ?? index,
           rowType: "AUTO" as const,
           progressionTarget: progressionTarget ?? null,
-          progressionKey: null,
+          progressionKey: judgesItself ? slotKey : null,
           tier: null,
           stage: null,
           texasRole: txRole,
-          skipProgression: true,
+          skipProgression: judgesItself ? undefined : true,
         } satisfies PlannedExercise;
       }
 
@@ -1568,6 +1579,26 @@ function pickManualSession(definition: unknown, sessionKey: string): ManualSessi
   const def = definition as ManualDefinition;
   const sessions = Array.isArray(def.sessions) ? def.sessions : [];
   return sessions.find((s) => s.key === sessionKey) ?? null;
+}
+
+// texas 강도일 세션에 있는 리프트. 아래 extractTexasIntensityByTarget이 읽는 I 슬롯과 같은 행이어야 한다.
+function collectTexasIntensityTargets(programSessions: unknown): Set<string> | null {
+  if (!Array.isArray(programSessions)) return null;
+  const out = new Set<string>();
+  for (const session of programSessions as ManualSession[]) {
+    if (session?.key !== "I" || !Array.isArray(session.items)) continue;
+    for (const item of session.items as ManualItem[]) {
+      const rowType = normalizeManualRowType(
+        item?.rowType ?? item?.slotRole ?? item?.meta?.rowType ?? item?.meta?.slotRole,
+      );
+      if (rowType === "CUSTOM") continue;
+      const target =
+        normalizeProgressionTarget(item?.progressionTarget ?? item?.meta?.progressionTarget) ??
+        inferTargetFromExerciseName(String(item?.exerciseName ?? item?.name ?? ""));
+      if (target) out.add(target);
+    }
+  }
+  return out;
 }
 
 // texas 주간 모델(v2): I(강도일) 슬롯 workKg를 progressionTarget별로 모은다. I 슬롯키는 `I_s{n}`
@@ -1936,6 +1967,7 @@ async function buildSession(
             effectivePlanParams,
             (version.defaults ?? {}) as ProgramDefaults,
             manualEntry?.family,
+            manualDefinition.sessions,
           );
         } else {
           const injectGreyskullAmrap =
@@ -2151,6 +2183,7 @@ export function previewSessionExercises(
         effectivePlanParams,
         (input.rootVersion.defaults ?? {}) as ProgramDefaults,
         manualEntry?.family,
+        manualDefinition.sessions,
       );
     } else {
       const injectGreyskullAmrap =

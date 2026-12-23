@@ -215,6 +215,27 @@ test("texas-method: 강도일 성공과 실패 누적을 주간 파생 무게까
   );
 });
 
+test("texas-method: 강도일이 없는 로우·OHP는 강도일을 말하지 않는다", () => {
+  const row = (eventType: string, reason: string, from: number, to: number, failureStreak = 0) =>
+    buildCatalogRow(
+      "texas-method",
+      { progressionTarget: "OHP", eventType, reason, before: { workKg: from }, after: { workKg: to, failureStreak } },
+      "ko",
+    );
+  assert.equal(
+    row("INCREASE", "increase:weekly-slot:+2.5kg", 35, 37.5),
+    "오버헤드프레스 — 처방 세트 완료 → 주간 증량 35 → 37.5 (+2.5) · 다음 주 새 무게 적용",
+  );
+  assert.equal(
+    row("HOLD", "hold:slot-fail", 35, 35, 1),
+    "오버헤드프레스 — 처방 미달 → 무게 유지 · 연속 미달 1/3, 다음 주 같은 무게 재도전",
+  );
+  assert.equal(
+    row("RESET", "reset:slot-fail:*0.9", 50, 45),
+    "오버헤드프레스 — 처방 미달 3주 연속 → 무게 리셋 50 → 45 (−5) · 다음 주 새 무게로 재시작",
+  );
+});
+
 test("greyskull: AMRAP 구간별 증량과 실패 1/2를 설명", () => {
   assert.equal(
     buildCatalogRow(

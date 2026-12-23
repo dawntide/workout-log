@@ -1,5 +1,5 @@
 # 인계 문서 (덮어쓰기)
-- 갱신: 2026-12-23 KST / 브랜치: claude/log-edit-missed-day-1798012129 / 기준: 5ed868e(#840) / 작성 도구: Claude Code
+- 갱신: 2026-12-23 KST / 브랜치: claude/texas-row-press-progression-1798014703 / 기준: 99b64bf(#842) / 작성 도구: Claude Code
 
 작업을 마치거나 중단할 때 이 문서를 **덮어써서** 갱신한다. 이력은 `docs/decisions.md`와 git에 있다. "현재 상태"는 2026-12-15에 운영 DB(Dev 계정, 읽기 전용)로 다시 확인했다(마지막 세션 12/14, rev 69). "다음 할 일 / 열린 항목"은 2026-11-03 메모리 이전분이라 검증하지 않은 항목이 섞여 있다.
 
@@ -14,13 +14,15 @@
 
 ## 진행 중
 
-- **저장한 기록을 고치면 미달이 성공으로 바뀌던 버그(12/23, #842, 사용자 병합 승인)**: 편집 초안이 판정 표식을 빠뜨렸다. Starting Strength·StrongLifts·PPL·PHUL은 미달 뒤 그대로 다시 저장하면 80 → 82.5(데드리프트 85)로 올랐고, "실패"로 표시한 세트는 Greyskull·Asymptote를 뺀 모든 프로그램에서 같은 증상이었다. Operator·Fighter·Zulu의 미달은 실패 횟수만 지워지고 처방은 안 바뀌었다. 이제 열어서 그대로 저장하면 세트와 판정이 똑같다(공개 프로그램 16개, 로컬 DB). 결정·근거는 `decisions.md` 2026-12-23 "저장한 기록을 고쳐도". 바꾼 곳: `web/src/lib/workout-record/model.ts`(`createPlannedSnapshotMatcher`, `groupLoggedExercises`), `load-workout-log-context.ts`(`setType`). 운영에는 영향받은 플랜이 없다(읽기 조회). [미확인] 브라우저 화면, iOS 실기기.
+- **Texas Method 로우·오버헤드프레스가 성공하면 오르게(12/23, draft PR, 병합 승인 대기)**: 강도일에 없는 리프트는 판정에서 빠져 계속 같은 무게였다. 이제 자기 요일을 완수하면 다음 주 +2.5kg, 미달이면 유지, 3주 연속 미달이면 ×0.9다(로우 52.5 → 55, OHP 35 → 37.5). 기준·근거·대안은 `decisions.md` 2026-12-23 "Texas Method 로우·오버헤드프레스 증량". 바꾼 곳: `generateSession.ts`(`collectTexasIntensityTargets`), `reducer.ts`, `feedback-catalog.ts`. 운영에 기록 있는 Texas 플랜은 없다(읽기 조회). [미확인] 브라우저 화면, iOS 실기기.
+- **저장한 기록을 고치면 미달이 성공으로 바뀌던 버그(12/23, #842 병합 `99b64bf`, 사용자 승인, 운영 배포)**: 편집 초안이 판정 표식을 빠뜨렸다. Starting Strength·StrongLifts·PPL·PHUL은 미달 뒤 그대로 다시 저장하면 80 → 82.5(데드리프트 85)로 올랐고, "실패"로 표시한 세트는 Greyskull·Asymptote를 뺀 모든 프로그램에서 같은 증상이었다. Operator·Fighter·Zulu의 미달은 실패 횟수만 지워지고 처방은 안 바뀌었다. 이제 열어서 그대로 저장하면 세트와 판정이 똑같다(공개 프로그램 16개, 로컬 DB). 결정·근거는 `decisions.md` 2026-12-23 "저장한 기록을 고쳐도". 바꾼 곳: `web/src/lib/workout-record/model.ts`(`createPlannedSnapshotMatcher`, `groupLoggedExercises`), `load-workout-log-context.ts`(`setType`). 운영에는 영향받은 플랜이 없다(읽기 조회). [미확인] 브라우저 화면, iOS 실기기.
 - **Madcow·nSuns가 성공해도 무게가 안 오르던 버그(12/23, #840 병합 `5ed868e`, 사용자 승인, 운영 배포)**: 기록 저장이 EX_ 키와 처방 reps를 빠뜨려 판정이 family 키에 쌓였다. 이제 진행 행에 `slotProgression` 표식을 달아 키를 싣는다. 로컬 DB 2회전(1RM 100): Madcow 80 → 82.5, nSuns 벤치 95% 세트 85 → 90(AMRAP 4회). 미달도 이제 실패로 센다. 결정·근거는 `decisions.md` 2026-12-23 "Madcow·nSuns 진행 키". 바꾼 곳: `generateSession.ts`, `reducer.ts`(`deriveInitialState`), `web/src/lib/workout-record/model.ts`. 운영의 두 프로그램 플랜은 데모 계정 2개이고 기록이 없다(읽기 조회). [미확인] 브라우저 화면, iOS 실기기.
   - 저장한 기록을 다시 편집하면 진행 키가 사라지던 것도 같은 곳에서 고친다. GZCLP·Texas에도 있던 문제다(GZCLP T1 미달 기록을 편집하면 홀드 75 → family 키 증량 105).
   - **발견(→ 위 "기록 편집" 항목에서 고침)**: Starting Strength 등은 저장한 기록을 편집하면 미달한 날이 성공으로 바뀐다.
 - **Texas Method 첫 주가 입력한 1RM을 따르게(12/23, #839 병합 `fe9e530`, 사용자 승인, 운영 배포)**: 첫 주가 시드 예시 무게였고 첫 강도일 뒤에는 넣은 1RM보다 무거운 5회가 나왔다(스쿼트 1RM 100: 강도 130 → 102.5). 이제 강도 85%·볼륨 76.5%·회복 68%에서 시작하고 성공하면 한 단계씩 오른다. 결정·근거·대안은 `decisions.md` 2026-12-23 "Texas Method 첫 주". 바꾼 곳: `program-registry.ts`(`SLOT_START_PERCENT`), `generateSession.ts`, `reducer.ts`, `model.ts`, 시작 화면 안내. [미확인] 브라우저 화면, iOS 실기기.
   - **발견(→ 위 "Madcow·nSuns" 항목에서 고침)**: Madcow·nSuns는 성공해도 다음 처방이 오르지 않는다. 기록 저장은 EX_ 키를 싣지 않아(`toWorkoutLogPayload`는 `_s{n}` 키만) 진행 상태가 family 키(BENCH 등)에 쌓이는데, 처방은 `params.trainingMaxKg`의 EX_ 시작값을 먼저 읽는다. 로컬 재현: Madcow 스쿼트·벤치·로우 상태 85, 처방 80 그대로. nSuns는 프론트 스쿼트·백스쿼트처럼 다른 운동의 판정도 한 상태에 섞인다.
-  - **발견(미수정)**: Texas Method의 로우·OHP는 강도일이 없어 계속 같은 무게다(v2 규칙의 기존 한계). 단순 LP 시작 화면은 처방에 쓰이지 않는 운동(파워 클린, PPL·PHUL 보조)의 1RM도 묻는다.
+  - Texas Method의 로우·OHP가 계속 같은 무게이던 것은 위 "Texas Method 로우·오버헤드프레스" 항목에서 고친다.
+  - **발견(미수정)**: 단순 LP 시작 화면은 처방에 쓰이지 않는 운동(파워 클린, PPL·PHUL 보조)의 1RM도 묻는다.
 - **GZCLP 첫 처방이 입력한 1RM을 따르게(12/23, #838 병합 `c4c8c7b`, 사용자 승인, 운영 배포)**: 첫 처방이 시드 예시 무게였고 다음 처방은 넣은 1RM을 넘었다(벤치 1RM 100이면 T2 60 → 102.5, 랫풀다운 45 → 100). 이제 T1은 1RM의 75%, T2는 55%에서 시작하고 성공하면 한 단계씩 오른다. T3는 예시 무게에서 시작해 실제 든 무게로 이어지며, 시작 화면은 T3용 1RM을 묻지 않는다. 결정·근거·대안은 `decisions.md` 2026-12-23 "GZCLP 첫 처방". 바꾼 곳: `generateSession.ts`, `reducer.ts`(`deriveInitialState`), `program-registry.ts`, `model.ts`(`OneRmTarget.firstLoads`), 시작 화면 컨트롤러·시트, E2E 입력 칸 수. [미확인] 브라우저 화면, iOS 실기기.
   - 같은 PR에서 #837의 틀린 안내를 고친다: 파워 클린과 PPL·PHUL 보조 운동은 예시 무게로 처방되는데 "첫 처방 …"이 떴다.
 - **단순 LP 첫 처방이 시작 무게를 따르게(12/23, #837 병합 `83f8733`, 사용자 승인, 운영 배포)**: Greyskull·Starting Strength·StrongLifts·PPL·PHUL은 첫 기록 전까지 시작 화면에서 넣은 값 대신 시드 예시 무게를 처방했고, 다음 세션부터는 넣은 1RM의 100%를 기준으로 증량했다(벤치 1RM 100이면 62.5 → 102.5). 이제 1RM의 80%를 시작 무게로 저장하고 첫 처방부터 그 무게를 쓴다. 시작 화면은 입력 칸 아래에 "첫 처방 80kg · 1RM의 80%"를 보인다. 진행 상태가 있는 플랜과 기록이 연결된 세션은 바뀌지 않는다. 결정·대안은 `decisions.md` 2026-12-23 "단순 LP 첫 처방". 바꾼 곳: `generateSession.ts`(`applyManualRuntimeWeightOverrides`), `program-registry.ts`(`LINEAR_START_PERCENT`), 시작 화면 컨트롤러·시트, `web/integration/reliability.test.ts`. 운영 시작 화면(Starting Strength, 500px 라이트)에서 메인 운동 안내를 확인했다. [미확인] 전체 E2E(야간), 플랜을 만들어 첫 처방 보기, iOS 실기기.
