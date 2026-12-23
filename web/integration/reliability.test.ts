@@ -4,6 +4,8 @@ import { after, test } from "node:test";
 import { eq } from "drizzle-orm";
 import { db } from "@workout/core/db/client";
 import { appUser, authOauthAccount, programTemplate, programVersion, plan, workoutLog, workoutSet, planProgressEvent, generatedSession, planRuntimeState } from "@workout/core/db/schema";
+import { createWorkoutRecordDraft, createWorkoutRecordDraftFromLog, toWorkoutLogPayload } from "../src/lib/workout-record/model";
+import { fetchLogDetailServer } from "../src/server/services/workout-log/load-workout-log-context";
 import { findOrCreateUserFromOAuth } from "../src/server/auth/oauth-link";
 import { buildUserDataExport } from "@workout/core/export/userExport";
 import { importUserData } from "@workout/core/import/userImport";
@@ -105,6 +107,45 @@ test("a uniform LP prescribes the start load before the first log and leaves log
     assert.deepEqual(loads(await generate("2026-09-03")), [42.5, 42.5, 42.5]);
     const [logged] = await db.select().from(generatedSession).where(eq(generatedSession.id, first.id));
     assert.deepEqual(loads(logged), [40, 40, 40]);
+  } finally {
+    await db.transaction((tx) => deleteUserDomainData(tx, user.id));
+    await db.delete(appUser).where(eq(appUser.id, user.id));
+  }
+});
+
+test("re-saving an opened log keeps a missed day missed", async () => {
+  const [user] = await db.insert(appUser).values({ email: `reliability-${randomUUID()}@example.com`, passwordHash: "test" }).returning();
+  try {
+    const [template] = await db.insert(programTemplate).values({ slug: `reliability-${randomUUID()}`, name: "Test", type: "MANUAL", visibility: "PRIVATE", ownerUserId: user.id }).returning();
+    const [version] = await db.insert(programVersion).values({ templateId: template.id, version: 1, definition: {
+      kind: "manual", programFamily: "starting-strength-lp",
+      sessions: [{ key: "A", items: ["Bench Press", "Deadlift"].map((exerciseName) => (
+        { exerciseName, role: "MAIN", sets: [1, 2, 3].map(() => ({ reps: 5, targetWeightKg: 60 })) })) }],
+    } }).returning();
+    const [userPlan] = await db.insert(plan).values({ userId: user.id, name: "Test", type: "MANUAL", rootProgramVersionId: version.id, params: {
+      autoProgression: true, progressionModel: "v2", sessionKeyMode: "DATE", timezone: "UTC", startDate: "2026-09-01",
+      schedule: ["A"], sessionsPerWeek: 1, trainingMaxKg: { BENCH: 80, DEADLIFT: 80 } } }).returning();
+    const session = await generateAndSaveSession({ userId: user.id, planId: userPlan.id, sessionDate: "2026-09-01", timezone: "UTC" });
+    const payload = toWorkoutLogPayload(createWorkoutRecordDraft(session, "Test"), {});
+    payload.sets[2]!.reps = 3; // bench: short of the prescribed 5
+    payload.sets[5]!.setType = "FAILURE"; // deadlift: marked as a failed set
+    const base = { userId: user.id, planId: userPlan.id, generatedSessionId: session.id, timezone: "UTC", locale: "en" as const,
+      performedAt: new Date("2026-09-01T12:00:00Z") };
+    const targets = async () => {
+      const [runtime] = await db.select().from(planRuntimeState).where(eq(planRuntimeState.planId, userPlan.id));
+      const { BENCH, DEADLIFT } = (runtime.state as { targets: Record<string, { workKg: number; failureStreak: number }> }).targets;
+      return [BENCH, DEADLIFT].map(({ workKg, failureStreak }) => ({ workKg, failureStreak }));
+    };
+    const missed = [{ workKg: 80, failureStreak: 1 }, { workKg: 80, failureStreak: 1 }];
+    const saved = await upsertWorkoutLogService({ ...base, sets: payload.sets });
+    assert.deepEqual(await targets(), missed);
+
+    const detail = await fetchLogDetailServer(user.id, saved.log.id);
+    const reopened = toWorkoutLogPayload(createWorkoutRecordDraftFromLog(detail!, "Test"), {});
+    // The server fills in exerciseId from the catalog on save; everything else must round-trip.
+    assert.deepEqual(reopened.sets.map((set) => ({ ...set, exerciseId: null })), payload.sets);
+    await upsertWorkoutLogService({ ...base, logId: saved.log.id, sets: reopened.sets });
+    assert.deepEqual(await targets(), missed);
   } finally {
     await db.transaction((tx) => deleteUserDomainData(tx, user.id));
     await db.delete(appUser).where(eq(appUser.id, user.id));
