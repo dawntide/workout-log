@@ -217,11 +217,16 @@ for (const [name, block] of Object.entries({ light: glassLightBlock, dark: glass
   if (match) tintedAlpha[name] = Number(match[1]) / 100;
   else failures.push(`${name}: --v2-glass-tinted-alpha not found in glass defaults`);
 }
-// 시트 안 타일(중첩 카드)은 paper-2를 이 농도로 깐다.
-const nestedTileAlpha = Number(
-  layoutCss.match(/--v2-glass-card:\s*color-mix\(in srgb, var\(--v2-paper-2\) ([\d.]+)%/)?.[1],
-) / 100;
-if (!Number.isFinite(nestedTileAlpha)) failures.push("nested --v2-glass-card (paper-2) not found in layout.css");
+// 시트 안 타일(--v2-glass-sheet-tile)은 라이트에서 글자색, 다크에서 paper-2를 이 농도로 깐다.
+const sheetTile = {};
+for (const [name, block, token] of [["light", glassLightBlock, "--v2-ink"], ["dark", glassDarkBlock, "--v2-paper-2"]]) {
+  const match = block?.match(new RegExp(`--v2-glass-sheet-tile:\\s*color-mix\\(in srgb, var\\(${token}\\) ([\\d.]+)%`));
+  if (match) sheetTile[name] = { token, alpha: Number(match[1]) / 100 };
+  else failures.push(`${name}: --v2-glass-sheet-tile (${token}) not found in glass defaults`);
+}
+if (!/--v2-glass-card:\s*var\(--v2-glass-sheet-tile\)/.test(layoutCss)) {
+  failures.push("sheet panel --v2-glass-card does not use --v2-glass-sheet-tile");
+}
 // 카드 안 타일은 라이트에서 흰색, 다크에서 paper-2를 이 농도로 깐다(--v2-glass-tile).
 const cardTileAlpha = {};
 for (const [name, block, color] of [["light", glassLightBlock, "white"], ["dark", glassDarkBlock, "var\\(--v2-paper-2\\)"]]) {
@@ -510,15 +515,19 @@ for (const themeName of expectedThemes) {
         // 시트 안 입력 칸: 글자색(sheetFieldTint)과 막(field-veil)을 섞은 색을 시트 위에 깐다.
         // 라이트는 막이 흰색이라 칸이 사라지므로 글자색을 섞고, 다크는 0%라 막만 남는다.
         ["sheet field", sheetField(sheetRgb), paperTextTokens],
-        ["sheet tile", onSheet(hexToRgb(tokens["--v2-paper-2"]), nestedTileAlpha), paperTextTokens],
+        [
+          "sheet tile",
+          onSheet(hexToRgb(tokens[sheetTile[dark ? "dark" : "light"].token]), sheetTile[dark ? "dark" : "light"].alpha),
+          paperTextTokens,
+        ],
         ["sheet pressed button", onSheet(hexToRgb(tokens["--v2-ink"]), controlTint["--v2-glass-press-tint"]), ["--v2-ink", "--v2-ink-2"]],
         ...tintedGlassTones.map((tone) => [`sheet ${tone} tinted glass`, onSheet(hexToRgb(tokens[tone]), primaryTint), ["--v2-ink"]]),
       ];
       for (const [label, surface, textTokens] of sheetChecks) {
         for (const token of textTokens) {
           const ratio = contrastRatio(tokens[token], surface);
-          // 타일은 지금도 불투명 paper-2라 의미색 일부가 4.5:1 아래인 테마가 있다(이 검사 밖).
-          // 반투명 타일은 그 값보다 나빠지지만 않으면 된다.
+          // 불투명 paper-2 위에서도 의미색 일부가 4.5:1 아래인 테마가 있다(이 검사 밖).
+          // 시트 타일은 그 값보다 나빠지지만 않으면 된다(라이트 회색 타일도 같은 기준).
           const floor =
             label === "sheet tile"
               ? Math.min(4.5, contrastRatio(tokens[token], tokens["--v2-paper-2"]))
